@@ -1,355 +1,83 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="..\packages\NUnit.4.5.0\build\NUnit.props" Condition="Exists('..\packages\NUnit.4.5.0\build\NUnit.props')" />
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{E2849162-8990-467E-9439-AE5E1C302DBB}</ProjectGuid>
     <OutputType>WinExe</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Noms conservés à l'identique (espace de noms utilisé par les ressources et le rapport UML). -->
     <RootNamespace>AlgoCraft_version_2._0</RootNamespace>
     <AssemblyName>AlgoCraft version 2.0</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
-    <IsWebBootstrapper>false</IsWebBootstrapper>
-    <TargetFrameworkProfile />
-    <PublishUrl>C:\Users\ALPHA Z\OneDrive\Bureau\algo\</PublishUrl>
-    <Install>true</Install>
-    <InstallFrom>Unc</InstallFrom>
-    <UpdateEnabled>true</UpdateEnabled>
-    <UpdateMode>Foreground</UpdateMode>
-    <UpdateInterval>7</UpdateInterval>
-    <UpdateIntervalUnits>Days</UpdateIntervalUnits>
-    <UpdatePeriodically>false</UpdatePeriodically>
-    <UpdateRequired>false</UpdateRequired>
-    <MapFileExtensions>true</MapFileExtensions>
-    <InstallUrl>\\MasterZ17\Bureau\algo\</InstallUrl>
-    <ApplicationRevision>1</ApplicationRevision>
-    <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
-    <UseApplicationTrust>false</UseApplicationTrust>
-    <PublishWizardCompleted>true</PublishWizardCompleted>
-    <BootstrapperEnabled>true</BootstrapperEnabled>
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>full</DebugType>
-    <Optimize>false</Optimize>
-    <OutputPath>bin\Debug\</OutputPath>
-    <DefineConstants>DEBUG;TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
-    <DebugType>pdbonly</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>bin\Release\</OutputPath>
-    <DefineConstants>TRACE</DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-  </PropertyGroup>
-  <PropertyGroup>
     <ApplicationIcon>telechargement.ico</ApplicationIcon>
+    <StartupObject>AlgoCraft_version_2._0.Program</StartupObject>
+    <!-- Le .resx de MainForm contient des objets sérialisés (ImageList, icônes). -->
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
   </PropertyGroup>
-  <PropertyGroup>
-    <ManifestCertificateThumbprint>1FC433909A7554F867800DD5B050CC903F672EB5</ManifestCertificateThumbprint>
-  </PropertyGroup>
-  <PropertyGroup>
-    <ManifestKeyFile>algocraft_TemporaryKey.pfx</ManifestKeyFile>
-  </PropertyGroup>
-  <PropertyGroup>
-    <GenerateManifests>false</GenerateManifests>
-  </PropertyGroup>
-  <PropertyGroup>
-    <SignManifests>false</SignManifests>
-  </PropertyGroup>
-  <PropertyGroup />
+
   <ItemGroup>
-    <Reference Include="BouncyCastle.Cryptography, Version=2.0.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938, processorArchitecture=MSIL">
-      <HintPath>..\packages\BouncyCastle.Cryptography.2.6.2\lib\net461\BouncyCastle.Cryptography.dll</HintPath>
-    </Reference>
-    <Reference Include="itextsharp, Version=5.5.13.5, Culture=neutral, PublicKeyToken=8354ae6d2174ddca, processorArchitecture=MSIL">
-      <HintPath>..\packages\iTextSharp.5.5.13.5\lib\net461\itextsharp.dll</HintPath>
-    </Reference>
-    <Reference Include="Microsoft.VisualBasic" />
-    <Reference Include="System" />
-    <Reference Include="System.configuration" />
-    <Reference Include="System.Core" />
-    <Reference Include="System.Xml.Linq" />
-    <Reference Include="System.Data.DataSetExtensions" />
-    <Reference Include="Microsoft.CSharp" />
-    <Reference Include="System.Data" />
-    <Reference Include="System.Deployment" />
-    <Reference Include="System.Drawing" />
-    <Reference Include="System.Net.Http" />
-    <Reference Include="System.Windows.Forms" />
-    <Reference Include="System.Xml" />
+    <!-- Fichier présent sur le disque mais jamais compilé dans l'ancien projet (doublon de algocraft_DAL\Storage.cs). -->
+    <Compile Remove="Storage.cs" />
   </ItemGroup>
+
   <ItemGroup>
-    <Compile Include="Algo.cs" />
-    <Compile Include="Algocraft.Designer.cs">
+    <PackageReference Include="iTextSharp" Version="5.5.13.5" NoWarn="NU1701" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.1" />
+    <PackageReference Include="System.Resources.Extensions" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\A_propos\A_propos.csproj" />
+    <ProjectReference Include="..\BLL\BLL.csproj" />
+    <ProjectReference Include="..\Compilation\Compilation.csproj" />
+    <ProjectReference Include="..\DAL\DAL.csproj" />
+    <ProjectReference Include="..\Models\Models.csproj" />
+    <ProjectReference Include="..\services\Services.csproj" />
+  </ItemGroup>
+
+  <!-- Ressources fortement typées (générateurs Visual Studio conservés). -->
+  <ItemGroup>
+    <EmbeddedResource Update="Algocraft.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Algocraft.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Algocraft.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
       <DependentUpon>Algocraft.resx</DependentUpon>
     </Compile>
-    <Compile Include="Algocraft.en.Designer.cs">
-      <AutoGen>True</AutoGen>
-      <DesignTime>True</DesignTime>
+    <Compile Update="Algocraft.en.Designer.cs">
       <DependentUpon>Algocraft.en.resx</DependentUpon>
     </Compile>
-    <Compile Include="AlgoCraftException.cs" />
-    <Compile Include="ExecutionContext.cs" />
-    <Compile Include="FileAssociationHelper.cs" />
-    <Compile Include="FormAlgorigramme.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormIntro.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormIntro.Designer.cs">
-      <DependentUpon>FormIntro.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FormVisualisationTableaux.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="IconManager.cs" />
-    <Compile Include="IErrorWriter.cs" />
-    <Compile Include="IInputReader.cs" />
-    <Compile Include="IOutputWriter.cs" />
-    <Compile Include="SplashForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="SplashForm.Designer.cs" />
-    <Compile Include="SyntaxException.cs" />
-    <Compile Include="ThemeManager.cs" />
-    <Compile Include="Fonction.cs" />
-    <Compile Include="FormCodeTraduit.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormCodeTraduit.Designer.cs">
-      <DependentUpon>FormCodeTraduit.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FormPartage.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormPartage.Designer.cs">
-      <DependentUpon>FormPartage.cs</DependentUpon>
-    </Compile>
-    <Compile Include="MainForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="MainForm.Designer.cs">
-      <DependentUpon>MainForm.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FormNouveauProjet.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormNouveauProjet.Designer.cs">
-      <DependentUpon>FormNouveauProjet.cs</DependentUpon>
-    </Compile>
-    <Compile Include="FormCredits.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="FormPasAPas.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="EvaluateurExpression.cs" />
-    <Compile Include="Interpreteur.cs" />
-    <Compile Include="Procedure.cs" />
-    <Compile Include="Program.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Structure.cs" />
-    <Compile Include="Variable.cs" />
-    <EmbeddedResource Include="Algocraft.en.resx">
-      <SubType>Designer</SubType>
-      <Generator>ResXFileCodeGenerator</Generator>
-      <LastGenOutput>Algocraft.en.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Algocraft.resx">
-      <Generator>ResXFileCodeGenerator</Generator>
-      <SubType>Designer</SubType>
-      <LastGenOutput>Algocraft.Designer.cs</LastGenOutput>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormCodeTraduit.resx">
-      <DependentUpon>FormCodeTraduit.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormIntro.resx">
-      <DependentUpon>FormIntro.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormPartage.resx">
-      <DependentUpon>FormPartage.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="MainForm.resx">
-      <DependentUpon>MainForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="FormNouveauProjet.resx">
-      <DependentUpon>FormNouveauProjet.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Properties\Resources.resx">
+    <EmbeddedResource Update="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
-      <SubType>Designer</SubType>
     </EmbeddedResource>
-    <Compile Include="Properties\Resources.Designer.cs">
+    <Compile Update="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
-      <DependentUpon>Resources.resx</DependentUpon>
       <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
-    <EmbeddedResource Include="SplashForm.resx">
-      <DependentUpon>SplashForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <None Include="algocraft_TemporaryKey.pfx" />
-    <None Include="Examples\ExempleTableau1D.agc" />
-    <None Include="Examples\ExempleTableau2D.agc" />
-    <None Include="Examples\ExempleTableau3D.agc" />
-    <None Include="packages.config" />
-    <None Include="Properties\Settings.settings">
+    <None Update="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
-    <Compile Include="Properties\Settings.Designer.cs">
+    <Compile Update="Properties\Settings.Designer.cs">
       <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <DependentUpon>Settings.settings</DependentUpon>
     </Compile>
   </ItemGroup>
+
   <ItemGroup>
-    <None Include="App.config">
-      <SubType>Designer</SubType>
-    </None>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\5j6trnb7.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\télécharger %284%29.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\télécharger %285%29.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\télécharger %286%29.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\télécharger %288%29.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Untitled - Figma 09_05_2025 22_45_12.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\A_propos\A_propos.csproj">
-      <Project>{55FB8AF6-629B-48F8-A2A1-C438AC4EE449}</Project>
-      <Name>A_propos</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\BLL\BLL.csproj">
-      <Project>{e2f8bcbb-c8d2-491e-adfe-b194b3d272c3}</Project>
-      <Name>BLL</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Compilation\Compilation.csproj">
-      <Project>{70e91a42-0e8e-4ab6-9903-ed7d78e28c9e}</Project>
-      <Name>Compilation</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\DAL\DAL.csproj">
-      <Project>{4513c319-f3e2-4867-ba41-72dc70d3d1ad}</Project>
-      <Name>DAL</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\Models\Models.csproj">
-      <Project>{db25e9d7-6be9-44dc-b5c8-e587ea045b8c}</Project>
-      <Name>Models</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\services\Services.csproj">
-      <Project>{b8b9f16a-9f96-4726-8245-0d379c194a0b}</Project>
-      <Name>Services</Name>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\telegram_icon.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\whatsapp_icon.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\copy_icon.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\email_icon.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <BootstrapperPackage Include=".NETFramework,Version=v4.5.2">
-      <Visible>False</Visible>
-      <ProductName>Microsoft .NET Framework 4.5.2 %28x86 and x64%29</ProductName>
-      <Install>true</Install>
-    </BootstrapperPackage>
-    <BootstrapperPackage Include="Microsoft.Net.Framework.3.5.SP1">
-      <Visible>False</Visible>
-      <ProductName>.NET Framework 3.5 SP1</ProductName>
-      <Install>false</Install>
-    </BootstrapperPackage>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Capture d%27écran 2025-11-27 105825 %281%29.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Capture d%27écran 2025-11-27 110220.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Capture d%27écran 2025-11-27 105155.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Capture d%27écran 2025-11-27 105554.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\play.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\play1.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\nouv.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\ouvrir.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\save.png" />
-  </ItemGroup>
-  <!-- Références COM WMPLib supprimées : AxWMPLib, WMPLib, WMPNSSCI non utilisées dans le code
-       et généraient Interop.WMPLib.dll inutile qui saturait le disque au build. -->
-  <ItemGroup>
-    <None Include="Resources\intro.mp4" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\WhatsApp Image 2025-11-27 at 18.28.12 %281%29.png" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="Resources\Icon1.ico" />
-    <None Include="Resources\icone.bmp" />
-    <Content Include="Resources\algoteach.ico" />
-    <Content Include="Resources\algoteach_rounded.png" />
-    <None Include="Resources\algoteach_rounded1.png" />
+    <!-- Icône chargée depuis le disque par IconManager. -->
     <Content Include="Resources\téléchargement.ico">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Content Include="telechargement.ico" />
-    <Content Include="téléchargement.ico" />
+    <!-- Exemples .agc livrés à côté de l'exécutable. -->
+    <None Update="Examples\*.agc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target>
-  -->
-  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
-    <PropertyGroup>
-      <ErrorText>Ce projet fait référence à des packages NuGet qui sont manquants sur cet ordinateur. Utilisez l'option de restauration des packages NuGet pour les télécharger. Pour plus d'informations, consultez http://go.microsoft.com/fwlink/?LinkID=322105. Le fichier manquant est : {0}.</ErrorText>
-    </PropertyGroup>
-    <Error Condition="!Exists('..\packages\NUnit.4.5.0\build\NUnit.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\NUnit.4.5.0\build\NUnit.props'))" />
-  </Target>
+
 </Project>

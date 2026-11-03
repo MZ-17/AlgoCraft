@@ -152,7 +152,7 @@ namespace AlgoCraft_version_2._0
             string url = "https://api.whatsapp.com/send?text=" + Uri.EscapeDataString(codeAlgo);
             try
             {
-                Process.Start(url);
+                OuvrirDansNavigateur(url);
             }
             catch
             {
@@ -176,7 +176,7 @@ namespace AlgoCraft_version_2._0
             string url = "https://t.me/share/url?url=&text=" + Uri.EscapeDataString(codeAlgo);
             try
             {
-                Process.Start(url);
+                OuvrirDansNavigateur(url);
             }
             catch
             {
@@ -203,13 +203,19 @@ namespace AlgoCraft_version_2._0
                 string corps = Uri.EscapeDataString("Voici mon algorithme :\n\n" + codeAlgo);
 
                 string url = $"https://mail.google.com/mail/?view=cm&fs=1&to=&su={Uri.EscapeDataString(sujet)}&body={corps}";
-                Process.Start(url);
+                OuvrirDansNavigateur(url);
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Impossible d’ouvrir Gmail : " + ex.Message,
                     "Erreur Gmail", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        // .NET 8 : Process.Start(url) n'ouvre plus le navigateur par défaut (UseShellExecute vaut false).
+        private static void OuvrirDansNavigateur(string url)
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
         }
 
         private GraphicsPath ArrondirRectangle(Rectangle rect, int rayon)

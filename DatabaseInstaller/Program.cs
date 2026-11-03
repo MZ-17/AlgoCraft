@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient; // .NET 8 : remplace System.Data.SqlClient (même API)
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;

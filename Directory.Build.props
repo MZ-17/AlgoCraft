@@ -1,0 +1,16 @@
+<Project>
+  <!-- Réglages communs à tous les projets AlgoCraft (format SDK, .NET 8). -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- Chaque projet garde son Properties\AssemblyInfo.cs : on désactive la génération automatique. -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Deterministic>true</Deterministic>
+    <!-- Les anciens packages.config sont ignorés : les paquets sont déclarés par PackageReference. -->
+    <RestoreProjectStyle>PackageReference</RestoreProjectStyle>
+    <!-- Code existant très verbeux en avertissements : on les garde visibles, sans bloquer la compilation. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <SatelliteResourceLanguages>fr;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

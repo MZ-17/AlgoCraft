@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Windows.Forms;
 
@@ -28,6 +28,10 @@ namespace AlgoCraft_version_2._0
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+
+            // .NET 8 : la police par défaut est passée de Microsoft Sans Serif 8,25 à Segoe UI 9.
+            // On garde l'ancienne pour que les fenêtres dessinées dans le concepteur ne débordent pas.
+            Application.SetDefaultFont(new System.Drawing.Font("Microsoft Sans Serif", 8.25f));
 
             Log("Démarrage");
 
@@ -94,6 +98,7 @@ namespace AlgoCraft_version_2._0
             // Chercher SuggestionDB.mdf dans plusieurs emplacements candidats
             string[] candidats = {
                 Path.Combine(baseDir, "DAL"),                                      // Copie locale (déploiement)
+                Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\..\DAL")),      // Depuis bin\Debug\net8.0-windows (.NET 8)
                 Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\DAL")),          // Depuis bin\Debug
                 Path.GetFullPath(Path.Combine(baseDir, @"..\..\DAL")),             // Autre structure
                 baseDir                                                             // Répertoire courant

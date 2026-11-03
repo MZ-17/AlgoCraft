@@ -6,7 +6,6 @@ using System.Linq;
 using System.Windows.Forms;
 using System.Text.RegularExpressions;
 using AlgoCraft_version_2;
-using System.Data.SqlClient;
 using System.Configuration;
 using DAL;
 using BLL;
@@ -55,7 +54,7 @@ namespace AlgoCraft_version_2._0
         // Private fields for services and UI helpers used by the form.
         private AutoCompletionService _autoCompletionService;
         private SuggestionBLL _suggestionBLL;
-        SqlConnection cnx = new SqlConnection(ConfigurationManager.ConnectionStrings["AlgoCraftDB"].ConnectionString);
+        // (champ SqlConnection « cnx » supprimé : jamais utilisé, et il plantait au démarrage si la chaîne de connexion manquait)
         public string CurrentProjectPath { get; set; }
         private string currentFilePath = "";
         private bool estAgrandie = false;
