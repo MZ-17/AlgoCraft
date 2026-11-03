@@ -1,0 +1,83 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <!-- Noms conservés à l'identique (espace de noms utilisé par les ressources et le rapport UML). -->
+    <RootNamespace>AlgoCraft_version_2._0</RootNamespace>
+    <AssemblyName>AlgoCraft version 2.0</AssemblyName>
+    <ApplicationIcon>telechargement.ico</ApplicationIcon>
+    <StartupObject>AlgoCraft_version_2._0.Program</StartupObject>
+    <!-- Le .resx de MainForm contient des objets sérialisés (ImageList, icônes). -->
+    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Fichier présent sur le disque mais jamais compilé dans l'ancien projet (doublon de algocraft_DAL\Storage.cs). -->
+    <Compile Remove="Storage.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="iTextSharp" Version="5.5.13.5" NoWarn="NU1701" />
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.1" />
+    <PackageReference Include="System.Resources.Extensions" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\A_propos\A_propos.csproj" />
+    <ProjectReference Include="..\BLL\BLL.csproj" />
+    <ProjectReference Include="..\Compilation\Compilation.csproj" />
+    <ProjectReference Include="..\DAL\DAL.csproj" />
+    <ProjectReference Include="..\Models\Models.csproj" />
+    <ProjectReference Include="..\services\Services.csproj" />
+  </ItemGroup>
+
+  <!-- Ressources fortement typées (générateurs Visual Studio conservés). -->
+  <ItemGroup>
+    <EmbeddedResource Update="Algocraft.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Algocraft.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Algocraft.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Algocraft.resx</DependentUpon>
+    </Compile>
+    <Compile Update="Algocraft.en.Designer.cs">
+      <DependentUpon>Algocraft.en.resx</DependentUpon>
+    </Compile>
+    <EmbeddedResource Update="Properties\Resources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Resources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <Compile Update="Properties\Resources.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Resources.resx</DependentUpon>
+    </Compile>
+    <None Update="Properties\Settings.settings">
+      <Generator>SettingsSingleFileGenerator</Generator>
+      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    </None>
+    <Compile Update="Properties\Settings.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTimeSharedInput>True</DesignTimeSharedInput>
+      <DependentUpon>Settings.settings</DependentUpon>
+    </Compile>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Icône chargée depuis le disque par IconManager. -->
+    <Content Include="Resources\téléchargement.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="telechargement.ico" />
+    <!-- Exemples .agc livrés à côté de l'exécutable. -->
+    <None Update="Examples\*.agc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

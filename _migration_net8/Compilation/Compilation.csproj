@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Compilation</RootNamespace>
+    <AssemblyName>Compilation</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Ébauche d'AST jamais compilée jusqu'ici : elle sera reprise à l'étape 3 dans AlgoCraft.Core. -->
+    <Compile Remove="PseudoCode\**" />
+    <None Include="PseudoCode\**" />
+  </ItemGroup>
+
+</Project>

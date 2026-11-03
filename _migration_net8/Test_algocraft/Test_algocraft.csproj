@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- Le projet testé est une application WinForms. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>Test_algocraft</RootNamespace>
+    <AssemblyName>Test_algocraft</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <!-- Le code des tests est écrit pour MSTest : on remplace l'ancien MSTest v1 (GAC) et les paquets NUnit inutilisés
+       par MSTest v3, exécutable dans l'Explorateur de tests de VS 2022. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="MSTest.TestAdapter" Version="3.6.4" />
+    <PackageReference Include="MSTest.TestFramework" Version="3.6.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AlgoCraft version 2.0\algocraft.csproj" />
+  </ItemGroup>
+
+</Project>
