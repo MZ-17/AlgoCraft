@@ -42,8 +42,8 @@ namespace AlgoCraft_version_2._0
             ("TIPDA-1   ·   PROMOTION 2025 – 2026", new[]
             {
                 "ESSOME NGWETHE ESPOIR",
-                "KAMDEM FOTSO ALAN",
                 "MEKUEKO WILFRIED",
+                "MOUOFO KAMLA GEORGES MIGUEL",
                 "NGOUNGA MOUNPOU FARIDA",
                 "OBIOYO BOULOU ROSALIE",
             }),
