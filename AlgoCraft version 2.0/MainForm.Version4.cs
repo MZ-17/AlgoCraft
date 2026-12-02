@@ -486,6 +486,7 @@ namespace AlgoCraft_version_2._0
             }
             finally { ResumeLayout(true); }
             _menuPresentation.Checked = EnPresentation;
+            MajBarreTitre();   // version 5.1 : barre de titre masquée en plein écran
             MettreAJourCochesPanneaux();
             editeur.Focus();
         }

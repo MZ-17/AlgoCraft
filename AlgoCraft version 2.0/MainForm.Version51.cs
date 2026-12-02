@@ -56,6 +56,7 @@ namespace AlgoCraft_version_2._0
         /// <summary>Appelé à la fin de InitialiserVersion5.</summary>
         private void InitialiserVersion51()
         {
+            try { InitialiserBarreTitre(); } catch (Exception ex) { Journal.Avertir("Barre de titre", ex); }
             try { InitialiserBarreActivite(); } catch (Exception ex) { Journal.Avertir("Barre d'activité", ex); }
             try { InitialiserDossier(); } catch (Exception ex) { Journal.Avertir("Explorateur de dossier", ex); }
             try { InitialiserRecherche(); } catch (Exception ex) { Journal.Avertir("Recherche dans les fichiers", ex); }
