@@ -195,21 +195,21 @@ namespace AlgoCraft_version_2._0
                 g.Clear(t.FondBarre);
                 using (var p = new Pen(t.Bordure)) g.DrawLine(p, 0, 0, Width, 0);
                 g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                var elements = new (Algorigramme.Forme f, Algorigramme.Role r, string fr, string en)[]
+                var elements = new (AlgoCraft.Core.Outils.Organigramme.Forme f, AlgoCraft.Core.Outils.Organigramme.Role r, string fr, string en)[]
                 {
-                    (Algorigramme.Forme.Terminal, Algorigramme.Role.Terminal, "Début / fin", "Start / end"),
-                    (Algorigramme.Forme.Traitement, Algorigramme.Role.Traitement, "Traitement", "Process"),
-                    (Algorigramme.Forme.EntreeSortie, Algorigramme.Role.EntreeSortie, "Lecture / écriture", "Input / output"),
-                    (Algorigramme.Forme.Decision, Algorigramme.Role.Decision, "Condition", "Decision"),
-                    (Algorigramme.Forme.Preparation, Algorigramme.Role.Boucle, "Boucle Pour", "For loop"),
-                    (Algorigramme.Forme.Appel, Algorigramme.Role.Appel, "Appel de procédure", "Procedure call"),
+                    (AlgoCraft.Core.Outils.Organigramme.Forme.Terminal, AlgoCraft.Core.Outils.Organigramme.Role.Terminal, "Début / fin", "Start / end"),
+                    (AlgoCraft.Core.Outils.Organigramme.Forme.Traitement, AlgoCraft.Core.Outils.Organigramme.Role.Traitement, "Traitement", "Process"),
+                    (AlgoCraft.Core.Outils.Organigramme.Forme.EntreeSortie, AlgoCraft.Core.Outils.Organigramme.Role.EntreeSortie, "Lecture / écriture", "Input / output"),
+                    (AlgoCraft.Core.Outils.Organigramme.Forme.Decision, AlgoCraft.Core.Outils.Organigramme.Role.Decision, "Condition", "Decision"),
+                    (AlgoCraft.Core.Outils.Organigramme.Forme.Preparation, AlgoCraft.Core.Outils.Organigramme.Role.Boucle, "Boucle Pour", "For loop"),
+                    (AlgoCraft.Core.Outils.Organigramme.Forme.Appel, AlgoCraft.Core.Outils.Organigramme.Role.Appel, "Appel de procédure", "Procedure call"),
                 };
                 float x = 14;
                 using var police = new Font("Segoe UI", 8.5f);
                 foreach (var el in elements)
                 {
                     var c = Algorigramme.Couleur(el.r, t);
-                    var r = new RectangleF(x, 9, el.f == Algorigramme.Forme.Decision ? 26 : 30, 16);
+                    var r = new RectangleF(x, 9, el.f == AlgoCraft.Core.Outils.Organigramme.Forme.Decision ? 26 : 30, 16);
                     using (var chemin = Algorigramme.Contour(el.f, r))
                     using (var b = new SolidBrush(Color.FromArgb(t.EstSombre ? 70 : 40, c)))
                     using (var stylo = new Pen(c, 1.4f))

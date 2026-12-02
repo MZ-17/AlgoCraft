@@ -19,26 +19,27 @@ namespace AlgoCraft.Mac
         public Color Structure, Controle, Type, Fonction, Chaine, Nombre, Commentaire, Operateur, Logique, Mode;
         public Color Erreur, Avertissement, Succes;
 
+        // Version 5.1 : identité AlgoCraft (la même que le site et la version Windows) — papier beige, encre noire.
         public static readonly Palette Claire = new Palette
         {
             Sombre = false,
-            Fond = C("#FFFFFF"), FondPanneau = C("#F8F8F8"), FondBarre = C("#F3F3F3"), FondSurvol = C("#E8E8E8"), Bordure = C("#E5E5E5"),
-            Texte = C("#1F1F1F"), TexteSecondaire = C("#616161"), Accent = C("#005FB8"),
-            EditeurFond = C("#FFFFFF"), EditeurTexte = C("#1F1F1F"), LigneCourante = C("#F3F6FB"), Selection = C("#ADD6FF"), NumerosLignes = C("#6E7681"),
-            Structure = C("#0000FF"), Controle = C("#AF00DB"), Type = C("#267F99"), Fonction = C("#795E26"), Chaine = C("#A31515"),
-            Nombre = C("#098658"), Commentaire = C("#008000"), Operateur = C("#383838"), Logique = C("#0000FF"), Mode = C("#E36209"),
-            Erreur = C("#E51400"), Avertissement = C("#BF8803"), Succes = C("#388A34"),
+            Fond = C("#FBF8F2"), FondPanneau = C("#F2EBDD"), FondBarre = C("#EDE4D3"), FondSurvol = C("#E5DAC4"), Bordure = C("#D9CBAF"),
+            Texte = C("#1B1915"), TexteSecondaire = C("#6B6254"), Accent = C("#8A5A1F"),
+            EditeurFond = C("#FBF8F2"), EditeurTexte = C("#1B1915"), LigneCourante = C("#F3ECDF"), Selection = C("#E6D5B3"), NumerosLignes = C("#A89C86"),
+            Structure = C("#5B3A12"), Controle = C("#8A3B7A"), Type = C("#2F6B6B"), Fonction = C("#8A5A12"), Chaine = C("#A23B2A"),
+            Nombre = C("#3F6B3A"), Commentaire = C("#8C8372"), Operateur = C("#5B5346"), Logique = C("#2F5B8A"), Mode = C("#B4621A"),
+            Erreur = C("#B3261E"), Avertissement = C("#A0620F"), Succes = C("#3F6B3A"),
         };
 
         public static readonly Palette Sombre_ = new Palette
         {
             Sombre = true,
-            Fond = C("#1E1E1E"), FondPanneau = C("#181818"), FondBarre = C("#1F1F1F"), FondSurvol = C("#2A2D2E"), Bordure = C("#2B2B2B"),
-            Texte = C("#CCCCCC"), TexteSecondaire = C("#9D9D9D"), Accent = C("#0078D4"),
-            EditeurFond = C("#1E1E1E"), EditeurTexte = C("#D4D4D4"), LigneCourante = C("#282828"), Selection = C("#264F78"), NumerosLignes = C("#6E7681"),
-            Structure = C("#569CD6"), Controle = C("#C586C0"), Type = C("#4EC9B0"), Fonction = C("#DCDCAA"), Chaine = C("#CE9178"),
-            Nombre = C("#B5CEA8"), Commentaire = C("#6A9955"), Operateur = C("#D4D4D4"), Logique = C("#569CD6"), Mode = C("#FFAB70"),
-            Erreur = C("#F14C4C"), Avertissement = C("#CCA700"), Succes = C("#89D185"),
+            Fond = C("#141311"), FondPanneau = C("#0F0E0C"), FondBarre = C("#181714"), FondSurvol = C("#26231F"), Bordure = C("#2A2723"),
+            Texte = C("#E9E1D2"), TexteSecondaire = C("#A39883"), Accent = C("#C9A96A"),
+            EditeurFond = C("#141311"), EditeurTexte = C("#E9E1D2"), LigneCourante = C("#1C1A17"), Selection = C("#3D362B"), NumerosLignes = C("#5E574B"),
+            Structure = C("#F0CF8F"), Controle = C("#D9A0C8"), Type = C("#D6A46A"), Fonction = C("#8FC0B5"), Chaine = C("#B9C48E"),
+            Nombre = C("#E6B98A"), Commentaire = C("#7D7464"), Operateur = C("#CFC6B5"), Logique = C("#9FB7E0"), Mode = C("#E0A060"),
+            Erreur = C("#E8836E"), Avertissement = C("#E0B45E"), Succes = C("#9FC48E"),
         };
 
         private static Color C(string hex) => Color.Parse(hex);

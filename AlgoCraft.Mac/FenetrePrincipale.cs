@@ -33,7 +33,7 @@ namespace AlgoCraft.Mac
     /// Fenêtre principale d'AlgoCraft pour macOS : même disposition que la version Windows (palette à gauche,
     /// éditeur au centre, traduction à droite, console et problèmes en bas), même langage et mêmes messages.
     /// </summary>
-    public sealed class FenetrePrincipale : Window
+    public sealed partial class FenetrePrincipale : Window
     {
         private static readonly FontFamily PoliceIcones = new FontFamily("avares://AlgoCraft/Assets/Fonts#codicon");
         private static readonly FontFamily PoliceCode = new FontFamily("Menlo, SF Mono, Monaco, Cascadia Mono, Consolas, DejaVu Sans Mono, monospace");
@@ -292,7 +292,11 @@ namespace AlgoCraft.Mac
             var execution = new MenuItem { Header = T("E_xécution", "_Run") };
             execution.Items.Add(Element(T("Exécuter", "Run"), Executer, new KeyGesture(Key.F5)));
             execution.Items.Add(Element(T("Arrêter", "Stop"), Arreter, new KeyGesture(Key.F5, KeyModifiers.Shift)));
+            execution.Items.Add(Element(T("Exécution pas à pas", "Step-by-step execution"), PasAPas, new KeyGesture(Key.F10)));
             execution.Items.Add(Element(T("Vérifier", "Check"), () => { Analyser(); _ongletsBas.SelectedIndex = 1; }));
+            execution.Items.Add(new Separator());
+            execution.Items.Add(Element(T("Algorigramme", "Flowchart"), AfficherAlgorigramme, new KeyGesture(Key.L, Cmd | KeyModifiers.Shift)));
+            execution.Items.Add(Element(T("Exercices…", "Exercises…"), OuvrirExercices, new KeyGesture(Key.E, Cmd | KeyModifiers.Shift)));
             menu.Items.Add(execution);
 
             var affichage = new MenuItem { Header = T("_Affichage", "_View") };
@@ -304,6 +308,10 @@ namespace AlgoCraft.Mac
             menu.Items.Add(affichage);
 
             var aide = new MenuItem { Header = T("Ai_de", "_Help") };
+            aide.Items.Add(Element(T("Manuel d'utilisation", "User manual"), OuvrirManuel, new KeyGesture(Key.F1)));
+            aide.Items.Add(Element(T("Site web d'AlgoCraft", "AlgoCraft website"), () => OuvrirLien(SiteWeb + (_anglais ? "?lang=en" : ""))));
+            aide.Items.Add(Element(T("Signaler un problème…", "Report a problem…"), () => OuvrirLien("https://github.com/Zut17/AlgoCraft/issues/new")));
+            aide.Items.Add(new Separator());
             aide.Items.Add(Element(T("Modes de passage des paramètres", "Parameter passing modes"), () => _ = AfficherAideParametres()));
             aide.Items.Add(Element(T("À propos d'AlgoCraft", "About AlgoCraft"), () => _ = Dialogues.Demander(this, "AlgoCraft",
                 T("AlgoCraft 5 — éditeur pédagogique de pseudo-code.\n\nIcônes : Codicons (Microsoft, CC BY 4.0).", "AlgoCraft 5 — educational pseudo-code editor.\n\nIcons: Codicons (Microsoft, CC BY 4.0)."), "OK")));
@@ -341,6 +349,9 @@ namespace AlgoCraft.Mac
             _btnArreter = BoutonBarre("", T("Arrêter", "Stop"), T("Arrêter (Maj+F5)", "Stop (Shift+F5)"), Arreter);
             _btnArreter.IsEnabled = false;
             barre.Children.Add(_btnArreter);
+            barre.Children.Add(BoutonBarre("", T("Pas à pas", "Step"), T("Exécution pas à pas (F10)", "Step-by-step execution (F10)"), PasAPas));
+            barre.Children.Add(BoutonBarre("", null, T("Algorigramme", "Flowchart"), AfficherAlgorigramme));
+            barre.Children.Add(BoutonBarre("", null, T("Exercices corrigés", "Auto-graded exercises"), OuvrirExercices));
             barre.Children.Add(BoutonBarre("", T("Vérifier", "Check"), T("Analyser l'algorithme", "Check the algorithm"), () => { Analyser(); _ongletsBas.SelectedIndex = 1; }));
             barre.Children.Add(BoutonBarre("", null, T("Mettre en forme", "Format"), Formater));
             barre.Children.Add(BoutonBarre("", null, T("Thème clair / sombre", "Light / dark theme"), BasculerTheme));

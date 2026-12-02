@@ -5,7 +5,8 @@
        sont ceux du projet AlgoCraft.Core, partagés avec la version Windows : un algorithme s'exécute et se traduit
        exactement de la même façon sur les deux systèmes.
 
-       Compiler et lancer :          dotnet run --project AlgoCraft.Mac
+       Compiler et lancer :          dotnet run, avec l'option project et le dossier AlgoCraft.Mac
+       (un commentaire XML ne peut pas contenir deux tirets à la suite)
        Créer l'application macOS :   ./AlgoCraft.Mac/macOS/publier-mac.sh   (produit AlgoCraft.app et un .zip) -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -41,6 +42,11 @@
   <ItemGroup>
     <!-- Exemples commentés partagés avec la version Windows (même fichier source) -->
     <Compile Include="..\AlgoCraft version 2.0\Metier\ExemplesIntegres.cs" Link="Partage\ExemplesIntegres.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Version 5.1 : exercices corrigés livrés (les mêmes que sous Windows) -->
+    <None Include="..\AlgoCraft version 2.0\Exercices\*.agcexo" LinkBase="Exercices" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
