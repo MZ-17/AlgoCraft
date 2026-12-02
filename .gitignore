@@ -10,6 +10,9 @@
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
+*.mdf
+*.ldf
+
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/
@@ -243,3 +246,7 @@ ModelManifest.xml
 
 # FAKE - F# Make
 .fake/
+
+# Local generated publish output and machine-specific launch config
+/publish_out/
+/.claude/launch.json
