@@ -29,6 +29,8 @@ namespace AlgoCraft_version_2._0
             SizeChanged += (s, e) => _barreTitre.MajBoutons();
             ThemeManager.ThemeChanged += () => _barreTitre.AppliquerTheme(ThemeManager.Courant);
             _barreTitre.AppliquerTheme(ThemeManager.Courant);
+            // Les menus ajoutés après cette initialisation (Affichage, Enseignant…) reçoivent aussi le thème.
+            Shown += (s, e) => _barreTitre.AppliquerTheme(ThemeManager.Courant);
             if (IsHandleCreated) RecalculerCadre();
             else HandleCreated += (s, e) => RecalculerCadre();
         }
@@ -206,7 +208,9 @@ namespace AlgoCraft_version_2._0
             _theme = t;
             BackColor = t.FondBarre;
             _boutons.BackColor = t.FondBarre;
-            if (_menu != null) _menu.BackColor = t.FondBarre;
+            // La barre se colore elle-même (IControleTheme) : ThemeManager ne descend donc pas jusqu'au menu,
+            // qui garderait le rendu par défaut (texte noir, menus déroulants blancs). On le lui applique ici.
+            if (_menu != null) { ThemeManager.Appliquer(_menu, t); _menu.BackColor = t.FondBarre; }
             foreach (BoutonLegende b in _boutons.Controls) b.AppliquerTheme(t);
             Invalidate();
         }
