@@ -446,9 +446,8 @@ namespace AlgoCraft_version_2._0
         /// <summary>Bouton de la barre d'outils : passe au thème suivant (Clair → Sombre → Nuit bleue).</summary>
         private void btnTheme_Click(object sender, EventArgs e)
         {
-            int i = Array.IndexOf(Theme.Tous, ThemeManager.Courant);
-            ThemeManager.AppliquerTheme(Theme.Tous[(i + 1) % Theme.Tous.Length]);
-            Notifier(string.Format(L("msg.theme"), ThemeManager.Courant.Nom));
+            // Version 5.1 : l'utilisateur choisit son thème dans une fenêtre (aperçu de chaque thème)
+            ChoisirTheme();
         }
 
         #endregion
@@ -535,7 +534,10 @@ namespace AlgoCraft_version_2._0
                 ongletsFichiers.DefinirModifie(kv.Key, _fichiersModifies.Contains(kv.Value));
                 kv.Key.InfoBulle = _cheminsFichiers.TryGetValue(kv.Value, out var chemin) ? chemin : L("info.nonEnregistre");
             }
-            enTeteExplorateur.Titre = string.IsNullOrEmpty(CurrentProjectPath) ? L("panneau.projet") : L("panneau.projet") + " · " + Path.GetFileName(CurrentProjectPath.TrimEnd('\\', '/'));
+            // Version 5.1 : « Éditeurs ouverts » ; le nom du dossier ou du projet est sur la section Dossier
+            enTeteExplorateur.Titre = L("panneau.projet");
+            ActualiserRacineDossier();
+            MajFilAriane(true);
         }
 
         private void lstFichiers_SelectedIndexChanged(object sender, EventArgs e)
@@ -1163,6 +1165,8 @@ namespace AlgoCraft_version_2._0
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
+            if (keyData != Keys.Escape || !barreRecherche.Visible)
+                if (TraiterRaccourci51(keyData)) return true;   // version 5.1 : Ctrl+, Ctrl+\ Ctrl+Maj+E, Échap en mode Zen
             switch (keyData)
             {
                 case Keys.Escape when barreRecherche.Visible:

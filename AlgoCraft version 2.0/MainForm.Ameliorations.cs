@@ -102,50 +102,43 @@ namespace AlgoCraft_version_2._0
         /// </summary>
         private void ConfigurerSectionsLaterales()
         {
+            // Version 5.1 : l'Explorateur a trois sections repliables (Éditeurs ouverts, Dossier, Structure) ;
+            // l'Insertion rapide est une vue à part de la barre d'activité, donc toujours dépliée.
             enTeteExplorateur.Repliable = true;
             enTeteExplorateur.ActionsAuSurvol = true;
             _enTeteStructure.Repliable = true;
             _enTeteStructure.TraitHaut = true;
-            enTeteInsertion.Repliable = true;
-            separateurLateral.Visible = false;   // remplacé par le trait de l'en-tête
-            enTeteInsertion.TraitHaut = true;
+            separateurLateral.Visible = false;   // remplacé par le trait des en-têtes
+            enTeteInsertion.Repliable = false;
+            if (_palette != null) _palette.Visible = true;
 
             enTeteExplorateur.ReplieChange += (s, e) =>
             {
-                lstFichiers.Visible = !enTeteExplorateur.Replie;
                 _prefs.ProjetReplie = enTeteExplorateur.Replie;
+                MajVisibiliteVues();
+                RepartirSections();
             };
             _enTeteStructure.ReplieChange += (s, e) =>
             {
                 _structureRepliee = _enTeteStructure.Replie;
                 _prefs.StructureReplie = _structureRepliee;
-                AjusterHauteurStructure();
-            };
-            enTeteInsertion.ReplieChange += (s, e) =>
-            {
-                if (_palette != null) _palette.Visible = !enTeteInsertion.Replie;
-                _prefs.InsertionRepliee = enTeteInsertion.Replie;
                 RepartirSections();
             };
-            enTeteExplorateur.ReplieChange += (s, e) => RepartirSections();
             pnlLateral.Resize += (s, e) => RepartirSections();
 
             enTeteExplorateur.Replie = _prefs.ProjetReplie;
             _enTeteStructure.Replie = _prefs.StructureReplie;
-            enTeteInsertion.Replie = _prefs.InsertionRepliee;
         }
 
-        private void AjusterHauteurStructure() => RepartirSections();
+        private void AjusterHauteurStructure() { RepartirSections(); MajFilAriane(true); }
 
         private bool _repartitionEnCours;
 
         /// <summary>
-        /// Version 5.1 : répartit la hauteur de la barre latérale entre ses trois sections, d'après la place
-        /// disponible (et non plus avec des tailles fixes), comme l'explorateur de VS Code :
-        ///  • Insertion rapide dépliée : Projet et Structure prennent la hauteur de leur contenu, chacune plafonnée
-        ///    à un quart de la barre ; la palette occupe tout le reste ;
-        ///  • Insertion rapide repliée : son en-tête descend en bas, Structure s'étend sur la place libérée.
-        /// Recalculée au redimensionnement, au changement de fichier et à chaque repli.
+        /// Version 5.1 : répartit la hauteur de l'Explorateur entre ses sections, d'après la place disponible,
+        /// comme VS Code : Éditeurs ouverts et Structure prennent la hauteur de leur contenu (plafonnée),
+        /// l'arborescence du Dossier occupe le reste ; Dossier replié, c'est la Structure qui s'étend.
+        /// Les vues Recherche et Insertion rapide occupent toute la barre (ancrage Fill).
         /// </summary>
         private void RepartirSections()
         {
@@ -154,27 +147,28 @@ namespace AlgoCraft_version_2._0
             try
             {
                 pnlLateral.SuspendLayout();
+                pnlPalette.Dock = DockStyle.Fill;
+                if (!VueExplorateur) return;
                 int hauteur = pnlLateral.ClientSize.Height;
-                int entetes = enTeteExplorateur.Height + _enTeteStructure.Height + enTeteInsertion.Height;
+                bool dossier = _enTeteDossier != null;
+                int entetes = enTeteExplorateur.Height + _enTeteStructure.Height + (dossier ? _enTeteDossier.Height : 0);
                 int libre = Math.Max(0, hauteur - entetes);
-                bool insertionRepliee = enTeteInsertion.Replie;
-                int plafond = insertionRepliee ? libre / 2 : Math.Max(lstFichiers.ItemHeight * 2, hauteur / 4);
 
                 int nf = Math.Max(1, lstFichiers.Items.Count);
-                int hFichiers = enTeteExplorateur.Replie ? 0 : Math.Min(plafond, nf * lstFichiers.ItemHeight + 6);
+                int hFichiers = enTeteExplorateur.Replie ? 0 : Math.Min(Math.Max(lstFichiers.ItemHeight * 2, hauteur / 4), nf * lstFichiers.ItemHeight + 6);
                 if (!enTeteExplorateur.Replie) lstFichiers.Height = Math.Max(lstFichiers.ItemHeight + 6, hFichiers);
 
                 int ns = _listeStructure.Items.Count;
                 int contenuStructure = ns * _listeStructure.ItemHeight + 4;
+                bool dossierReplie = !dossier || _enTeteDossier.Replie;
                 int hStructure;
                 if (_structureRepliee || ns == 0) hStructure = 0;
-                else if (insertionRepliee) hStructure = Math.Max(_listeStructure.ItemHeight + 4, libre - hFichiers);
-                else hStructure = Math.Min(Math.Max(_listeStructure.ItemHeight * 2, hauteur / 4), contenuStructure);
+                else if (dossierReplie) hStructure = Math.Max(_listeStructure.ItemHeight + 4, libre - hFichiers);
+                else hStructure = Math.Min(Math.Max(_listeStructure.ItemHeight * 2, (int)(hauteur * 0.3)), contenuStructure);
                 _listeStructure.Height = hStructure;
 
-                // Insertion repliée : seul son en-tête reste, en bas de la barre
-                pnlPalette.Dock = insertionRepliee ? DockStyle.Bottom : DockStyle.Fill;
-                if (insertionRepliee) pnlPalette.Height = enTeteInsertion.Height;
+                if (dossier && !_enTeteDossier.Replie)
+                    _arbreDossier.Height = Math.Max(_arbreDossier.ItemHeight * 2, libre - hFichiers - hStructure);
             }
             finally
             {
@@ -213,6 +207,7 @@ namespace AlgoCraft_version_2._0
             AppliquerLangueCommandes();
             AppliquerLangueVersion4();
             AppliquerLangueVersion5();
+            AppliquerLangue51();
         }
 
         // ══════════════════════════════════════════════════════════════════

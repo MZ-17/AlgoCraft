@@ -91,6 +91,15 @@ namespace AlgoCraft_version_2._0
         public const string ArbreAppels = "\uEB86";
         public const string Reussi = "\uEBA4";
         public const string Echec = "\uEA87";
+        // Version 5.1 (codes Codicons) : barre d'activit\u00E9, \u00E9diteur scind\u00E9, mode Zen, panneau du bas
+        public const string Explorateur = "\uEAF0";      // files
+        public const string Parametres = "\uEB51";       // settings-gear
+        public const string Scinder = "\uEB56";          // split-horizontal
+        public const string PleinEcran = "\uEB4C";       // screen-full
+        public const string ChevronHaut = "\uEAB7";      // chevron-up
+        public const string NouveauDossierFichier = "\uEA7F"; // new-file
+        public const string DossierOuvert = "\uEAF7";    // folder-opened
+        public const string Palette = "\uEB2A";          // symbol-color (palette)
 
         private static readonly Dictionary<string, Bitmap> _cache = new Dictionary<string, Bitmap>();
 

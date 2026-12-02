@@ -132,7 +132,7 @@ namespace AlgoCraft_version_2._0
             ["btnTableaux.tip"] = ("Visualisation des tableaux", "Array visualization"),
             ["btnLangue"] = ("FR", "EN"),
             ["btnLangue.tip"] = ("Langue de l'interface et des mots-clés (Français / Anglais)", "Interface and keyword language (French / English)"),
-            ["btnTheme.tip"] = ("Changer de thème (Clair, Sombre, Nuit bleue)", "Change theme (Light, Dark, Blue night)"),
+            ["btnTheme.tip"] = ("Choisir le thème…", "Choose the theme…"),
 
             // ── Palette d'insertion ──────────────────────────────────────
             ["lblSectionInstructions"] = ("INSTRUCTIONS", "STATEMENTS"),
@@ -160,7 +160,7 @@ namespace AlgoCraft_version_2._0
             ["btnTan"] = ("Tan", "Tan"),
 
             // ── Panneaux ─────────────────────────────────────────────────
-            ["panneau.projet"] = ("Projet", "Project"),
+            ["panneau.projet"] = ("Éditeurs ouverts", "Open editors"),
             ["console.procedurePause"] = ("⏸ Pause — appuyez sur Entrée pour continuer", "⏸ Pause — press Enter to continue"),
             ["panneau.insertion"] = ("Insertion rapide", "Quick insert"),
             ["panneau.console"] = ("Console", "Console"),

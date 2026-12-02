@@ -67,6 +67,7 @@ namespace AlgoCraft_version_2._0
             ThemeManager.ThemeChanged += () => AppliquerIconesVersion5(ThemeManager.Courant);
             AppliquerLangueVersion5();
             ThemeManager.Appliquer(menuPrincipal);
+            InitialiserVersion51();
         }
 
         private void AppliquerIconesVersion5(Theme t)
