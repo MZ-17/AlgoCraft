@@ -1,0 +1,3 @@
+[submodule "site-web"]
+	path = site-web
+	url = https://github.com/Zut17/Site-AlgoCraft.git
