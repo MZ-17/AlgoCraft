@@ -39,7 +39,7 @@ namespace AlgoCraft_version_2._0
                 "TAYOUO TALA YAN COLING",
                 "ZUTEU HENRY WILLIAM",
             }),
-            ("TIPDA-1   ·   PROMOTION 2025 – 2026", new[]
+            ("TIPDA-2   ·   PROMOTION 2025 – 2027", new[]
             {
                 "ESSOME NGWETHE ESPOIR",
                 "MEKUEKO WILFRIED",

@@ -1,0 +1,29 @@
+# Compile AlgoCraft pour macOS sur un Mac de GitHub (aucun Mac nécessaire chez vous).
+# Onglet « Actions » du dépôt › « AlgoCraft macOS » › « Run workflow ».
+# Résultat : l'artefact « AlgoCraft-macOS » contient les deux archives
+#   AlgoCraft-5.0.0-osx-arm64.zip (Apple Silicon) et AlgoCraft-5.0.0-osx-x64.zip (Intel).
+name: AlgoCraft macOS
+
+on:
+  workflow_dispatch:
+  push:
+    tags: [ "v*" ]
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Compiler AlgoCraft.app (Apple Silicon et Intel)
+        run: bash ./AlgoCraft.Mac/macOS/publier-mac.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AlgoCraft-macOS
+          path: AlgoCraft.Mac/bin/mac/*.zip
+          if-no-files-found: error
