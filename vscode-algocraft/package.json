@@ -22,10 +22,7 @@
     "agc",
     "éducation"
   ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/algocraft/algocraft"
-  },
+  "homepage": "https://algocraft-wheat.vercel.app/",
   "contributes": {
     "languages": [
       {
