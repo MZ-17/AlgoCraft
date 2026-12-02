@@ -1,0 +1,25 @@
+Pgcd(84, 36) = 12 ; Ppcm(4, 6) = 12
+Premiers jusqu'à 20 :
+2
+3
+5
+7
+11
+13
+17
+19
+5! = 120 ; Signe(-3) = -1 ; Signe(0) = 0
+Acos(1) = 0 ; Asin(1) arrondi = 1.5708 ; Atan(1) arrondi = 0.7854
+CoeffBinomial(5, 2) = 10 ; ALGOBOX_NB_COMBINAISONS(10, 3) = 120
+LoiBinomiale(4, 0.5, 2) = 0.375
+LoiNormaleCR(1.96) = 0.975
+LoiNormale(10, 2, 12) = 0.8413
+InverseLoiNormaleCR(0.975) = 1.96
+InverseLoiNormale(100, 15, 0.5) = 100
+Somme = 79 ; Moyenne = 11.2857
+Variance = 14.4898 ; Écart-type = 3.8065
+Médiane = 11 ; Q1 = 7 ; Q3 = 15
+Q1 bis = 7 ; Q3 bis = 15
+Min = 7 en 1 ; Max = 18 en 4
+Somme des cases 1 à 3 = 31 ; médiane des cases 0 à 3 = 10.5
+Somme = 11 ; Médiane = 2.75 ; Max = 4

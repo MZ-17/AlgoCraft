@@ -1,0 +1,138 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "AlgoCraft",
+  "scopeName": "source.algocraft",
+  "patterns": [
+    {
+      "include": "#commentaires"
+    },
+    {
+      "include": "#chaines"
+    },
+    {
+      "include": "#nombres"
+    },
+    {
+      "include": "#modes"
+    },
+    {
+      "include": "#declarations"
+    },
+    {
+      "include": "#controle"
+    },
+    {
+      "include": "#types"
+    },
+    {
+      "include": "#es"
+    },
+    {
+      "include": "#integrees"
+    },
+    {
+      "include": "#constantes"
+    },
+    {
+      "include": "#operateurs"
+    },
+    {
+      "include": "#appel"
+    }
+  ],
+  "repository": {
+    "commentaires": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.algocraft",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.algocraft",
+          "begin": "/\\*",
+          "end": "\\*/"
+        },
+        {
+          "name": "comment.block.algocraft",
+          "begin": "\\{\\*",
+          "end": "\\*\\}"
+        }
+      ]
+    },
+    "chaines": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.algocraft",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.algocraft",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.algocraft",
+          "match": "'[^']'"
+        }
+      ]
+    },
+    "nombres": {
+      "name": "constant.numeric.algocraft",
+      "match": "\\b\\d+(\\.\\d+)?\\b"
+    },
+    "modes": {
+      "name": "storage.modifier.algocraft",
+      "match": "(?i)(?<![\\w])(E/S|I/O|ES|S|E)(?=\\s+[A-Za-z_\\u00C0-\\u017F][\\w\\u00C0-\\u017F]*\\s*:)"
+    },
+    "declarations": {
+      "name": "keyword.other.declaration.algocraft",
+      "match": "(?i)(?<![\\w\\u00C0-\\u017F])(algorithme|algorithm|program|variables|vars|constantes?|constants?|const|d[ée]but|fin|begin|start|end|fonction|fin\\s*fonction|finfonction|function|end\\s*function|endfunction|proc[ée]dure|fin\\s*proc[ée]dure|finprocedure|end\\s*procedure|endprocedure|structure|fin\\s*structure|finstructure|enregistrement|struct|end\\s*struct|endstruct|record|type|fin\\s*type|importer|import|inclure|include|utiliser|appeler|call)(?![\\w\\u00C0-\\u017F])"
+    },
+    "controle": {
+      "name": "keyword.control.algocraft",
+      "match": "(?i)(?<![\\w\\u00C0-\\u017F])(si|alors|sinon\\s*si|sinonsi|sinon|fin\\s*si|finsi|fsi|pour(\\s+chaque)?|chaque|dans|allant|de|à|jusqu'?à|pas|faire|fin\\s*pour|finpour|fpour|suivant|tant\\s*que|tantque|fin\\s*tant\\s*que|fintantque|ftq|r[ée]p[ée]ter|fin\\s*r[ée]p[ée]ter|finrepeter|jusqu'?à\\s+ce\\s+que|fois|sortir|quitter|continuer|retourne[r]?|renvoyer|renvoie|if|then|else\\s*if|elseif|else|end\\s*if|endif|for(\\s+each)?|each|in|from|to|step|do|end\\s*for|endfor|next|while|end\\s*while|endwhile|repeat|until|times|end\\s*repeat|break|continue|return)(?![\\w\\u00C0-\\u017F])"
+    },
+    "types": {
+      "name": "storage.type.algocraft",
+      "match": "(?i)(?<![\\w\\u00C0-\\u017F])(entiers?|r[ée]els?|cha[iî]nes?|texte|bool[ée]ens?|logique|caract[èe]res?|tableau|liste|pile|file|integer|int|long|real|float|double|decimal|string|boolean|bool|char|array|list|stack|queue|of)(?![\\w\\u00C0-\\u017F])"
+    },
+    "es": {
+      "name": "support.function.io.algocraft",
+      "match": "(?i)(?<![\\w\\u00C0-\\u017F])([ée]crire|afficher|lire|saisir|print|write|writeln|println|read|readln|input)(?=\\s*\\()"
+    },
+    "integrees": {
+      "name": "support.function.builtin.algocraft",
+      "match": "(?i)(?<![\\w\\u00C0-\\u017F])(abs|Absolu|absolu|acos|Acos|add|Ajouter|ajouter|AjouterFichier|ajouterfichier|alea|Alea|aleaent|aleaentre|AleaEntre|aleatoire|aleatoireentre|append|appendfile|arccos|arccosinus|arcsin|arcsinus|arctan|arctangente|argmax|argmin|arraymax|arraymin|Arrondi|arrondi|arrondir|arrondisup|asc|Asin|asin|atan|Atan|average|binomial|binomialpdf|car|Car|caractereducode|ceil|ceiling|chr|clear|cleardrawing|codeascii|codecar|CodeCar|CoeffBinomial|coeffbinomial|combinaisons|contains|contient|Contient|convertirenchaine|convertirenentier|convertirenreel|Cos|cos|cosinus|Defiler|defiler|depiler|Depiler|dequeue|drawline|drawpoint|drawsegment|ecarttype|EcartType|ecrirefichier|EcrireFichier|effacerdessin|EffacerDessin|Empiler|empiler|EnChaine|enchaine|EnEntier|enentier|enfiler|Enfiler|enmajuscule|enminuscule|enqueue|EnReel|enreel|ent|Ent|entier|EstImpair|estimpair|estpair|EstPair|EstPremier|estpremier|estvide|EstVide|exp|exponentielle|Exponentielle|extraire|fact|factorial|Factorielle|factorielle|fichierexiste|FichierExiste|fileexists|find|floor|front|gcd|hasard|indexof|IndiceDe|indicede|inserer|Inserer|insert|inverseloinormale|InverseLoiNormale|InverseLoiNormaleCR|inverseloinormalecr|inverser|Inverser|invnormal|invstdnormal|isempty|iseven|isodd|isprime|lcm|len|length|lignesfichier|LignesFichier|lirefichier|LireFichier|ln|log|Logarithme|logarithme|LoiBinomiale|loibinomiale|LoiNormale|loinormale|loinormalecr|LoiNormaleCR|longueur|Longueur|lower|Majuscule|majuscule|majuscules|max|maximum|Maximum|MaxTableau|maxtableau|mean|median|mediane|Mediane|min|minimum|Minimum|MinTableau|mintableau|Minuscule|minuscule|minuscules|modulo|Modulo|moyenne|Moyenne|nbcombinaisons|normalcdf|ord|partieentiere|Pause|pause|peek|Pgcd|pgcd|pi|Pi|plafond|Plafond|plancher|pop|position|Position|PosMax|posmax|posmin|PosMin|pow|ppcm|Ppcm|puiss|Puissance|puissance|push|rac|racine|Racine|racinecarree|random|randombetween|readfile|readlines|removeat|Remplacer|remplacer|renverser|replace|reverse|round|SansEspaces|sansespaces|sgn|sign|Signe|signe|Sin|sin|sinus|somme|Somme|Sommet|sommet|SousChaine|souschaine|sqrt|stddev|stdnormalcdf|substring|sum|Supprimer|supprimer|supprimerespaces|taille|tan|Tan|tangente|Tete|tete|tofloat|toint|top|tostring|tracerpoint|TracerPoint|TracerSegment|tracersegment|trim|upper|valeurabsolue|variance|Variance|verschaine|versentier|versreel|vider|Vider|writefile)(?=\\s*\\()"
+    },
+    "constantes": {
+      "name": "constant.language.algocraft",
+      "match": "(?i)(?<![\\w\\u00C0-\\u017F])(vrai|faux|true|false)(?![\\w\\u00C0-\\u017F])"
+    },
+    "operateurs": {
+      "patterns": [
+        {
+          "name": "keyword.operator.assignment.algocraft",
+          "match": "<-|←|:="
+        },
+        {
+          "name": "keyword.operator.comparison.algocraft",
+          "match": "<=|>=|<>|≠|≤|≥|=|<|>"
+        },
+        {
+          "name": "keyword.operator.arithmetic.algocraft",
+          "match": "[+\\-*/^&%]"
+        },
+        {
+          "name": "keyword.operator.logical.algocraft",
+          "match": "(?i)(?<![\\w\\u00C0-\\u017F])(et|ou|non|mod|div|xor|and|or|not)(?![\\w\\u00C0-\\u017F])"
+        }
+      ]
+    },
+    "appel": {
+      "name": "entity.name.function.algocraft",
+      "match": "[A-Za-z_\\u00C0-\\u017F][\\w\\u00C0-\\u017F]*(?=\\s*\\()"
+    }
+  }
+}

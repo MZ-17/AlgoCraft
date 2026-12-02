@@ -1,0 +1,32 @@
+# Exercice AlgoCraft — format .agcexo (fichier texte, modifiable avec n'importe quel éditeur)
+# Les lignes qui commencent par # sont des commentaires pour le professeur.
+Titre : Factorielle (fonction et passage par valeur)
+Enonce :
+  Écrire une fonction Factorielle(n : entier) : entier qui renvoie n! = 1 × 2 × … × n (et 0! = 1).
+  Le programme principal lit un entier n, puis affiche exactement :
+    n! = résultat
+  Exemple : pour 5, le programme affiche « 5! = 120 ».
+Indice : Une variable résultat commence à 1 (c'est aussi la réponse pour 0 et 1).
+Indice : Une boucle Pour i de 2 à n multiplie le résultat par i à chaque tour.
+Indice : N'oubliez pas « Retourne resultat » à la fin de la fonction.
+Exige : Fonction, Pour
+Test : 5 => 5! = 120
+Test : 1 => 1! = 1
+Test cache : 0 => 0! = 1
+Test cache : 10 => 10! = 3628800
+Modele :
+Algorithme Factorielle
+
+Fonction Factorielle(n : entier) : entier
+Variables
+    resultat, i : entier
+Debut
+    // À compléter
+FinFonction
+
+Variables
+    n : entier
+Debut
+    Lire(n)
+    Ecrire(n, "! = ", Factorielle(n))
+Fin

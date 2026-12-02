@@ -1,0 +1,55 @@
+' Style Visual Paradigm : remplissage bleu ciel, traits noirs fins, sans ombre
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #000000
+skinparam roundCorner 0
+hide circle
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #7ACFF5
+  BorderColor #1A1A1A
+  BorderThickness 1
+  FontStyle bold
+  FontSize 11
+  AttributeFontSize 10
+  StereotypeFontSize 9
+}
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #1A1A1A
+  FontStyle bold
+}
+skinparam note {
+  BackgroundColor #FFFFC0
+  BorderColor #1A1A1A
+}
+skinparam state {
+  BackgroundColor #7ACFF5
+  BorderColor #1A1A1A
+  FontStyle bold
+  StartColor #000000
+  EndColor #000000
+  AttributeFontSize 10
+  ArrowColor #000000
+}
+skinparam activity {
+  BackgroundColor #7ACFF5
+  BorderColor #1A1A1A
+  DiamondBackgroundColor #7ACFF5
+  DiamondBorderColor #1A1A1A
+  StartColor #000000
+  EndColor #000000
+  BarColor #000000
+  FontSize 11
+}
+skinparam swimlane {
+  BorderColor #1A1A1A
+  BorderThickness 1
+  TitleFontStyle bold
+  TitleBackgroundColor #E6F4FC
+}

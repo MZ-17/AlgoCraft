@@ -1,0 +1,58 @@
+# Compilation et tests d'AlgoCraft à chaque envoi sur GitHub (ou à la demande : onglet Actions › AlgoCraft › Run workflow).
+#  • tests     : 120+ tests du cœur (langage, passage par valeur / référence, traductions compilées et exécutées)
+#  • windows   : compilation de l'application Windows (WinForms)
+#  • mac       : application macOS AlgoCraft.app (Apple Silicon + Intel), téléchargeable dans les « Artifacts » du run
+name: AlgoCraft
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Tests du cœur
+        run: dotnet test AlgoCraft.Core.Tests/AlgoCraft.Core.Tests.csproj -c Release
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compilation de l'application Windows
+        run: dotnet build "AlgoCraft version 2.0/algocraft.csproj" -c Release
+      - name: Publication
+        run: dotnet publish "AlgoCraft version 2.0/algocraft.csproj" -c Release -r win-x64 --self-contained false -o publish-windows
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AlgoCraft-Windows
+          path: publish-windows
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Application macOS
+        run: ./AlgoCraft.Mac/macOS/publier-mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AlgoCraft-macOS
+          path: AlgoCraft.Mac/bin/mac/*.zip

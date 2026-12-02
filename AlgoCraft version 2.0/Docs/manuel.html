@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manuel d'utilisation — AlgoCraft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Même direction artistique que le site : papier crème, encre bleu nuit, or en accent ;
+     Newsreader (titres) et IBM Plex Sans (texte) si disponibles, sinon Georgia et Segoe UI. */
+  :root {
+    --fond: #faf8f3; --panneau: #f2eee4; --barre: #ebe5d8; --bord: #ddd6c7; --trait: #857d6b;
+    --texte: #1c1f26; --doux: #545a66; --encre: #14213d; --or: #b5832a; --blanc: #fff;
+    --accent: #14213d; --vert: #1f5c32; --rouge: #a12a1c; --orange: #7a4f12; --violet: #14213d;
+    --serif: "Newsreader", Georgia, "Times New Roman", serif;
+    --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; font: 400 16px/1.7 var(--sans); color: var(--texte); background: var(--fond); -webkit-font-smoothing: antialiased; }
+  a { color: var(--encre); text-decoration: underline; text-decoration-color: #bfb6a3; text-underline-offset: 3px; }
+  a:hover { text-decoration-color: var(--or); }
+  :focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+  .page { display: grid; grid-template-columns: 296px minmax(0, 1fr); min-height: 100vh; }
+  nav { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--fond); border-right: 1px solid var(--bord); padding: 32px 24px 48px; }
+  .logo { font: 600 22px/1 var(--serif); color: var(--encre); margin: 0 0 8px; }
+  .logo span.icone { display: none; }
+  .sous-logo { color: var(--doux); font-size: 13px; margin: 0 0 24px; }
+  .sous-logo a { color: var(--doux); }
+  #filtre { width: 100%; padding: 8px 12px; border: 1px solid var(--trait); border-radius: 2px; background: var(--blanc); color: var(--texte); font: inherit; font-size: 14px; margin-bottom: 16px; }
+  nav ol { list-style: none; padding: 0; margin: 0; }
+  nav li > a { display: block; padding: 4px 0 4px 12px; border-left: 2px solid transparent; color: var(--texte); font-size: 14px; text-decoration: none; }
+  nav li > a:hover { border-left-color: var(--bord); }
+  nav li > a.actif { border-left-color: var(--or); color: var(--encre); font-weight: 600; }
+  nav ol ol { margin: 0 0 8px 12px; } nav ol ol a { color: var(--doux); font-size: 13px; }
+  main { padding: 64px 64px 96px; max-width: 920px; }
+  header.titre { padding: 0 0 32px; margin-bottom: 16px; border-bottom: 1px solid var(--bord); }
+  header.titre h1 { margin: 0 0 16px; font: 400 48px/1.08 var(--serif); color: var(--encre); letter-spacing: -0.02em; max-width: 16ch; }
+  header.titre p { margin: 0; font: 400 20px/1.55 var(--serif); color: var(--texte); max-width: 40ch; }
+  h2 { font: 500 32px/1.2 var(--serif); color: var(--encre); margin: 80px 0 16px; padding-top: 24px; border-top: 1px solid var(--bord); letter-spacing: -0.01em; }
+  h2 .num { font: 400 32px/1 var(--serif); color: var(--or); margin-right: 16px; }
+  h3 { font: 500 22px/1.3 var(--serif); color: var(--encre); margin: 40px 0 8px; }
+  h4 { font: 600 15px/1.4 var(--sans); margin: 24px 0 8px; }
+  p, li { max-width: 68ch; }
+  code { font-family: var(--mono); font-size: 0.88em; background: var(--panneau); padding: 1px 6px; border-radius: 2px; }
+  pre { font: 13.5px/1.65 var(--mono); background: var(--blanc); border: 1px solid var(--bord); padding: 16px 24px; overflow-x: auto; margin: 16px 0 24px; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .kw { color: var(--encre); font-weight: 600; } .ty { color: var(--encre); } .st { color: #7a4f12; } .cm { color: var(--doux); font-style: italic; } .nb { color: var(--texte); }
+  kbd { display: inline-block; min-width: 22px; padding: 0 6px; border: 1px solid #bfb6a3; border-bottom-width: 2px; border-radius: 2px; background: var(--blanc); font: 12.5px/1.6 var(--mono); text-align: center; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0 24px; font-size: 14.5px; }
+  th, td { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--bord); vertical-align: top; }
+  th { font-weight: 600; color: var(--encre); border-bottom-color: var(--trait); }
+  .note, .astuce, .attention { border-left: 2px solid var(--or); padding: 4px 0 4px 16px; margin: 24px 0; max-width: 68ch; }
+  .astuce { border-color: var(--vert); }
+  .attention { border-color: var(--rouge); }
+  .note b:first-child, .astuce b:first-child, .attention b:first-child { display: block; margin-bottom: 2px; color: var(--encre); }
+  .zones { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0 32px; margin: 16px 0; border-top: 1px solid var(--bord); }
+  .zone { padding: 16px 0; border-bottom: 1px solid var(--bord); }
+  .zone h4 { margin: 0 0 4px; font: 500 17px/1.3 var(--serif); color: var(--encre); } .zone p { margin: 0; font-size: 14px; color: var(--doux); }
+  .schema { border: 1px solid var(--bord); margin: 16px 0; font-size: 12.5px; background: var(--blanc); }
+  .schema .l1 { padding: 8px 16px; border-bottom: 1px solid var(--bord); }
+  .schema .corps { display: grid; grid-template-columns: 22% 1fr 30%; min-height: 220px; }
+  .schema .corps > div { padding: 8px 16px; border-right: 1px solid var(--bord); }
+  .schema .bas { border-top: 1px solid var(--bord); padding: 8px 16px; }
+  .schema b { color: var(--encre); }
+  .haut { position: fixed; right: 24px; bottom: 24px; padding: 8px 12px; border: 1px solid var(--trait); background: var(--fond); color: var(--encre); font-size: 13px; text-decoration: none; }
+  .haut:hover { border-color: var(--encre); }
+  footer { margin-top: 80px; color: var(--doux); font-size: 13.5px; border-top: 1px solid var(--bord); padding-top: 16px; }
+  .cache { display: none !important; }
+  @media (max-width: 900px) { .page { grid-template-columns: 1fr; } nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--bord); } main { padding: 32px 24px 64px; } header.titre h1 { font-size: 36px; } }
+  @media print { nav, .haut, #filtre { display: none; } .page { display: block; } main { max-width: none; padding: 0; } h2 { break-before: page; } }
+
+  /* Version 4.12 : affichage sur tablette et téléphone */
+  td, th { overflow-wrap: anywhere; }
+  td code, th code { overflow-wrap: anywhere; }
+  img, svg, video { max-width: 100%; height: auto; }
+  @media (max-width: 900px) {
+    .page { grid-template-columns: minmax(0, 1fr); }
+    main { min-width: 0; max-width: 100%; }
+    nav { max-height: 45vh; overflow-y: auto; }
+  }
+  @media (max-width: 700px) {
+    table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: 13.5px; }
+    th, td { min-width: 110px; }
+    pre { font-size: 12.5px; padding: 12px 12px; }
+    .zones { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    body { font-size: 15px; }
+    main { padding: 20px 14px 48px; }
+    header.titre h1 { font-size: 28px; }
+    h2 { font-size: 1.35em; }
+    kbd { font-size: 11.5px; padding: 0 4px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+<nav aria-label="Sommaire">
+  <div class="logo">AlgoCraft</div>
+  <div class="sous-logo">Manuel d'utilisation · version 5.0<br><a href="https://algocraft-wheat.vercel.app/">Site d'AlgoCraft</a></div>
+  <input id="filtre" type="search" placeholder="Rechercher dans le manuel…" aria-label="Rechercher dans le manuel">
+  <ol id="sommaire">
+    <li><a href="#version5">★ Nouveautés de la version 5</a></li>
+    <li><a href="#presentation">1. Présentation</a></li>
+    <li><a href="#premiers-pas">→ Débutant ? Commencez ici</a></li>
+    <li><a href="#installation">2. Installation et démarrage</a></li>
+    <li><a href="#interface">3. L'interface</a>
+      <ol><li><a href="#menus">Menus et barre d'outils</a></li><li><a href="#lateral">Barre latérale</a></li><li><a href="#panneau-bas">Panneau du bas</a></li><li><a href="#barre-etat">Barre d'état</a></li></ol></li>
+    <li><a href="#fichiers">4. Fichiers et projets</a></li>
+    <li><a href="#editeur">5. L'éditeur de code</a>
+      <ol><li><a href="#autocompletion">Autocomplétion</a></li><li><a href="#edition">Outils d'édition</a></li><li><a href="#verification">Vérification en direct</a></li><li><a href="#corrections">Corrections automatiques</a></li></ol></li>
+    <li><a href="#langage">6. Le langage algorithmique</a>
+      <ol><li><a href="#structure">Structure d'un algorithme</a></li><li><a href="#types">Types et déclarations</a></li><li><a href="#instructions">Instructions</a></li><li><a href="#conditions">Conditions</a></li><li><a href="#boucles">Boucles</a></li><li><a href="#tableaux">Tableaux</a></li><li><a href="#structures">Structures</a></li><li><a href="#routines">Fonctions et procédures</a></li><li><a href="#operateurs">Opérateurs</a></li><li><a href="#integrees">Fonctions intégrées</a></li><li><a href="#anglais">Mots-clés anglais</a></li></ol></li>
+    <li><a href="#execution">7. Exécuter un algorithme</a>
+      <ol><li><a href="#console">Console et saisies</a></li><li><a href="#points-arret">Points d'arrêt</a></li><li><a href="#pasapas">Pas à pas et tableau de suivi</a></li><li><a href="#problemes">Problèmes</a></li><li><a href="#variables">Variables</a></li></ol></li>
+    <li><a href="#traduction">8. Traduction vers d'autres langages</a></li>
+    <li><a href="#algorigramme">9. Algorigramme</a></li>
+    <li><a href="#visualisation">10. Visualisation des tableaux</a></li>
+    <li><a href="#partage">11. Partager le code</a></li>
+    <li><a href="#exemples">12. Exemples intégrés</a></li>
+    <li><a href="#personnaliser">13. Thèmes, langue et préférences</a></li>
+    <li><a href="#raccourcis">14. Raccourcis clavier</a></li>
+    <li><a href="#depannage">15. Questions fréquentes</a></li>
+    <li><a href="#dictionnaire">16. Dictionnaire des mots-clés</a></li>
+    <li><a href="#premiers-pas">17. Premiers pas (débutants)</a></li>
+    <li><a href="#erreurs">18. Comprendre les messages d'erreur</a></li>
+    <li><a href="#projets">→ Projets</a></li>
+    <li><a href="#vscode">→ Fonctions VS Code</a></li>
+    <li><a href="#algobox">→ Fonctions d'AlgoBox</a></li>
+    <li><a href="#apropos">19. À propos</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="titre">
+  <h1>Manuel d'utilisation d'AlgoCraft</h1>
+  <p>Écrire, exécuter, comprendre et traduire des algorithmes en pseudo-code français — tout ce qu'il faut savoir, section par section.</p>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="version5">
+<h2><span class="num">★</span>Nouveautés de la version 5</h2>
+<h3>Listes, piles et files</h3>
+<p>Contrairement à un tableau, une liste commence vide et grandit pendant l'exécution.</p>
+<pre><code><span class="kw">Variables</span>
+    l : <span class="ty">liste de entier</span>      <span class="cm">// Ajouter, Inserer, Supprimer, Vider, l[i], IndiceDe</span>
+    p : <span class="ty">pile de chaine</span>      <span class="cm">// Empiler, Depiler, Sommet : dernier entré, premier sorti</span>
+    f : <span class="ty">file de Client</span>      <span class="cm">// Enfiler, Defiler, Tete : premier entré, premier sorti</span></code></pre>
+<p><code>EstVide(x)</code> et <code>Longueur(x)</code> marchent sur les trois ; <code>Pour Chaque e Dans l Faire</code> parcourt une liste. Passée par valeur, une liste est copiée ; passée en <code>E/S</code>, la routine modifie celle de l'appelant. (Le C n'ayant pas de tableau de taille variable, la traduction en C refuse les listes avec une explication.)</p>
+<h3>Fichiers texte</h3>
+<p><code>EcrireFichier(nom, texte)</code>, <code>AjouterFichier(nom, texte)</code>, <code>LireFichier(nom)</code>, <code>LignesFichier(nom)</code> et <code>FichierExiste(nom)</code> travaillent dans le dossier de l'algorithme (enregistrez-le d'abord). Seuls les fichiers <code>.txt .csv .dat .json .md .log</code> sont permis ; les chemins comme <code>..</code> ou <code>C:\</code> sont refusés.</p>
+<h3>Importer un autre fichier</h3>
+<p><code>Importer "outils.agc"</code>, placé en haut, ajoute les structures, constantes, fonctions et procédures de ce fichier (même dossier). Les importations circulaires sont détectées.</p>
+<h3>Pas à pas : mémoire, tableaux, appels, retour</h3>
+<ul>
+<li><b>Mémoire</b> : un cadre par appel ; un paramètre par valeur porte l'étiquette « copie », un paramètre <code>E/S</code> une flèche « → x » vers l'original.</li>
+<li><b>Tableaux</b> : la case lue s'allume en bleu, la case écrite en orange.</li>
+<li><b>Appels</b> : l'arbre des appels, avec arguments et résultats (récursivité).</li>
+<li><b>Retour</b> (<kbd>Maj</kbd>+<kbd>F10</kbd>) : revient à l'étape précédente en rejouant l'algorithme avec les mêmes saisies (désactivé si l'algorithme écrit dans des fichiers).</li>
+</ul>
+<h3>Exercices corrigés (.agcexo)</h3>
+<p><b>Fichier › Exercices…</b> : énoncé, indices un par un, correction du code de l'onglet actif (<kbd>F5</kbd>), note sur 20 et compte rendu PDF. Un exercice est un fichier texte :</p>
+<pre><code>Titre : Factorielle
+Enonce :
+  Écrire une fonction Factorielle(n)…
+Indice : Une variable résultat commence à 1.
+Exige : Fonction, Pour
+Test : 5 =&gt; 5! = 120
+Test cache : 0 =&gt; 0! = 1
+Modele :
+Algorithme Factorielle
+…</code></pre>
+<h3>Éditeur façon VS Code</h3>
+<ul>
+<li><kbd>Ctrl</kbd>+<kbd>F</kbd> : recherche flottante en haut à droite (Aa casse, ab mot entier, .* expression régulière, « 3 sur 12 ») ; <kbd>Ctrl</kbd>+<kbd>H</kbd> pour remplacer.</li>
+<li><kbd>Maj</kbd>+<kbd>F12</kbd> : toutes les références d'une variable ou d'une fonction.</li>
+<li><b>Affichage › Minimap</b>, <b>Édition › Formater en enregistrant</b>.</li>
+<li>Double-clic sur une forme de l'algorigramme : le curseur va sur la ligne correspondante.</li>
+</ul>
+<h3>Icônes de fichiers et extension VS Code</h3>
+<p>Les fichiers <code>.agc</code> et <code>.agcexo</code> ont leur propre icône dans l'Explorateur Windows ; l'extension VS Code (<code>algocraft-5.0.0.vsix</code>) ajoute la coloration, des extraits et les mêmes icônes dans VS Code.</p>
+<h3>Signaler un problème</h3>
+<p><b>Aide › Signaler un problème…</b> (ou le bouton proposé après une erreur) prépare un rapport et ouvre un ticket GitHub pré-rempli, que vous relisez avant de l'envoyer. Le code de l'algorithme n'est jamais joint.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="presentation">
+<h2><span class="num">1</span>Présentation</h2>
+<p><b>AlgoCraft</b> est un éditeur pédagogique d'algorithmes. On y écrit des algorithmes en <b>pseudo-code français</b> (« Algorithme… Variables… Debut… Fin »), comme en cours, puis on peut :</p>
+<ul>
+  <li><b>les exécuter</b> immédiatement, avec saisie des valeurs dans la console ;</li>
+  <li><b>les suivre pas à pas</b> en observant l'évolution de chaque variable ;</li>
+  <li><b>les vérifier</b> : les erreurs sont soulignées pendant la frappe, avec une explication et un exemple de correction ;</li>
+  <li><b>les traduire</b> automatiquement en Python, C, C++, C#, Java ou JavaScript ;</li>
+  <li><b>les représenter</b> sous forme d'algorigramme (organigramme) exportable en image ;</li>
+  <li><b>visualiser les tableaux</b> case par case pendant l'exécution ;</li>
+  <li><b>les partager</b> (code ou traduction) par WhatsApp, Telegram, e-mail ou fichier.</li>
+</ul>
+<p>Le logiciel s'adresse aux élèves et étudiants qui apprennent l'algorithmique, et aux enseignants qui veulent illustrer leurs cours.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="installation">
+<h2><span class="num">2</span>Installation et démarrage</h2>
+<h3>Configuration requise</h3>
+<table>
+  <tr><th>Élément</th><th>Minimum</th></tr>
+  <tr><td>Système</td><td>Windows 10 ou Windows 11 (64 bits)</td></tr>
+  <tr><td>Environnement</td><td>.NET 8 Desktop Runtime (inclus dans la version « autonome » proposée sur le site)</td></tr>
+  <tr><td>Base de données</td><td>SQL Server LocalDB (facultatif : sert uniquement aux suggestions enregistrées)</td></tr>
+  <tr><td>Écran</td><td>1280 × 720 ou plus</td></tr>
+</table>
+<h3>Installer</h3>
+<ol>
+  <li>Téléchargez l'archive depuis le site d'AlgoCraft (menu <b>Aide › Télécharger la dernière version</b>).</li>
+  <li>Décompressez-la dans un dossier de votre choix (par exemple <code>Documents\AlgoCraft</code>).</li>
+  <li>Lancez <code>AlgoCraft version 2.0.exe</code>. Au premier lancement, l'extension <code>.agc</code> est associée à AlgoCraft : un double-clic sur un fichier <code>.agc</code> l'ouvrira directement.</li>
+</ol>
+<h3>Premier démarrage</h3>
+<p>Après l'écran de chargement, AlgoCraft affiche la <b>page d'accueil</b> : créer un fichier ou un projet, ouvrir un fichier, reprendre un fichier récent, ouvrir le mémo du langage, ce manuel ou un exemple. <kbd>Échap</kbd> ou la croix la ferme et montre l'algorithme d'accueil (une fonction et une procédure) : appuyez sur <kbd>F5</kbd> pour l'exécuter. La page revient par <b>Fichier › Page d'accueil</b> ; décochez « Afficher cette page au démarrage » pour ne plus la voir.</p>
+<p>Aux démarrages suivants, AlgoCraft <b>rouvre les fichiers qui étaient ouverts</b> lors de la dernière fermeture, ainsi que le fichier actif.</p>
+<p><b>Récupération.</b> Toutes les 30 secondes, AlgoCraft garde une copie des fichiers modifiés et pas encore enregistrés. Si l'ordinateur s'éteint ou si AlgoCraft se ferme brutalement, il propose au démarrage suivant de rouvrir ces fichiers tels qu'ils étaient. Après une fermeture normale, les copies sont effacées.</p>
+<p><b>Mises à jour.</b> Au démarrage (au plus une fois par jour), AlgoCraft regarde si une nouvelle version est publiée. Si c'est le cas, « ⬆ Version … disponible » apparaît dans la barre d'état : un clic montre les nouveautés et propose <b>Installer maintenant</b> (téléchargement de l'installateur, fermeture d'AlgoCraft après proposition d'enregistrer, puis installation), <b>Plus tard</b> ou <b>Ignorer cette version</b>. Vérification à la demande : <b>Aide › Rechercher des mises à jour…</b></p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="interface">
+<h2><span class="num">3</span>L'interface</h2>
+<div class="schema" aria-hidden="true">
+  <div class="l1"><b>Menus</b> · Fichier · Édition · Exécution · Traduction · Affichage · Outils · Langue · Aide — puis la <b>barre d'outils</b></div>
+  <div class="corps">
+    <div><b>Barre latérale</b><br>Projet (fichiers ouverts)<br>Structure<br>Insertion rapide</div>
+    <div><b>Éditeur</b><br>onglets des fichiers ×<br>numéros de ligne, pliage, coloration</div>
+    <div><b>Traduction</b><br>Python · C · C++ · C# · Java · JavaScript</div>
+  </div>
+  <div class="bas"><b>Panneau du bas</b> : Console · Problèmes · Variables &nbsp;&nbsp;|&nbsp;&nbsp; <b>Barre d'état</b> : état, erreurs, position, langue, zoom</div>
+</div>
+
+<h3 id="menus">Menus et barre d'outils</h3>
+<table>
+  <tr><th>Menu</th><th>Contenu</th></tr>
+  <tr><td><b>Fichier</b></td><td>Nouveau fichier, nouveau projet, ouvrir, fichiers récents, exemples, enregistrer, enregistrer sous, exporter (texte, PDF, LaTeX, HTML), fermer, quitter.</td></tr>
+  <tr><td><b>Édition</b></td><td>Annuler / rétablir, couper / copier / coller, opérations sur la ligne, rechercher / remplacer, aller à la ligne, commenter, réindenter, <b>mots-clés en anglais / en français</b>.</td></tr>
+  <tr><td><b>Exécution</b></td><td>Exécuter (<kbd>F5</kbd>), arrêter (<kbd>Maj</kbd>+<kbd>F5</kbd>), pas à pas (<kbd>F10</kbd>), vérifier sans exécuter (<kbd>F7</kbd>), effacer la console.</td></tr>
+  <tr><td><b>Traduction</b></td><td>Choix du langage cible, ouverture dans une fenêtre, copie et enregistrement du code traduit.</td></tr>
+  <tr><td><b>Affichage</b></td><td>Thème, panneaux (latéral, traduction, console), taille du texte, messages d'erreur sous les lignes, vérification pendant la frappe.</td></tr>
+  <tr><td><b>Outils</b></td><td>Algorigramme, visualisation des tableaux, partager le code.</td></tr>
+  <tr><td><b>Langue</b></td><td>Interface en français ou en anglais.</td></tr>
+  <tr><td><b>Aide</b></td><td>Ce manuel (<kbd>F1</kbd>), mémo du langage, raccourcis clavier, site web, téléchargement, contact, à propos.</td></tr>
+</table>
+<p>La barre d'outils reprend les actions les plus utilisées : nouveau, ouvrir, enregistrer, annuler / rétablir, <b>Exécuter</b>, Arrêter, Pas-à-pas, Vérifier, le choix du langage de traduction, l'algorigramme, les tableaux, le thème et la langue. Survolez un bouton pour voir son rôle et son raccourci.</p>
+
+<h3 id="lateral">Barre latérale</h3>
+<div class="zones">
+  <div class="zone"><h4>Projet</h4><p>Les fichiers ouverts. Cliquez pour passer de l'un à l'autre ; un point ● signale un fichier modifié non enregistré. Boutons : nouveau fichier, ouvrir.</p></div>
+  <div class="zone"><h4>Structure</h4><p>Le plan de l'algorithme : son nom, chaque fonction et procédure (avec ses paramètres) et le programme principal. Un clic place le curseur sur la ligne correspondante.</p></div>
+  <div class="zone"><h4>Insertion rapide</h4><p>Toutes les instructions, boucles, routines et fonctions intégrées, rangées par catégorie (instructions, boucles, routines et types, fonctions mathématiques, hasard, textes, conversions, statistiques, probabilités, dessin). Un clic sur le titre d'une catégorie la replie ; ‹ › (ou la molette sur le titre) change de page quand elle contient beaucoup d'éléments ; la zone de recherche filtre tout d'un coup (Entrée insère le premier résultat). Chaque bouton insère un modèle commenté au curseur ; son info-bulle explique ce qu'il fait.</p></div>
+</div>
+<p>La barre latérale se masque avec <kbd>Ctrl</kbd>+<kbd>B</kbd>.</p>
+
+<h3 id="panneau-bas">Panneau du bas</h3>
+<ul>
+  <li><b>Console</b> : affichage des résultats (<code>Ecrire</code>) et saisie des valeurs (<code>Lire</code>). Le bouton <b>Effacer</b> vide la console.</li>
+  <li><b>Problèmes</b> : liste des erreurs et avertissements ; un clic va à la ligne concernée. Le nombre de problèmes apparaît en pastille sur l'onglet.</li>
+  <li><b>Variables</b> : après une exécution, la valeur finale de chaque variable ; pendant une pause, les valeurs actuelles (double-clic : copie de la valeur).</li>
+    <li><b>Graphique</b> : le repère où s'affichent les points et segments tracés par <code>TracerPoint</code> et <code>TracerSegment</code> (voir <a href="#dessin">Dessiner dans un repère</a>).</li>
+</ul>
+<p>Le chevron à droite replie le panneau (<kbd>Ctrl</kbd>+<kbd>J</kbd> le rouvre).</p>
+
+<h3 id="barre-etat">Barre d'état</h3>
+<p>En bas de la fenêtre : l'état (prêt, exécution en cours, saisie attendue…), le nombre d'erreurs et d'avertissements (cliquable), la position du curseur (ligne, colonne), la langue des mots-clés, le zoom et l'encodage.</p>
+<p><b>Petit écran</b> : quand la fenêtre devient étroite, le panneau de traduction puis le panneau latéral se replient tout seuls, et se rouvrent quand on l'agrandit (vous pouvez toujours les rouvrir par le menu <b>Affichage</b>). Toutes les fenêtres s'adaptent au zoom de Windows (125 %, 150 %…) et restent dans l'écran ; la palette d'insertion passe sur 1, 2 ou 3 colonnes selon sa largeur.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="fichiers">
+<h2><span class="num">4</span>Fichiers et projets</h2>
+<p>Les algorithmes sont enregistrés dans des fichiers texte d'extension <b><code>.agc</code></b> (encodage UTF-8). Plusieurs fichiers peuvent être ouverts en même temps : chacun a son <b>onglet</b> au-dessus de l'éditeur.</p>
+<table>
+  <tr><th>Action</th><th>Comment</th></tr>
+  <tr><td>Créer un fichier</td><td><kbd>Ctrl</kbd>+<kbd>N</kbd> ou le bouton « + » du panneau Projet.</td></tr>
+  <tr><td>Créer un projet</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>N</kbd> : un dossier complet à partir d'un modèle (voir <a href="#projets">Projets</a>).</td></tr>
+  <tr><td>Ouvrir un projet</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd> : rouvre tous les fichiers d'un <code>.agcproj</code>.</td></tr>
+  <tr><td>Ouvrir</td><td><kbd>Ctrl</kbd>+<kbd>O</kbd> (plusieurs fichiers possibles), glisser-déposer, double-clic sur un <code>.agc</code>, ou <b>Fichier › Fichiers récents</b>.</td></tr>
+  <tr><td>Enregistrer</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd> ; « Enregistrer sous » pour choisir un autre nom.</td></tr>
+  <tr><td>Fermer un fichier</td><td>La <b>croix ×</b> de son onglet, un <b>clic milieu</b> sur l'onglet, ou <kbd>Ctrl</kbd>+<kbd>W</kbd>. AlgoCraft propose d'enregistrer s'il a été modifié.</td></tr>
+  <tr><td>Menu de l'onglet</td><td>Clic droit : fermer, fermer les autres, copier le chemin, afficher dans l'Explorateur.</td></tr>
+  <tr><td>Passer au fichier suivant</td><td><kbd>Ctrl</kbd>+<kbd>Tab</kbd>.</td></tr>
+  <tr><td>Exporter</td><td><b>Fichier › Exporter</b> : texte, PDF, LaTeX ou page HTML autonome.</td></tr>
+</table>
+<div class="astuce"><b>Astuce</b> Sur un onglet, le point ● remplace la croix tant que le fichier n'est pas enregistré ; survolez-le pour faire réapparaître la croix.</div>
+
+<h3 id="projets">Projets</h3>
+<p><b>Fichier › Nouveau projet</b> (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>N</kbd>) ne crée plus un simple fichier : il crée un <b>dossier de projet</b> complet. On choisit un modèle (à gauche), on donne un nom, un emplacement, un auteur et une description ; un aperçu montre le fichier principal tel qu'il sera créé, dans la langue choisie (mots-clés français ou anglais).</p>
+<table>
+  <tr><th>Modèle</th><th>Contenu</th></tr>
+  <tr><td>Algorithme vide</td><td>Le squelette commenté : nom, variables, Début … Fin.</td></tr>
+  <tr><td>Saisie → calcul → affichage</td><td>Le plan classique d'un exercice : lire, calculer, afficher.</td></tr>
+  <tr><td>Fonctions et procédures</td><td>Une fonction, une procédure et un passage par référence.</td></tr>
+  <tr><td>Tableau et statistiques</td><td>Remplissage d'un tableau, Pour Chaque, Moyenne, Mediane, MinTableau…</td></tr>
+  <tr><td>Menu interactif</td><td>Un menu qui se répète jusqu'au choix « Quitter ».</td></tr>
+  <tr><td>Jeu : deviner un nombre</td><td>AleaEntre, TantQue, indices « plus grand / plus petit ».</td></tr>
+  <tr><td>Tracer une courbe</td><td>La courbe d'une fonction dans l'onglet Graphique.</td></tr>
+  <tr><td>Série d'exercices (TP)</td><td>Un fichier par exercice (1 à 20), avec un en-tête pour l'énoncé.</td></tr>
+</table>
+<p>Le dossier contient les algorithmes (<code>.agc</code>), un fichier <code>LISEZMOI.md</code> et le fichier de projet <code>Nom.agcproj</code>. <b>Fichier › Ouvrir un projet</b> (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd>), ou un double-clic sur le <code>.agcproj</code> dans la boîte Ouvrir, rouvre tous ses fichiers d'un coup. <b>Nouveau fichier</b> (<kbd>Ctrl</kbd>+<kbd>N</kbd>) reste le moyen rapide d'ouvrir un algorithme vide sans rien créer sur le disque.</p>
+<p><b>Fichier › Enregistrement automatique</b> : une fois activé, chaque fichier qui a déjà un emplacement est enregistré tout seul 1,5 seconde après la dernière modification (comme « Auto Save » dans VS Code).</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="editeur">
+<h2><span class="num">5</span>L'éditeur de code</h2>
+<p>L'éditeur colore le code (mots-clés, types, textes, nombres, commentaires, fonctions), numérote les lignes, met en évidence la ligne courante et les parenthèses associées, affiche des guides d'indentation et permet de <b>plier</b> les blocs (le petit « − » dans la marge).</p>
+<ul>
+  <li><b>Indentation automatique</b> : après <code>Alors</code>, <code>Faire</code>, <code>Debut</code>… la ligne suivante est décalée ; en tapant <code>FinSi</code>, <code>FinPour</code>… la ligne revient à l'alignement du bloc.</li>
+  <li><b>Fermetures automatiques</b> : guillemets et parenthèses.</li>
+  <li><b>Info-bulles</b> : survolez une variable, une fonction ou une procédure pour voir sa déclaration.</li>
+</ul>
+
+<h3 id="autocompletion">Autocomplétion</h3>
+<p>Dès la première lettre, une liste de propositions s'ouvre sous le curseur ; <kbd>Ctrl</kbd>+<kbd>Espace</kbd> l'ouvre à tout moment. La recherche est <b>approchée</b> : majuscules et accents ne comptent pas, et il suffit de taper quelques lettres du nom dans l'ordre (<code>fp</code> trouve <code>FinPour</code>, <code>ecr</code> trouve <code>Ecrire</code>). Les fonctions intégrées se retrouvent aussi par leurs autres noms : <code>sqrt</code> propose <code>Racine</code>, <code>abs</code> propose <code>Absolu</code>. Les lettres retrouvées sont mises en valeur dans la liste.</p>
+<p>Chaque ligne indique la <b>nature</b> de la proposition (pastille de couleur) et, à droite, son type. Sous la liste, un panneau décrit la proposition choisie : signature, explication et, pour un modèle, l'aperçu du code qui sera inséré.</p>
+<table>
+  <tr><th>Touche</th><th>Effet</th></tr>
+  <tr><td><kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Pg.préc</kbd> <kbd>Pg.suiv</kbd></td><td>Choisir une proposition</td></tr>
+  <tr><td><kbd>Entrée</kbd> ou <kbd>Tab</kbd></td><td>Insérer la proposition choisie (double-clic aussi)</td></tr>
+  <tr><td><kbd>Échap</kbd></td><td>Fermer la liste</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Espace</kbd></td><td>Ouvrir la liste ; si elle est ouverte, afficher ou masquer le panneau de description</td></tr>
+</table>
+<table>
+  <tr><th>Nature</th><th>Exemples</th><th>Ce qui est inséré</th></tr>
+  <tr><td>Modèle</td><td><code>Si</code>, <code>Si … Sinon</code>, <code>Pour</code>, <code>Pour … pas</code>, <code>TantQue</code>, <code>Repeter</code>, <code>Fonction</code>, <code>Procedure</code>, <code>Structure</code>, <code>Algorithme (squelette complet)</code></td><td>Le bloc complet. Ses <b>champs</b> (condition, compteur, bornes, nom…) sont encadrés : tapez pour remplacer le premier, <kbd>Tab</kbd> passe au suivant, <kbd>Maj</kbd>+<kbd>Tab</kbd> revient au précédent, <kbd>Échap</kbd> quitte le modèle. Après le dernier champ, le curseur se place dans le corps du bloc.</td></tr>
+  <tr><td>Mot-clé</td><td><code>FinSi</code>, <code>Sinon</code>, <code>Alors</code>, <code>et</code>, <code>mod</code>…</td><td>Le mot ; une fermeture s'aligne sur l'ouverture de son bloc.</td></tr>
+  <tr><td>Variable, paramètre, constante</td><td>Les noms déclarés dans l'algorithme</td><td>En début de ligne : <code>x &lt;- </code> prêt pour l'affectation, <code>t[i] &lt;- </code> pour un tableau, <code>p.</code> pour une structure (la liste des champs s'ouvre aussitôt).</td></tr>
+  <tr><td>Fonction, procédure</td><td>Vos routines et les fonctions intégrées</td><td><code>Puissance(x, n)</code> : chaque argument est un champ. La <b>signature</b> s'affiche au-dessus de la ligne, avec l'argument en cours mis en valeur à chaque virgule.</td></tr>
+  <tr><td>Type, champ</td><td><code>entier</code>, <code>reel</code>… ; champs après <code>p.</code></td><td>Le nom ; <code>tableau</code> insère <code>tableau[10] de </code>.</td></tr>
+</table>
+<p>La liste s'adapte au contexte : en début de ligne elle propose d'abord la fermeture du bloc ouvert (<code>FinPour</code>…), puis les instructions ; dans une condition, <code>Alors</code> / <code>Faire</code> passent en tête ; après <code>:</code> seuls les types sont proposés ; après un point, les champs de la structure. Les propositions que vous choisissez souvent remontent dans la liste. Quand le mot tapé est déjà complet (<code>Fin</code>, <code>Sinon</code>…), la liste se ferme pour qu'<kbd>Entrée</kbd> passe simplement à la ligne.</p>
+
+<h3 id="edition">Outils d'édition</h3>
+<table>
+  <tr><th>Outil</th><th>Raccourci</th></tr>
+  <tr><td>Rechercher / remplacer (barre intégrée, sensible à la casse, mot entier)</td><td><kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>Ctrl</kbd>+<kbd>H</kbd></td></tr>
+  <tr><td>Aller à la ligne</td><td><kbd>Ctrl</kbd>+<kbd>G</kbd></td></tr>
+  <tr><td>Commenter / décommenter les lignes sélectionnées</td><td><kbd>Ctrl</kbd>+<kbd>K</kbd> ou <kbd>Ctrl</kbd>+<kbd>/</kbd></td></tr>
+  <tr><td>Dupliquer / supprimer la ligne</td><td><kbd>Ctrl</kbd>+<kbd>D</kbd> / <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>K</kbd></td></tr>
+  <tr><td>Copier / couper la ligne entière (sans sélection)</td><td><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>X</kbd></td></tr>
+  <tr><td><b>Formater le code</b> : indentation des blocs, espaces autour des opérateurs et après les virgules, casse habituelle des mots-clés (<code>si</code> → <code>Si</code>), lignes vides en trop retirées. Les textes et les commentaires ne changent pas.</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>F</kbd></td></tr>
+  <tr><td><b>Renommer</b> une variable, une constante, un paramètre ou une fonction partout où elle apparaît. Une variable locale n'est renommée que dans sa fonction ; les textes, les commentaires et les champs <code>p.x</code> ne sont pas touchés.</td><td><kbd>F2</kbd></td></tr>
+  <tr><td><b>Aller à la définition</b> du nom sous le curseur (sa déclaration, ou l'en-tête de la fonction)</td><td><kbd>F12</kbd> ou <kbd>Ctrl</kbd> + clic</td></tr>
+  <tr><td><b>Corriger l'erreur</b> de la ligne (voir ci-dessous)</td><td><kbd>Ctrl</kbd>+<kbd>.</kbd></td></tr>
+  <tr><td>Sélection rectangulaire</td><td><kbd>Alt</kbd> + glisser</td></tr>
+  <tr><td>Convertir les mots-clés en anglais / en français</td><td><b>Édition › Mots-clés en anglais</b> (annulable avec <kbd>Ctrl</kbd>+<kbd>Z</kbd>)</td></tr>
+</table>
+
+
+<h3 id="vscode">Fonctions inspirées de Visual Studio Code</h3>
+<table>
+  <tr><th>Fonction</th><th>Raccourci</th></tr>
+  <tr><td><b>Palette de commandes</b> : tapez quelques lettres pour retrouver n'importe quelle commande des menus, de l'éditeur ou de la palette d'insertion (accents et majuscules sans importance, « nvf » trouve « Nouveau fichier »)</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd></td></tr>
+  <tr><td><b>Ouverture rapide</b> d'un fichier ouvert, du dossier du projet ou récent</td><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td></tr>
+  <tr><td><b>Aller à une fonction, une procédure ou une variable</b> (dans la palette : préfixe « @ » ; « : 25 » va à la ligne 25)</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>O</kbd></td></tr>
+  <tr><td>Déplacer la ligne (ou les lignes sélectionnées) vers le haut / le bas</td><td><kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd></td></tr>
+  <tr><td>Copier la ligne au-dessus / au-dessous</td><td><kbd>Maj</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Maj</kbd>+<kbd>Alt</kbd>+<kbd>↓</kbd></td></tr>
+  <tr><td><b>Multi-curseur</b> : ajouter un curseur au-dessus / au-dessous (puis taper sur toutes les lignes à la fois ; <kbd>Échap</kbd> pour revenir à un seul curseur)</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>↓</kbd></td></tr>
+  <tr><td>Sélectionner toutes les occurrences du mot sous le curseur (pour les modifier toutes)</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>L</kbd></td></tr>
+  <tr><td>Ajouter l'occurrence suivante à la sélection</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd></td></tr>
+  <tr><td>Sélectionner la ligne (répéter pour étendre)</td><td><kbd>Ctrl</kbd>+<kbd>L</kbd></td></tr>
+  <tr><td>Problème suivant / précédent, avec son message</td><td><kbd>F8</kbd> / <kbd>Maj</kbd>+<kbd>F8</kbd></td></tr>
+  <tr><td>Replier / déplier le bloc du curseur (Tout replier / Tout déplier : dans la palette)</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>[</kbd> / <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>]</kbd></td></tr>
+  <tr><td>Retour automatique à la ligne</td><td><kbd>Alt</kbd>+<kbd>Z</kbd></td></tr>
+  <tr><td>Aller à la parenthèse correspondante</td><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>\\</kbd></td></tr>
+  <tr><td>Dans la palette seulement : majuscules / minuscules, trier les lignes, supprimer les espaces de fin de ligne, afficher les espaces</td><td>—</td></tr>
+  <tr><td><b>Aide › Raccourcis clavier</b> : la liste complète des raccourcis</td><td>—</td></tr>
+</table>
+
+<h3 id="verification">Vérification en direct</h3>
+<p>Pendant la frappe, AlgoCraft analyse le code : les erreurs sont soulignées en rouge, les avertissements en orange, et le message s'affiche sous la ligne (option <b>Affichage › Messages d'erreur sous les lignes</b>). Chaque message explique le problème et propose en général un exemple correct.</p>
+<pre><code><span class="cm">// ligne 12 : « Ecrir » n'est pas une instruction connue.</span>
+<span class="cm">//            Vouliez-vous dire « Ecrire » ?  Exemple : Ecrire("Bonjour")</span></code></pre>
+<p><kbd>F7</kbd> lance une vérification complète sans exécuter.</p>
+
+<h3 id="corrections">Corrections automatiques</h3>
+<p>Beaucoup d'erreurs se corrigent en un geste. Le message sous la ligne se termine alors par <b>[Ctrl+. : corriger]</b> et, dans l'onglet <b>Problèmes</b>, une ligne <b>Corriger : …</b> est cliquable. <kbd>Ctrl</kbd>+<kbd>.</kbd> (ou <b>Édition › Corriger</b>, l'ampoule) ouvre un menu qui <b>explique le problème</b> (message et conseil), puis propose les <b>corrections</b> possibles : la première est présélectionnée, <kbd>Entrée</kbd> l'applique. Quand aucune correction automatique n'existe, le menu le dit et rappelle le conseil à suivre. Sans problème sur la ligne du curseur, l'ampoule va au problème suivant. Chaque correction s'annule avec <kbd>Ctrl</kbd>+<kbd>Z</kbd> ; elle est écrite en anglais si votre code utilise les mots-clés anglais.</p>
+<table>
+  <tr><th>Erreur</th><th>Correction proposée</th></tr>
+  <tr><td><code>Si x &gt; 0</code> sans <code>Alors</code></td><td>Ajouter « Alors » en fin de ligne (« Then » en anglais)</td></tr>
+  <tr><td>Bloc resté ouvert : <code>Fin</code> arrive avant <code>FinSi</code>, <code>FinPour</code>…</td><td>Ajouter la fermeture manquante juste avant, à la bonne indentation</td></tr>
+  <tr><td>Mot de fermeture en trop (<code>FinPour</code> sans <code>Pour</code>)</td><td>Supprimer la ligne</td></tr>
+  <tr><td><code>x = 3</code> pour affecter</td><td>Remplacer « = » par « &lt;- »</td></tr>
+  <tr><td><code>Si x &lt;- 2 Alors</code></td><td>Remplacer « &lt;- » par « = »</td></tr>
+  <tr><td>Faute de frappe : <code>Ecrie</code>, <code>compteu</code>, <code>Racin(4)</code>, <code>entiere</code></td><td>Remplacer par le nom proche (<code>Ecrire</code>, <code>compteur</code>, <code>Racine</code>, <code>entier</code>)</td></tr>
+  <tr><td>Variable non déclarée, compteur de boucle non déclaré</td><td>L'ajouter dans la section <code>Variables</code> (créée si besoin)</td></tr>
+  <tr><td>Boucle <code>Pour</code> qui devrait compter à rebours</td><td>Ajouter « pas -1 »</td></tr>
+  <tr><td>Texte seul sur une ligne : <code>"Bonjour"</code></td><td>L'afficher : <code>Ecrire("Bonjour")</code></td></tr>
+  <tr><td>Texte rangé dans un nombre : <code>n &lt;- saisie</code></td><td>Convertir : <code>EnEntier(…)</code> ou <code>EnReel(…)</code></td></tr>
+  <tr><td>Résultat d'une fonction non utilisé : <code>Racine(4)</code> seul sur une ligne</td><td>L'afficher : <code>Ecrire(Racine(4))</code></td></tr>
+  <tr><td>Fonction sans <code>Retourne</code></td><td>Ajouter <code>Retourne 0</code> (ou <code>""</code>, <code>Faux</code>…) avant <code>FinFonction</code></td></tr>
+  <tr><td><code>Sortir</code> / <code>Continuer</code> hors d'une boucle, <code>Retourne</code> hors d'une routine</td><td>Supprimer la ligne</td></tr>
+  <tr><td><code>Retourne x</code> dans une procédure</td><td>Écrire seulement <code>Retourne</code></td></tr>
+</table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="langage">
+<h2><span class="num">6</span>Le langage algorithmique</h2>
+<div class="note"><b>Bon à savoir</b> Majuscules et accents ne comptent pas : <code>Ecrire</code>, <code>écrire</code> et <code>ECRIRE</code> sont identiques. Les commentaires commencent par <code>//</code>. Le menu <b>Aide › Mémo du langage</b> ouvre un algorithme récapitulatif exécutable.</div>
+
+<h3 id="structure">Structure d'un algorithme</h3>
+<pre><code><span class="kw">Algorithme</span> NomDeLAlgorithme
+
+<span class="kw">Constantes</span>
+    N = <span class="nb">10</span>
+
+<span class="kw">Variables</span>
+    a, b : <span class="ty">entier</span>
+    moyenne : <span class="ty">reel</span>
+
+<span class="kw">Debut</span>
+    <span class="cm">// instructions du programme principal</span>
+<span class="kw">Fin</span>
+
+<span class="cm">// fonctions et procédures : avant ou après le programme principal</span></code></pre>
+
+<h3 id="types">Types et déclarations</h3>
+<table>
+  <tr><th>Type</th><th>Valeurs</th><th>Exemple</th></tr>
+  <tr><td><code>entier</code></td><td>nombres entiers</td><td><code>age : entier</code></td></tr>
+  <tr><td><code>reel</code></td><td>nombres à virgule (on écrit <code>3.5</code>)</td><td><code>prix : reel</code></td></tr>
+  <tr><td><code>chaine</code></td><td>texte entre guillemets</td><td><code>nom : chaine</code></td></tr>
+  <tr><td><code>caractere</code></td><td>un seul caractère</td><td><code>c : caractere</code></td></tr>
+  <tr><td><code>booleen</code></td><td><code>Vrai</code> ou <code>Faux</code></td><td><code>trouve : booleen</code></td></tr>
+  <tr><td><code>tableau[n] de T</code></td><td>n cases de type T (indices 0 à n−1)</td><td><code>notes : tableau[30] de reel</code></td></tr>
+</table>
+<p>Plusieurs variables du même type se déclarent ensemble : <code>i, j, k : entier</code>. Une variable doit être déclarée avant d'être utilisée.</p>
+
+<h3 id="instructions">Instructions de base</h3>
+<table>
+  <tr><th>Instruction</th><th>Rôle</th></tr>
+  <tr><td><code>x &lt;- 5</code></td><td>Affectation (on peut aussi écrire <code>←</code> ou <code>:=</code>).</td></tr>
+  <tr><td><code>Ecrire("Total : ", t)</code></td><td>Affiche les éléments à la suite (aussi <code>Afficher</code>).</td></tr>
+  <tr><td><code>Lire(x)</code></td><td>Demande une valeur dans la console ; la saisie est contrôlée selon le type de <code>x</code>.</td></tr>
+  <tr><td><code>Retourne valeur</code></td><td>Dans une fonction : renvoie le résultat.</td></tr>
+  <tr><td><code>NomProcedure(a, b)</code></td><td>Appel d'une procédure.</td></tr>
+</table>
+
+<h3 id="conditions">Conditions</h3>
+<pre><code><span class="kw">Si</span> note &gt;= <span class="nb">10</span> <span class="kw">Alors</span>
+    Ecrire(<span class="st">"Admis"</span>)
+<span class="kw">SinonSi</span> note &gt;= <span class="nb">8</span> <span class="kw">Alors</span>
+    Ecrire(<span class="st">"Rattrapage"</span>)
+<span class="kw">Sinon</span>
+    Ecrire(<span class="st">"Ajourné"</span>)
+<span class="kw">FinSi</span></code></pre>
+
+<h3 id="boucles">Boucles</h3>
+<p>Une boucle répète un bloc d'instructions. AlgoCraft propose cinq boucles ; choisissez celle qui exprime le mieux ce que vous voulez faire.</p>
+<table>
+  <tr><th>Boucle</th><th>Quand l'utiliser</th><th>Nombre de tours</th></tr>
+  <tr><td><code>Répéter n Fois</code></td><td>Faire exactement la même chose n fois (dessiner n étoiles, lancer n dés…)</td><td>n (aucun si n ≤ 0)</td></tr>
+  <tr><td><code>Pour i allant de a à b</code></td><td>Le nombre de tours est connu et on a besoin du compteur (table de multiplication, cases d'un tableau)</td><td>b − a + 1</td></tr>
+  <tr><td><code>Pour Chaque x Dans t</code></td><td>Parcourir toutes les cases d'un tableau ou toutes les lettres d'un texte</td><td>la taille de t</td></tr>
+  <tr><td><code>TantQue condition</code></td><td>On répète tant qu'une condition est vraie, sans savoir combien de fois</td><td>0 ou plus</td></tr>
+  <tr><td><code>Répéter … Jusqu'à condition</code></td><td>Le bloc doit s'exécuter au moins une fois (contrôle d'une saisie)</td><td>1 ou plus</td></tr>
+</table>
+
+<h4>Répéter n Fois</h4>
+<pre><code><span class="kw">Repeter</span> <span class="nb">3</span> <span class="kw">Fois</span>                       <span class="cm">// le bloc est exécuté exactement 3 fois</span>
+    Ecrire(<span class="st">"Bonjour"</span>)
+<span class="kw">FinRepeter</span></code></pre>
+<p>Le nombre de tours peut être une expression entière (<code>Répéter n - 1 Fois</code>) ; il est calculé une seule fois, au début. C'est la boucle la plus simple : il n'y a pas de compteur à déclarer ni à faire avancer.</p>
+
+<h4>Pour</h4>
+<pre><code><span class="kw">Pour</span> i <span class="kw">allant de</span> <span class="nb">1</span> <span class="kw">à</span> <span class="nb">10</span> <span class="kw">Faire</span>            <span class="cm">// i vaut 1, 2, 3 … 10</span>
+    Ecrire(i)
+<span class="kw">FinPour</span>
+
+<span class="kw">Pour</span> i <span class="kw">allant de</span> <span class="nb">10</span> <span class="kw">à</span> <span class="nb">0</span> <span class="kw">pas</span> <span class="nb">-2</span> <span class="kw">Faire</span>     <span class="cm">// 10, 8, 6, 4, 2, 0</span>
+    Ecrire(i)
+<span class="kw">FinPour</span></code></pre>
+<ul>
+  <li>Sans <code>pas</code>, le compteur avance de 1. Pour compter à rebours avec des bornes calculées, écrivez <code>pas -1</code>.</li>
+  <li>Les bornes sont calculées une seule fois, au début de la boucle.</li>
+  <li>Un compteur non déclaré est créé automatiquement en entier (avec un avertissement).</li>
+</ul>
+
+<h4>Pour Chaque</h4>
+<pre><code><span class="kw">Pour Chaque</span> note <span class="kw">Dans</span> notes <span class="kw">Faire</span>          <span class="cm">// note prend la valeur de notes[0], puis notes[1]…</span>
+    somme &lt;- somme + note
+<span class="kw">FinPour</span>
+
+<span class="kw">Pour Chaque</span> lettre <span class="kw">Dans</span> <span class="st">"bonjour"</span> <span class="kw">Faire</span>    <span class="cm">// fonctionne aussi avec un texte</span>
+    Ecrire(lettre)
+<span class="kw">FinPour</span></code></pre>
+<ul>
+  <li>La collection est un tableau à une dimension ou un texte. La variable reçoit une <b>copie</b> de chaque case : la modifier ne change pas le tableau (pour modifier les cases, utilisez <code>Pour i allant de 0 à Longueur(t) - 1</code>).</li>
+  <li>Si la variable n'est pas déclarée, elle est créée automatiquement avec le type des éléments (avec un avertissement).</li>
+  <li>Pour un tableau reçu en paramètre, la taille n'est pas connue : passez la taille en paramètre et utilisez une boucle <code>Pour</code>.</li>
+</ul>
+
+<h4>TantQue</h4>
+<pre><code><span class="kw">TantQue</span> x &gt; <span class="nb">0</span> <span class="kw">Faire</span>                     <span class="cm">// la condition est testée AVANT chaque tour</span>
+    x &lt;- x div <span class="nb">2</span>                    <span class="cm">// le bloc doit faire changer la condition</span>
+<span class="kw">FinTantQue</span></code></pre>
+
+<h4>Répéter … Jusqu'à</h4>
+<pre><code><span class="kw">Repeter</span>                                <span class="cm">// au moins un tour</span>
+    Lire(n)
+<span class="kw">Jusqu'à</span> n &gt; <span class="nb">0</span>                          <span class="cm">// on s'arrête quand la condition devient VRAIE</span></code></pre>
+
+<h4>Sortir et Continuer</h4>
+<pre><code><span class="kw">Pour</span> i <span class="kw">allant de</span> <span class="nb">1</span> <span class="kw">à</span> <span class="nb">100</span> <span class="kw">Faire</span>
+    <span class="kw">Si</span> i mod <span class="nb">2</span> = <span class="nb">0</span> <span class="kw">Alors</span>
+        <span class="kw">Continuer</span>                      <span class="cm">// passe directement au tour suivant</span>
+    <span class="kw">FinSi</span>
+    <span class="kw">Si</span> i * i &gt; <span class="nb">50</span> <span class="kw">Alors</span>
+        <span class="kw">Sortir</span>                         <span class="cm">// quitte immédiatement la boucle</span>
+    <span class="kw">FinSi</span>
+    Ecrire(i)                          <span class="cm">// affiche 1, 3, 5, 7</span>
+<span class="kw">FinPour</span></code></pre>
+<ul>
+  <li><code>Sortir</code> (aussi <code>Sortir de la boucle</code>) arrête la boucle <b>la plus proche</b> ; l'exécution reprend après son <code>FinPour</code> / <code>FinTantQue</code> / <code>Jusqu'à</code>.</li>
+  <li><code>Continuer</code> saute la fin du bloc et passe au tour suivant (dans un <code>Répéter … Jusqu'à</code>, la condition du <code>Jusqu'à</code> est testée).</li>
+  <li>Les deux ne s'utilisent qu'à l'intérieur d'une boucle. Pour quitter une fonction, utilisez <code>Retourne</code>.</li>
+</ul>
+<p>Une boucle qui ne s'arrête pas est interrompue par le bouton <b>Arrêter</b> (<kbd>Maj</kbd>+<kbd>F5</kbd>) ou au bout de la durée maximale réglée dans les préférences.</p>
+
+<h3 id="tableaux">Tableaux</h3>
+<pre><code><span class="kw">Variables</span>
+    t : <span class="ty">tableau[5] de entier</span>          <span class="cm">// t[0] … t[4]</span>
+    m : <span class="ty">tableau[3][4] de reel</span>        <span class="cm">// deux dimensions</span>
+<span class="kw">Debut</span>
+    <span class="kw">Pour</span> i <span class="kw">allant de</span> <span class="nb">0</span> <span class="kw">à</span> <span class="nb">4</span> <span class="kw">Faire</span>
+        t[i] &lt;- i * i
+    <span class="kw">FinPour</span>
+    m[<span class="nb">1</span>][<span class="nb">2</span>] &lt;- <span class="nb">3.5</span>
+<span class="kw">Fin</span></code></pre>
+<p>Un indice hors des limites provoque une erreur claire (« les indices vont de 0 à 4 »).</p>
+
+<h3 id="structures">Structures (enregistrements)</h3>
+<pre><code><span class="kw">Structure</span> Point
+    x, y : <span class="ty">reel</span>
+<span class="kw">FinStructure</span>
+
+<span class="kw">Variables</span>
+    p : <span class="ty">Point</span>
+<span class="kw">Debut</span>
+    p.x &lt;- <span class="nb">2</span>
+    p.y &lt;- <span class="nb">5</span>
+    Ecrire(<span class="st">"("</span>, p.x, <span class="st">", "</span>, p.y, <span class="st">")"</span>)
+<span class="kw">Fin</span></code></pre>
+
+<h3 id="routines">Fonctions et procédures</h3>
+<pre><code><span class="kw">Fonction</span> Carre(x : <span class="ty">entier</span>) : <span class="ty">entier</span>
+<span class="kw">Debut</span>
+    <span class="kw">Retourne</span> x * x
+<span class="kw">FinFonction</span>
+
+<span class="kw">Procedure</span> Echanger(<span class="kw">E/S</span> a : <span class="ty">entier</span>, <span class="kw">E/S</span> b : <span class="ty">entier</span>)
+<span class="kw">Variables</span>
+    tmp : <span class="ty">entier</span>
+<span class="kw">Debut</span>
+    tmp &lt;- a
+    a &lt;- b
+    b &lt;- tmp
+<span class="kw">FinProcedure</span></code></pre>
+<ul>
+  <li>Une <b>fonction</b> renvoie une valeur avec <code>Retourne</code> et s'utilise dans une expression : <code>y &lt;- Carre(4)</code>.</li>
+  <li>Une <b>procédure</b> ne renvoie rien et s'appelle comme une instruction : <code>Echanger(x, y)</code>.</li>
+  <li><b>Modes de passage des paramètres</b> (version 5) :
+    <table>
+      <tr><th>Mode</th><th>Passage</th><th>Effet sur l'appelant</th></tr>
+      <tr><td>(rien) ou <code>E</code></td><td><b>par valeur</b> : la routine reçoit une copie, même pour un tableau ou une structure</td><td>jamais modifié</td></tr>
+      <tr><td><code>S</code></td><td>sortie, <b>par référence</b></td><td>reçoit le résultat rangé par la routine</td></tr>
+      <tr><td><code>E/S</code> (ou <code>var</code>, <code>ref</code>)</td><td>entrée/sortie, <b>par référence</b> (vrai alias)</td><td>modifié immédiatement</td></tr>
+    </table>
+  </li>
+  <li>Si une procédure modifie un paramètre passé par valeur, AlgoCraft affiche un <b>avertissement</b> (la modification serait perdue) et l'ampoule propose d'ajouter <code>E/S</code>. Écrivez <code>E x</code> si la copie est voulue.</li>
+  <li>Une fonction ne reçoit que des paramètres d'entrée (par valeur) ; elle peut modifier sa copie locale.</li>
+  <li>La récursivité est autorisée (exemple « Factorielle »).</li>
+</ul>
+
+<h3 id="operateurs">Opérateurs</h3>
+<table>
+  <tr><th>Catégorie</th><th>Opérateurs</th></tr>
+  <tr><td>Arithmétiques</td><td><code>+ - * /</code>, <code>div</code> (division entière), <code>mod</code> (reste), <code>^</code> (puissance)</td></tr>
+  <tr><td>Comparaison</td><td><code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code></td></tr>
+  <tr><td>Logiques</td><td><code>ET</code>, <code>OU</code>, <code>NON</code></td></tr>
+  <tr><td>Texte</td><td><code>+</code> concatène deux chaînes</td></tr>
+</table>
+
+<h3 id="integrees">Fonctions intégrées</h3>
+<p>Les fonctions intégrées calculent une valeur : on les utilise dans une expression (<code>x &lt;- Racine(y)</code>, <code>Ecrire(Majuscule(nom))</code>). Leur nom anglais est accepté aussi ; il est utilisé quand l'interface est en anglais. Les majuscules et les accents ne comptent pas.</p>
+<table>
+  <tr><th>Fonction</th><th>Nom anglais</th><th>Résultat</th><th>Exemple</th><th>Donne</th></tr>
+  <tr><th colspan="5">Nombres</th></tr>
+  <tr><td><code>Racine(x)</code></td><td><code>Sqrt(x)</code></td><td>Racine carrée (x ≥ 0)</td><td><code>Racine(16)</code></td><td><code>4</code></td></tr>
+  <tr><td><code>Puissance(x, n)</code></td><td><code>Pow(x, n)</code></td><td>x à la puissance n (aussi <code>x ^ n</code>)</td><td><code>Puissance(2, 10)</code></td><td><code>1024</code></td></tr>
+  <tr><td><code>Absolu(x)</code></td><td><code>Abs(x)</code></td><td>Valeur absolue</td><td><code>Absolu(-7)</code></td><td><code>7</code></td></tr>
+  <tr><td><code>Arrondi(x)</code></td><td><code>Round(x)</code></td><td>Arrondi à l'entier le plus proche (0.5 s'éloigne de zéro)</td><td><code>Arrondi(2.5)</code></td><td><code>3</code></td></tr>
+  <tr><td><code>Arrondi(x, d)</code></td><td><code>Round(x, d)</code></td><td>Arrondi à d chiffres après la virgule</td><td><code>Arrondi(3.14159, 2)</code></td><td><code>3.14</code></td></tr>
+  <tr><td><code>Ent(x)</code></td><td><code>Floor(x)</code></td><td>Partie entière, arrondie vers le bas</td><td><code>Ent(7.9)</code></td><td><code>7</code></td></tr>
+  <tr><td><code>Plafond(x)</code></td><td><code>Ceil(x)</code></td><td>Arrondi vers le haut</td><td><code>Plafond(7.1)</code></td><td><code>8</code></td></tr>
+  <tr><td><code>Maximum(a, b, …)</code></td><td><code>Max(a, b, …)</code></td><td>La plus grande valeur (2 à 10 arguments)</td><td><code>Maximum(3, 9, 4)</code></td><td><code>9</code></td></tr>
+  <tr><td><code>Minimum(a, b, …)</code></td><td><code>Min(a, b, …)</code></td><td>La plus petite valeur</td><td><code>Minimum(3, 9, 4)</code></td><td><code>3</code></td></tr>
+  <tr><td><code>Modulo(a, b)</code></td><td><code>Modulo(a, b)</code></td><td>Reste de la division (comme <code>a mod b</code>)</td><td><code>Modulo(17, 5)</code></td><td><code>2</code></td></tr>
+  <tr><td><code>EstPair(n)</code></td><td><code>IsEven(n)</code></td><td>Vrai si l'entier n est pair</td><td><code>EstPair(10)</code></td><td><code>Vrai</code></td></tr>
+  <tr><td><code>EstImpair(n)</code></td><td><code>IsOdd(n)</code></td><td>Vrai si l'entier n est impair</td><td><code>EstImpair(10)</code></td><td><code>Faux</code></td></tr>
+  <tr><td><code>Pi()</code></td><td><code>Pi()</code></td><td>Le nombre π</td><td><code>Arrondi(Pi(), 4)</code></td><td><code>3.1416</code></td></tr>
+  <tr><td><code>Cos(x), Sin(x), Tan(x)</code></td><td><code>Cos, Sin, Tan</code></td><td>Trigonométrie (x en radians)</td><td><code>Cos(0)</code></td><td><code>1</code></td></tr>
+  <tr><td><code>Logarithme(x)</code></td><td><code>Log(x)</code></td><td>Logarithme népérien (x &gt; 0)</td><td><code>Logarithme(1)</code></td><td><code>0</code></td></tr>
+  <tr><td><code>Log10(x)</code></td><td><code>Log10(x)</code></td><td>Logarithme décimal</td><td><code>Log10(1000)</code></td><td><code>3</code></td></tr>
+  <tr><td><code>Exponentielle(x)</code></td><td><code>Exp(x)</code></td><td>e puissance x</td><td><code>Exponentielle(0)</code></td><td><code>1</code></td></tr>
+  <tr><th colspan="5">Hasard</th></tr>
+  <tr><td><code>Alea()</code></td><td><code>Random()</code></td><td>Réel au hasard entre 0 (inclus) et 1 (exclu)</td><td><code>Alea()</code></td><td><code>0.7341…</code></td></tr>
+  <tr><td><code>Alea(n)</code></td><td><code>Random(n)</code></td><td>Entier au hasard de 0 à n − 1</td><td><code>Alea(6) + 1</code></td><td><code>un dé : 1 à 6</code></td></tr>
+  <tr><td><code>AleaEntre(a, b)</code></td><td><code>RandomBetween(a, b)</code></td><td>Entier au hasard entre a et b inclus</td><td><code>AleaEntre(1, 100)</code></td><td><code>1 à 100</code></td></tr>
+  <tr><th colspan="5">Textes</th></tr>
+  <tr><td><code>Longueur(t)</code></td><td><code>Length(t)</code></td><td>Nombre de caractères d'un texte, ou nombre de cases d'un tableau</td><td><code>Longueur(&quot;algo&quot;)</code></td><td><code>4</code></td></tr>
+  <tr><td><code>Majuscule(t)</code></td><td><code>Upper(t)</code></td><td>Texte en majuscules</td><td><code>Majuscule(&quot;abc&quot;)</code></td><td><code>&quot;ABC&quot;</code></td></tr>
+  <tr><td><code>Minuscule(t)</code></td><td><code>Lower(t)</code></td><td>Texte en minuscules</td><td><code>Minuscule(&quot;ABC&quot;)</code></td><td><code>&quot;abc&quot;</code></td></tr>
+  <tr><td><code>SousChaine(t, début, n)</code></td><td><code>Substring(t, start, n)</code></td><td>n caractères à partir de la position début (comptée à partir de 0)</td><td><code>SousChaine(&quot;bonjour&quot;, 3, 4)</code></td><td><code>&quot;jour&quot;</code></td></tr>
+  <tr><td><code>Position(t, motif)</code></td><td><code>IndexOf(t, motif)</code></td><td>Position du motif dans le texte (à partir de 0), ou −1 s'il est absent</td><td><code>Position(&quot;bonjour&quot;, &quot;jour&quot;)</code></td><td><code>3</code></td></tr>
+  <tr><td><code>Contient(t, motif)</code></td><td><code>Contains(t, motif)</code></td><td>Vrai si le motif apparaît dans le texte</td><td><code>Contient(&quot;bonjour&quot;, &quot;on&quot;)</code></td><td><code>Vrai</code></td></tr>
+  <tr><td><code>Remplacer(t, ancien, nouveau)</code></td><td><code>Replace(t, old, new)</code></td><td>Remplace chaque « ancien » par « nouveau »</td><td><code>Remplacer(&quot;a-b-c&quot;, &quot;-&quot;, &quot;+&quot;)</code></td><td><code>&quot;a+b+c&quot;</code></td></tr>
+  <tr><td><code>Inverser(t)</code></td><td><code>Reverse(t)</code></td><td>Le texte à l'envers</td><td><code>Inverser(&quot;radar&quot;)</code></td><td><code>&quot;radar&quot;</code></td></tr>
+  <tr><td><code>SansEspaces(t)</code></td><td><code>Trim(t)</code></td><td>Retire les espaces au début et à la fin</td><td><code>SansEspaces(&quot;  oui &quot;)</code></td><td><code>&quot;oui&quot;</code></td></tr>
+  <tr><td><code>CodeCar(c)</code></td><td><code>Ord(c)</code></td><td>Code (ASCII / Unicode) du premier caractère</td><td><code>CodeCar(&quot;A&quot;)</code></td><td><code>65</code></td></tr>
+  <tr><td><code>Car(n)</code></td><td><code>Chr(n)</code></td><td>Caractère dont le code est n</td><td><code>Car(97)</code></td><td><code>&quot;a&quot;</code></td></tr>
+  <tr><td><code>t[i]</code></td><td><code>t[i]</code></td><td>Caractère numéro i d'un texte (à partir de 0)</td><td><code>&quot;algo&quot;[0]</code></td><td><code>&quot;a&quot;</code></td></tr>
+  <tr><th colspan="5">Conversions</th></tr>
+  <tr><td><code>EnEntier(v)</code></td><td><code>ToInt(v)</code></td><td>Convertit un texte ou un réel en entier (troncature)</td><td><code>EnEntier(&quot;42&quot;)</code></td><td><code>42</code></td></tr>
+  <tr><td><code>EnReel(v)</code></td><td><code>ToFloat(v)</code></td><td>Convertit un texte ou un entier en réel (la virgule est acceptée)</td><td><code>EnReel(&quot;3,5&quot;)</code></td><td><code>3.5</code></td></tr>
+  <tr><td><code>EnChaine(v)</code></td><td><code>ToString(v)</code></td><td>Convertit une valeur en texte</td><td><code>EnChaine(12) + &quot;€&quot;</code></td><td><code>&quot;12€&quot;</code></td></tr>
+  <tr><th colspan="5">Trigonométrie réciproque et signe</th></tr>
+  <tr><td><code>Acos(x), Asin(x), Atan(x)</code></td><td><code>Acos, Asin, Atan</code></td><td>Arc cosinus, arc sinus, arc tangente (résultat en radians)</td><td><code>Arrondi(Acos(0), 4)</code></td><td><code>1.5708</code></td></tr>
+  <tr><td><code>Signe(x)</code></td><td><code>Sign(x)</code></td><td>−1, 0 ou 1 selon le signe de x</td><td><code>Signe(-7)</code></td><td><code>-1</code></td></tr>
+  <tr><th colspan="5">Arithmétique</th></tr>
+  <tr><td><code>Pgcd(a, b)</code></td><td><code>Gcd(a, b)</code></td><td>Plus grand commun diviseur</td><td><code>Pgcd(84, 36)</code></td><td><code>12</code></td></tr>
+  <tr><td><code>Ppcm(a, b)</code></td><td><code>Lcm(a, b)</code></td><td>Plus petit commun multiple</td><td><code>Ppcm(4, 6)</code></td><td><code>12</code></td></tr>
+  <tr><td><code>EstPremier(n)</code></td><td><code>IsPrime(n)</code></td><td>Vrai si n est un nombre premier</td><td><code>EstPremier(97)</code></td><td><code>Vrai</code></td></tr>
+  <tr><td><code>Factorielle(n)</code></td><td><code>Factorial(n)</code></td><td>n! = 1 × 2 × … × n (n de 0 à 170)</td><td><code>Factorielle(5)</code></td><td><code>120</code></td></tr>
+  <tr><th colspan="5">Statistiques sur un tableau</th></tr>
+  <tr><td><code>Somme(t) ou Somme(t, début, fin)</code></td><td><code>Sum</code></td><td>Somme des cases (toutes, ou de début à fin)</td><td><code>Somme(t)</code></td><td><code>—</code></td></tr>
+  <tr><td><code>Moyenne(t …)</code></td><td><code>Mean</code></td><td>Moyenne des cases</td><td><code>Moyenne(notes)</code></td><td><code>—</code></td></tr>
+  <tr><td><code>Variance(t …), EcartType(t …)</code></td><td><code>Variance, StdDev</code></td><td>Variance et écart-type (divisés par l'effectif)</td><td><code>EcartType(t)</code></td><td><code>—</code></td></tr>
+  <tr><td><code>Mediane(t …)</code></td><td><code>Median</code></td><td>Médiane des cases</td><td><code>Mediane(t, 0, 4)</code></td><td><code>—</code></td></tr>
+  <tr><td><code>Quartile1(t …), Quartile3(t …)</code></td><td><code>Quartile1, Quartile3</code></td><td>Quartiles, méthode des calculatrices (médiane de chaque moitié)</td><td><code>Quartile1(t)</code></td><td><code>—</code></td></tr>
+  <tr><td><code>Quartile1Bis(t …), Quartile3Bis(t …)</code></td><td><code>Quartile1Bis, Quartile3Bis</code></td><td>Quartiles, définition officielle (rangs ⌈n/4⌉ et ⌈3n/4⌉)</td><td><code>Quartile3Bis(t)</code></td><td><code>—</code></td></tr>
+  <tr><td><code>MinTableau(t …), MaxTableau(t …)</code></td><td><code>ArrayMin, ArrayMax</code></td><td>Plus petite / plus grande case</td><td><code>MaxTableau(t)</code></td><td><code>—</code></td></tr>
+  <tr><td><code>PosMin(t …), PosMax(t …)</code></td><td><code>ArgMin, ArgMax</code></td><td>Indice de la plus petite / plus grande case</td><td><code>PosMax(t)</code></td><td><code>—</code></td></tr>
+  <tr><th colspan="5">Probabilités</th></tr>
+  <tr><td><code>CoeffBinomial(n, k)</code></td><td><code>Binomial(n, k)</code></td><td>Nombre de façons de choisir k objets parmi n</td><td><code>CoeffBinomial(5, 2)</code></td><td><code>10</code></td></tr>
+  <tr><td><code>LoiBinomiale(n, p, k)</code></td><td><code>BinomialPdf(n, p, k)</code></td><td>P(X = k) pour X qui suit la loi binomiale B(n, p)</td><td><code>LoiBinomiale(4, 0.5, 2)</code></td><td><code>0.375</code></td></tr>
+  <tr><td><code>LoiNormaleCR(x)</code></td><td><code>StdNormalCdf(x)</code></td><td>P(X &lt; x) pour la loi normale centrée réduite</td><td><code>Arrondi(LoiNormaleCR(1.96), 3)</code></td><td><code>0.975</code></td></tr>
+  <tr><td><code>LoiNormale(m, σ, x)</code></td><td><code>NormalCdf(m, σ, x)</code></td><td>P(X &lt; x) pour la loi normale N(m, σ²)</td><td><code>Arrondi(LoiNormale(10, 2, 12), 4)</code></td><td><code>0.8413</code></td></tr>
+  <tr><td><code>InverseLoiNormaleCR(p)</code></td><td><code>InvStdNormal(p)</code></td><td>Le nombre x tel que P(X &lt; x) = p</td><td><code>Arrondi(InverseLoiNormaleCR(0.975), 2)</code></td><td><code>1.96</code></td></tr>
+  <tr><td><code>InverseLoiNormale(m, σ, p)</code></td><td><code>InvNormal(m, σ, p)</code></td><td>Même chose pour la loi N(m, σ²)</td><td><code>InverseLoiNormale(100, 15, 0.5)</code></td><td><code>100</code></td></tr>
+  <tr><th colspan="5">Procédures (instructions seules sur leur ligne)</th></tr>
+  <tr><td><code>Pause()</code></td><td><code>Pause()</code></td><td>Attend que l'utilisateur appuie sur Entrée dans la console</td><td><code>Pause()</code></td><td><code>—</code></td></tr>
+  <tr><td><code>TracerPoint(x, y [, couleur])</code></td><td><code>DrawPoint</code></td><td>Dessine un point dans l'onglet Graphique</td><td><code>TracerPoint(1, 2, &quot;rouge&quot;)</code></td><td><code>—</code></td></tr>
+  <tr><td><code>TracerSegment(x1, y1, x2, y2 [, couleur])</code></td><td><code>DrawSegment</code></td><td>Dessine un segment dans l'onglet Graphique</td><td><code>TracerSegment(0, 0, 3, 4)</code></td><td><code>—</code></td></tr>
+  <tr><td><code>EffacerDessin()</code></td><td><code>ClearDrawing()</code></td><td>Efface le repère</td><td><code>EffacerDessin()</code></td><td><code>—</code></td></tr>
+</table>
+<p class="astuce">Dans l'éditeur, tapez le début d'un nom de fonction : la liste d'autocomplétion affiche sa description, et pendant la saisie des arguments une bulle rappelle les paramètres attendus.</p>
+
+<h4 id="algobox">Fonctions et instructions d'AlgoBox</h4>
+<p>Toutes les fonctions d'AlgoBox existent dans AlgoCraft. Leur nom AlgoBox est même accepté tel quel (<code>ALGOBOX_ALEA_ENT(1, 6)</code> fonctionne), ce qui permet de reprendre un algorithme écrit avec AlgoBox. Attention : dans AlgoCraft les cases d'un tableau sont numérotées à partir de <b>0</b>.</p>
+<table>
+  <tr><th>AlgoBox</th><th>AlgoCraft</th></tr>
+  <tr><td><code>sqrt</code>, <code>pow</code>, <code>abs</code>, <code>floor</code>, <code>cos</code>, <code>sin</code>, <code>tan</code>, <code>acos</code>, <code>asin</code>, <code>atan</code>, <code>exp</code>, <code>log</code>, <code>random()</code>, <code>Math.PI</code>, <code>n%p</code></td>
+      <td><code>Racine</code>, <code>Puissance</code>, <code>Absolu</code>, <code>Ent</code>, <code>Cos</code>, <code>Sin</code>, <code>Tan</code>, <code>Acos</code>, <code>Asin</code>, <code>Atan</code>, <code>Exponentielle</code>, <code>Logarithme</code>, <code>Alea()</code>, <code>Pi()</code>, <code>n mod p</code></td></tr>
+  <tr><td><code>ALGOBOX_ARRONDIR(x, n)</code></td><td><code>Arrondi(x, n)</code></td></tr>
+  <tr><td><code>ALGOBOX_ALEA_ENT(p, n)</code></td><td><code>AleaEntre(p, n)</code></td></tr>
+  <tr><td><code>ALGOBOX_SOMME</code>, <code>_MOYENNE</code>, <code>_VARIANCE</code>, <code>_ECART_TYPE</code>, <code>_MEDIANE</code>, <code>_QUARTILE1</code>, <code>_QUARTILE3</code>, <code>_QUARTILE1_BIS</code>, <code>_QUARTILE3_BIS</code>, <code>_MINIMUM</code>, <code>_MAXIMUM</code>, <code>_POS_MINIMUM</code>, <code>_POS_MAXIMUM</code> (liste, début, fin)</td>
+      <td><code>Somme</code>, <code>Moyenne</code>, <code>Variance</code>, <code>EcartType</code>, <code>Mediane</code>, <code>Quartile1</code>, <code>Quartile3</code>, <code>Quartile1Bis</code>, <code>Quartile3Bis</code>, <code>MinTableau</code>, <code>MaxTableau</code>, <code>PosMin</code>, <code>PosMax</code> (tableau [, début, fin])</td></tr>
+  <tr><td><code>ALGOBOX_COEFF_BINOMIAL</code>, <code>ALGOBOX_LOI_BINOMIALE</code>, <code>ALGOBOX_LOI_NORMALE_CR</code>, <code>ALGOBOX_LOI_NORMALE</code>, <code>ALGOBOX_INVERSE_LOI_NORMALE_CR</code>, <code>ALGOBOX_INVERSE_LOI_NORMALE</code>, <code>ALGOBOX_FACTORIELLE</code></td>
+      <td><code>CoeffBinomial</code>, <code>LoiBinomiale</code>, <code>LoiNormaleCR</code>, <code>LoiNormale</code>, <code>InverseLoiNormaleCR</code>, <code>InverseLoiNormale</code>, <code>Factorielle</code></td></tr>
+  <tr><td><code>machaine.substr(p, n)</code>, <code>.length</code>, <code>.charCodeAt(p)</code>, <code>String.fromCharCode(p)</code>, <code>.toString()</code>, <code>parseInt</code>, <code>parseFloat</code></td>
+      <td><code>SousChaine(t, p, n)</code>, <code>Longueur(t)</code>, <code>CodeCar(t[p])</code>, <code>Car(p)</code>, <code>EnChaine</code>, <code>EnEntier</code>, <code>EnReel</code></td></tr>
+  <tr><td><code>AFFICHER</code>, <code>LIRE</code>, <code>PREND_LA_VALEUR</code>, <code>PAUSE</code>, <code>TRACER_POINT</code>, <code>TRACER_SEGMENT</code></td>
+      <td><code>Ecrire</code>, <code>Lire</code>, <code>&lt;-</code>, <code>Pause()</code>, <code>TracerPoint(x, y)</code>, <code>TracerSegment(x1, y1, x2, y2)</code></td></tr>
+</table>
+<p class="note">Statistiques : <code>Somme(notes)</code> porte sur tout le tableau, <code>Somme(notes, 2, 5)</code> sur les cases 2 à 5. Pour un tableau reçu en paramètre, la taille n'est pas connue : donnez les indices, <code>Somme(t, 0, n - 1)</code>.</p>
+<h4 id="dessin">Dessiner dans un repère</h4>
+<pre><code><span class="cm">// une maison : 4 murs et un toit rouge</span>
+TracerSegment(0, 0, 4, 0)
+TracerSegment(4, 0, 4, 4)
+TracerSegment(4, 4, 0, 4)
+TracerSegment(0, 4, 0, 0)
+TracerSegment(0, 4, 2, 6, <span class="st">"rouge"</span>)
+TracerSegment(2, 6, 4, 4, <span class="st">"rouge"</span>)
+TracerPoint(2, 2, <span class="st">"vert"</span>)</code></pre>
+<p>Le dessin s'affiche dans l'onglet <b>Graphique</b> du panneau du bas, qui s'ouvre à la fin de l'exécution. Le repère s'adapte tout seul aux éléments tracés. Couleurs reconnues : rouge, bleu, vert, noir, orange, jaune, violet, rose, gris, marron, cyan (ou leur nom anglais). Dans les traductions (Python, C…), les tracés deviennent des commentaires : le programme traduit affiche la même chose qu'AlgoCraft.</p>
+
+<h3 id="anglais">Mots-clés anglais</h3>
+<p>Les mots-clés anglais sont acceptés partout, et on peut mélanger les deux langues. La commande <b>Édition › Mots-clés en anglais</b> (ou <b>en français</b>) convertit automatiquement tout le code : vos noms de variables, les textes et les commentaires ne changent pas. Le tableau complet figure dans le <a href="#dictionnaire">dictionnaire des mots-clés</a>.</p>
+<table>
+  <tr><th>Français</th><th>Anglais</th><th>Français</th><th>Anglais</th></tr>
+  <tr><td><code>Algorithme</code></td><td><code>Algorithm</code></td><td><code>Ecrire</code> / <code>Lire</code></td><td><code>Print</code> / <code>Read</code></td></tr>
+  <tr><td><code>Debut</code> / <code>Fin</code></td><td><code>Begin</code> / <code>End</code></td><td><code>Si … Alors … Sinon … FinSi</code></td><td><code>If … Then … Else … EndIf</code></td></tr>
+  <tr><td><code>Pour i allant de 1 à 10 Faire … FinPour</code></td><td><code>For i from 1 to 10 Do … EndFor</code></td><td><code>Pour Chaque x Dans t Faire</code></td><td><code>For Each x In t Do</code></td></tr>
+  <tr><td><code>TantQue … Faire … FinTantQue</code></td><td><code>While … Do … EndWhile</code></td><td><code>Repeter … Jusqu'à</code></td><td><code>Repeat … Until</code></td></tr>
+  <tr><td><code>Repeter 3 Fois … FinRepeter</code></td><td><code>Repeat 3 Times … EndRepeat</code></td><td><code>Sortir</code> / <code>Continuer</code></td><td><code>Break</code> / <code>Continue</code></td></tr>
+  <tr><td><code>Fonction … FinFonction</code></td><td><code>Function … EndFunction</code></td><td><code>Procedure … FinProcedure</code></td><td><code>Procedure … EndProcedure</code></td></tr>
+  <tr><td><code>Retourne</code></td><td><code>Return</code></td><td><code>entier, reel, chaine, booleen</code></td><td><code>integer, real, string, boolean</code></td></tr>
+  <tr><td><code>tableau[n] de T</code></td><td><code>array[n] of T</code></td><td><code>ET, OU, NON, Vrai, Faux</code></td><td><code>AND, OR, NOT, True, False</code></td></tr>
+</table>
+<p>Quand l'interface est en anglais (<b>Langue › English</b>), tout bascule : menus, boutons, info-bulles, aide au survol, autocomplétion (noms anglais des fonctions : <code>Sqrt</code>, <code>Max</code>…), exemples intégrés (commentaires et textes traduits), mémo du langage, messages d'erreur et corrections proposées.</p>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="execution">
+<h2><span class="num">7</span>Exécuter un algorithme</h2>
+<p>Appuyez sur <kbd>F5</kbd> ou cliquez sur <b>Exécuter</b>. L'algorithme est d'abord vérifié ; s'il contient une erreur, elle est signalée et le curseur se place sur la ligne fautive. Sinon il s'exécute dans un fil séparé : l'interface reste utilisable et <b>Arrêter</b> l'interrompt à tout moment.</p>
+
+<h3 id="console">Console et saisies</h3>
+<p>Quand l'algorithme rencontre <code>Lire(x)</code>, la console affiche « Valeur de x : » et attend votre saisie ; validez avec <kbd>Entrée</kbd>. Une saisie incompatible avec le type (du texte pour un entier, par exemple) est refusée avec une explication, et la question est reposée. Les flèches <kbd>↑</kbd> <kbd>↓</kbd> rappellent les saisies précédentes.</p>
+
+<h3 id="points-arret">Points d'arrêt</h3>
+<p>Cliquez dans la marge, à gauche des numéros de ligne (ou appuyez sur <kbd>F9</kbd>) : un <b>rond rouge</b> marque un point d'arrêt. Lancez ensuite l'exécution avec <kbd>F5</kbd> : elle s'arrête <b>avant</b> chaque ligne marquée, la ligne est surlignée et l'onglet <b>Variables</b> montre la valeur actuelle de chaque variable (en couleur : ce qui a changé depuis la pause précédente).</p>
+<ul>
+  <li><kbd>F5</kbd> (le bouton devient <b>Continuer</b>) : reprendre jusqu'au prochain point d'arrêt ;</li>
+  <li><kbd>F10</kbd> (le bouton devient <b>Ligne suivante</b>) : exécuter la ligne et s'arrêter sur la suivante ;</li>
+  <li><kbd>Maj</kbd>+<kbd>F5</kbd> : arrêter l'exécution.</li>
+</ul>
+<p>Dans une boucle, l'exécution s'arrête à chaque tour. Les points d'arrêt suivent leurs lignes quand vous modifiez le code ; chaque fichier garde les siens. <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>F9</kbd> (ou un clic sur « ● n point(s) d'arrêt » dans la barre d'état) les supprime tous.</p>
+
+<h3 id="pasapas">Exécution pas à pas et tableau de suivi</h3>
+<p><kbd>F10</kbd> ouvre la fenêtre d'exécution pas à pas : la ligne en cours est surlignée, l'<b>inspecteur</b> montre la valeur de chaque variable avant la ligne. Avancez d'une ligne avec <kbd>F10</kbd> ; <kbd>F5</kbd> continue jusqu'au prochain point d'arrêt de l'éditeur (ou jusqu'à la fin).</p>
+<p>L'onglet <b>Tableau de suivi</b> construit automatiquement le tableau que l'on fait au tableau en classe : une ligne par instruction exécutée (numéro, ligne du code, instruction) et une colonne par variable, avec sa valeur juste après l'instruction. Les valeurs qui viennent de changer sont en couleur et en gras. Un double-clic sur une ligne la surligne dans le code. <b>Copier</b> le met dans le presse-papiers (à coller dans Excel ou Word) ; <b>Exporter CSV…</b> l'enregistre en fichier ouvrable dans Excel. Le tableau s'arrête à 5 000 instructions.</p>
+<p>Pour revoir une exécution en avant et en arrière, utilisez la <a href="#visualisation">visualisation</a>.</p>
+
+<h3 id="problemes">Onglet Problèmes</h3>
+<p>Les erreurs (rouge) et avertissements (orange) de l'analyse et de l'exécution y sont listés avec leur ligne et leur colonne. Un clic place le curseur sur la ligne. Avertissements typiques : résultat d'une fonction appelé sans être utilisé, compteur de boucle non déclaré, boucle <code>Pour</code> qui devrait sans doute avoir un « pas -1 ».</p>
+
+<h3 id="variables">Onglet Variables</h3>
+<p>À la fin d'une exécution, l'onglet <b>Variables</b> présente toutes les variables du programme principal avec leur type et leur valeur finale (tableaux et structures compris). Pendant une pause sur un <a href="#points-arret">point d'arrêt</a>, il montre les valeurs actuelles. Double-cliquez sur une ligne pour copier sa valeur.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="traduction">
+<h2><span class="num">8</span>Traduction vers d'autres langages</h2>
+<p>Le panneau de droite affiche en permanence la traduction de l'algorithme dans le langage choisi : <b>Python, C, C++, C#, Java ou JavaScript</b>. Elle se met à jour pendant que vous écrivez. Le code produit est complet et compilable : déclarations, lectures au clavier, tableaux, structures, fonctions et procédures (les paramètres passés par référence sont traduits selon les possibilités de chaque langage, avec un commentaire explicatif).</p>
+<ul>
+  <li>Changez de langage avec les boutons du panneau ou la liste de la barre d'outils.</li>
+  <li><b>Traduction › Ouvrir dans une fenêtre</b> affiche le code dans une fenêtre séparée, avec copie et enregistrement.</li>
+  <li><b>Traduction › Enregistrer le code traduit</b> crée directement le fichier <code>.py</code>, <code>.c</code>, <code>.cpp</code>, <code>.cs</code>, <code>.java</code> ou <code>.js</code>.</li>
+  <li>Le panneau se masque avec <kbd>Ctrl</kbd>+<kbd>T</kbd>.</li>
+</ul>
+<div class="note"><b>Traduction du pseudo-code</b> Pour passer les mots-clés de l'algorithme lui-même du français à l'anglais (ou l'inverse), utilisez <b>Édition › Mots-clés en anglais / en français</b>.</div>
+<p><b>Les commentaires sont repris</b> dans le code traduit (<code>#</code> en Python, <code>//</code> ailleurs), à leur place : au-dessus de l'instruction qu'ils expliquent, dans le bon bloc. Lors du passage des mots-clés en anglais (ou en français), les commentaires des exemples, des modèles insérés et des modèles de projet sont traduits aussi ; vos commentaires personnels restent tels que vous les avez écrits.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="algorigramme">
+<h2><span class="num">9</span>Algorigramme</h2>
+<p><b>Outils › Algorigramme</b> dessine l'organigramme normalisé de l'algorithme :</p>
+<table>
+  <tr><th>Forme</th><th>Signification</th></tr>
+  <tr><td>Rectangle à bouts arrondis</td><td>Début / fin</td></tr>
+  <tr><td>Rectangle</td><td>Traitement (affectation)</td></tr>
+  <tr><td>Parallélogramme</td><td>Lecture / écriture</td></tr>
+  <tr><td>Losange</td><td>Condition (Si, TantQue, Jusqu'à) avec ses sorties <b>Oui</b> / <b>Non</b></td></tr>
+  <tr><td>Hexagone</td><td>Boucle Pour (préparation)</td></tr>
+  <tr><td>Rectangle à doubles bords</td><td>Appel de procédure</td></tr>
+</table>
+<p>Les branches d'un <code>Si</code> sont placées côte à côte et se rejoignent ; les boucles ont leur flèche de retour. La liste en haut à gauche permet d'afficher le diagramme du <b>programme principal</b> ou de <b>chaque fonction / procédure</b>.</p>
+<ul>
+  <li><b>Zoom</b> : boutons − / +, <kbd>Ctrl</kbd>+molette, <kbd>Ctrl</kbd>+<kbd>0</kbd> pour ajuster à la fenêtre.</li>
+  <li><b>Déplacement</b> : glisser avec la souris, molette (vertical), <kbd>Maj</kbd>+molette (horizontal), flèches du clavier.</li>
+  <li><b>Export</b> : PNG (image haute résolution), SVG (vectoriel, idéal pour un rapport), ou copie dans le presse-papiers (<kbd>Ctrl</kbd>+<kbd>C</kbd>).</li>
+  <li><b>Actualiser</b> (<kbd>F5</kbd>) reconstruit le diagramme après une modification du code.</li>
+</ul>
+<p>Les couleurs suivent le thème choisi (clair, sombre, nuit bleue).</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="visualisation">
+<h2><span class="num">10</span>Visualisation des tableaux</h2>
+<p><b>Outils › Visualisation des tableaux</b> exécute l'algorithme en enregistrant chaque étape, puis vous laisse <b>rejouer l'exécution</b> comme une vidéo :</p>
+<ul>
+  <li>les tableaux (1, 2 ou 3 dimensions, de tout type) sont dessinés case par case avec leurs indices ; <b>les cases qui viennent de changer sont mises en couleur</b> ;</li>
+  <li>la ligne de code exécutée s'affiche au-dessus ;</li>
+  <li>à droite : les variables (celles qui changent sont en gras) et la console jusqu'à cette étape ;</li>
+  <li>en bas : lecture / pause (<kbd>Espace</kbd>), étape précédente / suivante (<kbd>←</kbd> <kbd>→</kbd>), début / fin (<kbd>Début</kbd> <kbd>Fin</kbd>), vitesse de 0,25× à 10×, et un curseur pour aller directement à n'importe quelle étape.</li>
+</ul>
+<p>Si l'algorithme lit des valeurs, tapez-les à l'avance dans la zone <b>Entrées</b> (séparées par des espaces ou des points-virgules) ; s'il en manque, elles sont demandées pendant l'enregistrement. Cliquez sur <b>Exécuter et enregistrer</b> (<kbd>F5</kbd>) pour recommencer avec d'autres valeurs.</p>
+<div class="astuce"><b>Idéal pour les tris</b> Ouvrez l'exemple « Tri à bulles » puis la visualisation : chaque échange de cases apparaît en couleur.</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="partage">
+<h2><span class="num">11</span>Partager le code</h2>
+<p><b>Outils › Partager le code</b> se fait en trois étapes :</p>
+<ol>
+  <li><b>Que partager ?</b> — le <b>code actuel</b>, un <b>fichier .agc</b>, le <b>code traduit</b> (Python, C, C++, C#, Java, JavaScript, ou le pseudo-code avec mots-clés anglais / français) ou un <b>fichier traduit</b> déjà enregistré (.py, .c, .cpp, .cs, .java, .js).</li>
+  <li><b>Aperçu</b> — le contenu exact qui sera envoyé, coloré, avec son nombre de lignes ; un message d'accompagnement peut être ajouté.</li>
+  <li><b>Envoyer avec</b> — WhatsApp, Telegram, Gmail, votre messagerie (e-mail), copie dans le presse-papiers, ou enregistrement d'une copie dans un fichier.</li>
+</ol>
+<div class="note"><b>Code long</b> Les liens de partage ont une longueur limitée. Pour un long code, AlgoCraft le copie automatiquement : il suffit de le coller (<kbd>Ctrl</kbd>+<kbd>V</kbd>) dans la conversation ou le message qui s'ouvre.</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="exemples">
+<h2><span class="num">12</span>Exemples intégrés</h2>
+<p><b>Fichier › Ouvrir un exemple</b> (ou la page d'accueil) propose des algorithmes prêts à exécuter, du plus simple au plus avancé. <b>Chaque exemple est commenté ligne par ligne</b> : les commentaires (<code>// …</code>) expliquent à quoi servent chaque déclaration, chaque boucle et chaque fonction. Quand l'interface est en anglais, les exemples s'ouvrent avec les mots-clés, les commentaires et les textes en anglais.</p>
+<table>
+  <tr><th>Exemple</th><th>Notions</th></tr>
+  <tr><td>Bonjour le monde</td><td>variable, affectation, Ecrire</td></tr>
+  <tr><td>Calcul d&#x27;une moyenne</td><td>Lire, calcul réel, Arrondi</td></tr>
+  <tr><td>Maximum de deux nombres</td><td>Si / SinonSi / Sinon, Maximum</td></tr>
+  <tr><td>Table de multiplication (Pour)</td><td>boucle Pour, pas</td></tr>
+  <tr><td>Somme avec TantQue</td><td>boucle TantQue, accumulateur</td></tr>
+  <tr><td>Factorielle (fonction récursive)</td><td>fonction récursive, Retourne</td></tr>
+  <tr><td>Tri à bulles (tableau)</td><td>constante, tableau, boucles imbriquées, échange, Pour Chaque</td></tr>
+  <tr><td>Saisie contrôlée (Répéter … Jusqu&#x27;à)</td><td>Répéter … Jusqu'à, OU / ET</td></tr>
+  <tr><td>Triangle d&#x27;étoiles (Répéter … Fois)</td><td>Répéter n Fois, boucles imbriquées, concaténation</td></tr>
+  <tr><td>Notes d&#x27;une classe (Pour Chaque)</td><td>tableau de taille variable, Pour Chaque, Longueur, Maximum / Minimum</td></tr>
+  <tr><td>Nombres premiers (Sortir et Continuer)</td><td>Sortir, Continuer, EstPair, mod, booléen</td></tr>
+  <tr><td>Échanger deux nombres (procédure)</td><td>procédures, variable locale, passage par référence</td></tr>
+  <tr><td>Jeu : deviner un nombre</td><td>AleaEntre, Répéter n Fois, Sortir</td></tr>
+  <tr><td>Jouer avec les textes</td><td>fonctions de texte, palindrome, code de César</td></tr>
+  <tr><td>Racine carrée par dichotomie</td><td>méthode de dichotomie, TantQue, Racine</td></tr>
+  <tr><td>Suite de Fibonacci</td><td>suite de Fibonacci, Répéter n Fois</td></tr>
+  <tr><td>Fiches d&#x27;élèves (structure)</td><td>structures, tableau de structures, champs</td></tr>
+  <tr><td>Recherche dichotomique dans un tableau</td><td>recherche dichotomique, fonction avec tableau en paramètre, div</td></tr>
+  <tr><td>Fonctions mathématiques</td><td>fonctions mathématiques, Pi, EstPair, Plafond</td></tr>
+  <tr><td>Dessiner dans un repère</td><td>TracerSegment, TracerPoint, Cos, Sin, onglet Graphique</td></tr>
+  <tr><td>Statistiques et probabilités (AlgoBox)</td><td>statistiques, Pgcd, loi binomiale, loi normale (fonctions d'AlgoBox)</td></tr>
+</table>
+<p>Les fichiers du dossier <code>Examples</code> (tableaux à 1, 2 et 3 dimensions, recherche, maximum, matrices) apparaissent à la suite dans le même menu ; ils sont commentés eux aussi.</p>
+<p>Les boutons de la palette d'insertion et les modèles de l'autocomplétion insèrent également une ligne de commentaire qui explique la structure insérée (vous pouvez la supprimer).</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="personnaliser">
+<h2><span class="num">13</span>Thèmes, langue et préférences</h2>
+<ul>
+  <li><b>Thème</b> (<b>Affichage › Thème</b> ou le bouton de la barre d'outils) : Clair, Sombre, Nuit bleue. Toutes les fenêtres, l'éditeur, la traduction et l'algorigramme suivent le thème.</li>
+  <li><b>Langue de l'interface</b> (<b>Langue</b>, ou le bouton FR/EN) : français ou anglais. Les messages et la console suivent la langue choisie.</li>
+  <li><b>Taille du texte</b> : <kbd>Ctrl</kbd>+molette, <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd>, <kbd>Ctrl</kbd>+<kbd>0</kbd>.</li>
+  <li><b>Vérifier pendant la frappe</b> et <b>Messages d'erreur sous les lignes</b> : dans le menu Affichage.</li>
+  <li><b>Mode présentation</b> (<kbd>F11</kbd>, <b>Affichage › Mode présentation</b>) : plein écran, barre latérale et traduction masquées, texte du code et de la console agrandi, pour projeter en classe. <kbd>F11</kbd> ou <kbd>Échap</kbd> pour revenir.</li>
+</ul>
+<p>Ces réglages, la taille de la fenêtre, les panneaux affichés, les fichiers récents et les fichiers ouverts sont conservés d'une session à l'autre dans <code>%APPDATA%\AlgoCraft\preferences.json</code>. Supprimer ce fichier rétablit les réglages par défaut.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="raccourcis">
+<h2><span class="num">14</span>Raccourcis clavier</h2>
+<table>
+  <tr><th colspan="2">Exécution</th><th colspan="2">Fichiers</th></tr>
+  <tr><td><kbd>F5</kbd></td><td>Exécuter</td><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Nouveau fichier</td></tr>
+  <tr><td><kbd>Maj</kbd>+<kbd>F5</kbd></td><td>Arrêter</td><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Ouvrir</td></tr>
+  <tr><td><kbd>F10</kbd></td><td>Pas à pas</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Enregistrer</td></tr>
+  <tr><td><kbd>F7</kbd></td><td>Vérifier sans exécuter</td><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td><td>Fermer le fichier</td></tr>
+  <tr><td><kbd>F9</kbd></td><td>Point d'arrêt</td><td><kbd>Ctrl</kbd>+<kbd>Tab</kbd></td><td>Fichier suivant</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>F9</kbd></td><td>Supprimer les points d'arrêt</td><td></td><td></td></tr>
+  <tr><th colspan="2">Édition</th><th colspan="2">Affichage et aide</th></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Espace</kbd></td><td>Suggestions</td><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>Barre latérale</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd> / <kbd>H</kbd></td><td>Rechercher / remplacer</td><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>Panneau de traduction</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>G</kbd></td><td>Aller à la ligne</td><td><kbd>Ctrl</kbd>+<kbd>J</kbd></td><td>Console et problèmes</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd> ou <kbd>/</kbd></td><td>Commenter</td><td><kbd>Ctrl</kbd>+molette</td><td>Taille du texte</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Dupliquer la ligne</td><td><kbd>Ctrl</kbd>+<kbd>0</kbd></td><td>Taille normale</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>K</kbd></td><td>Supprimer la ligne</td><td><kbd>F1</kbd></td><td>Ce manuel</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>F</kbd></td><td>Formater le code</td><td><kbd>Maj</kbd>+<kbd>F1</kbd></td><td>Site web d'AlgoCraft</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>.</kbd></td><td>Corriger l'erreur</td><td><kbd>F11</kbd></td><td>Mode présentation</td></tr>
+  <tr><td><kbd>F2</kbd></td><td>Renommer</td><td></td><td></td></tr>
+  <tr><td><kbd>F12</kbd> ou <kbd>Ctrl</kbd>+clic</td><td>Aller à la définition</td><td></td><td></td></tr>
+</table>
+<p>Raccourcis inspirés de VS Code : <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd> palette de commandes, <kbd>Ctrl</kbd>+<kbd>P</kbd> ouverture rapide, <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>O</kbd> aller à un symbole, <kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>Alt</kbd>+<kbd>↓</kbd> déplacer la ligne, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>↓</kbd> multi-curseur, <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>L</kbd> toutes les occurrences, <kbd>F8</kbd> problème suivant, <kbd>Alt</kbd>+<kbd>Z</kbd> retour à la ligne (détails : <a href="#vscode">Fonctions inspirées de VS Code</a>). <b>Aide › Raccourcis clavier</b> affiche la liste complète.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="depannage">
+<h2><span class="num">15</span>Questions fréquentes</h2>
+<h3>« Variable non déclarée » alors qu'elle l'est</h3>
+<p>Vérifiez l'orthographe et que la déclaration se trouve bien dans la section <code>Variables</code> du bon bloc : une variable déclarée dans une fonction n'existe pas dans le programme principal.</p>
+<h3>Mon programme ne s'arrête pas</h3>
+<p>Une boucle <code>TantQue</code> dont la condition reste vraie tourne indéfiniment. Cliquez sur <b>Arrêter</b> (<kbd>Maj</kbd>+<kbd>F5</kbd>), puis utilisez le <b>pas à pas</b> pour voir pourquoi la condition ne change pas.</p>
+<h3>Ma procédure ne modifie pas ma variable</h3>
+<p>Le paramètre est passé par valeur. Ajoutez <code>var</code> devant le paramètre : <code>Procedure Doubler(var x : entier)</code>.</p>
+<h3>« Indice hors limites »</h3>
+<p>Les indices commencent à 0 : un tableau <code>tableau[10]</code> va de <code>t[0]</code> à <code>t[9]</code>. Une boucle <code>Pour i allant de 1 à 10</code> déborde au dernier tour.</p>
+<h3>Le code traduit ne compile pas</h3>
+<p>Vérifiez d'abord que l'algorithme s'exécute sans erreur dans AlgoCraft. Si le problème persiste, signalez-le avec le code concerné via <b>Aide › Nous contacter</b>.</p>
+<h3>Les suggestions enregistrées ne s'affichent pas</h3>
+<p>Elles proviennent de la base LocalDB. Si SQL Server LocalDB n'est pas installé, AlgoCraft fonctionne normalement avec les suggestions intégrées.</p>
+<h3>Où sont mes réglages ?</h3>
+<p>Dans <code>%APPDATA%\AlgoCraft\preferences.json</code>. Le journal des erreurs est <code>%LOCALAPPDATA%\AlgoCraft\algocraft.log</code>.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="dictionnaire">
+<h2><span class="num">16</span>Dictionnaire des mots-clés</h2>
+<p>Tous les mots du langage, avec leur équivalent anglais. Les majuscules et les accents ne comptent pas (<code>Répéter</code> = <code>repeter</code>), et les mots de fin peuvent s'écrire en un ou deux mots (<code>FinSi</code> = <code>Fin Si</code> = <code>EndIf</code>). Survolez un mot-clé dans l'éditeur pour afficher son aide.</p>
+<table>
+  <tr><th>Mot-clé</th><th>Anglais</th><th>Catégorie</th><th>Rôle</th><th>Exemple</th></tr>
+  <tr><td><code>Algorithme</code></td><td><code>Algorithm</code></td><td>Structure</td><td>Première ligne : donne un nom à l'algorithme (facultatif).</td><td><code>Algorithme Moyenne</code></td></tr>
+  <tr><td><code>Constantes</code></td><td><code>Constants</code></td><td>Structure</td><td>Section des valeurs fixes, qui ne changent jamais.</td><td><code>Constantes<br>&nbsp;&nbsp;N = 10</code></td></tr>
+  <tr><td><code>Variables</code></td><td><code>Variables</code></td><td>Structure</td><td>Section de déclaration des variables : <code>nom : type</code>.</td><td><code>Variables<br>&nbsp;&nbsp;age : entier</code></td></tr>
+  <tr><td><code>Debut / Début</code></td><td><code>Begin</code></td><td>Structure</td><td>Début des instructions du programme (ou d'une routine).</td><td><code>Debut</code></td></tr>
+  <tr><td><code>Fin</code></td><td><code>End</code></td><td>Structure</td><td>Fin du programme principal.</td><td><code>Fin</code></td></tr>
+  <tr><td><code>entier</code></td><td><code>integer</code></td><td>Type</td><td>Nombre entier : −3, 0, 42.</td><td><code>n : entier</code></td></tr>
+  <tr><td><code>reel</code></td><td><code>real</code></td><td>Type</td><td>Nombre à virgule (on écrit un point) : 3.14.</td><td><code>prix : reel</code></td></tr>
+  <tr><td><code>chaine</code></td><td><code>string</code></td><td>Type</td><td>Texte entre guillemets.</td><td><code>nom : chaine</code></td></tr>
+  <tr><td><code>caractere</code></td><td><code>char</code></td><td>Type</td><td>Un seul caractère (traité comme un texte d'une lettre).</td><td><code>c : caractere</code></td></tr>
+  <tr><td><code>booleen</code></td><td><code>boolean</code></td><td>Type</td><td>Valeur logique : Vrai ou Faux.</td><td><code>trouve : booleen</code></td></tr>
+  <tr><td><code>tableau[n] de T</code></td><td><code>array[n] of T</code></td><td>Type</td><td>n cases de type T, numérotées de 0 à n − 1. Plusieurs dimensions : tableau[3, 4].</td><td><code>t : tableau[10] de entier</code></td></tr>
+  <tr><td><code>Structure … FinStructure</code></td><td><code>Struct … EndStruct</code></td><td>Type</td><td>Définit un type composé de plusieurs champs (aussi Type … FinType).</td><td><code>Structure Point<br>&nbsp;&nbsp;x, y : reel<br>FinStructure</code></td></tr>
+  <tr><td><code>Vrai / Faux</code></td><td><code>True / False</code></td><td>Valeur</td><td>Les deux valeurs booléennes.</td><td><code>trouve &lt;- Faux</code></td></tr>
+  <tr><td><code>&lt;-</code></td><td><code>&lt;-</code></td><td>Instruction</td><td>Affectation : la variable de gauche reçoit la valeur de droite (aussi ← et :=).</td><td><code>x &lt;- x + 1</code></td></tr>
+  <tr><td><code>Ecrire / Afficher</code></td><td><code>Print</code></td><td>Instruction</td><td>Affiche des textes et des valeurs, puis passe à la ligne.</td><td><code>Ecrire("x = ", x)</code></td></tr>
+  <tr><td><code>Lire / Saisir</code></td><td><code>Read</code></td><td>Instruction</td><td>Attend une saisie dans la console et la range dans la variable (saisie contrôlée selon le type).</td><td><code>Lire(age)</code></td></tr>
+  <tr><td><code>Si … Alors … FinSi</code></td><td><code>If … Then … EndIf</code></td><td>Condition</td><td>Exécute le bloc seulement si la condition est vraie.</td><td><code>Si x &gt; 0 Alors</code></td></tr>
+  <tr><td><code>SinonSi</code></td><td><code>ElseIf</code></td><td>Condition</td><td>Teste une autre condition si les précédentes étaient fausses (aussi Sinon Si).</td><td><code>SinonSi x = 0 Alors</code></td></tr>
+  <tr><td><code>Sinon</code></td><td><code>Else</code></td><td>Condition</td><td>Bloc exécuté si aucune condition n'est vraie.</td><td><code>Sinon</code></td></tr>
+  <tr><td><code>Pour … allant de … à … Faire … FinPour</code></td><td><code>For … from … to … Do … EndFor</code></td><td>Boucle</td><td>Boucle à compteur ; <code>pas</code> (step) change l'avancement.</td><td><code>Pour i allant de 1 à 10 Faire</code></td></tr>
+  <tr><td><code>pas</code></td><td><code>step</code></td><td>Boucle</td><td>Avancement du compteur d'une boucle Pour (négatif : à rebours).</td><td><code>Pour i de 10 à 1 pas -1</code></td></tr>
+  <tr><td><code>Pour Chaque … Dans … Faire … FinPour</code></td><td><code>For Each … In … Do … EndFor</code></td><td>Boucle</td><td>Parcourt chaque case d'un tableau ou chaque lettre d'un texte.</td><td><code>Pour Chaque x Dans t Faire</code></td></tr>
+  <tr><td><code>TantQue … Faire … FinTantQue</code></td><td><code>While … Do … EndWhile</code></td><td>Boucle</td><td>Répète tant que la condition est vraie (testée avant chaque tour). Aussi « Tant que ».</td><td><code>TantQue i &lt; 10 Faire</code></td></tr>
+  <tr><td><code>Repeter … Jusqu'à</code></td><td><code>Repeat … Until</code></td><td>Boucle</td><td>Répète jusqu'à ce que la condition soit vraie (au moins un tour).</td><td><code>Jusqu'à n &gt; 0</code></td></tr>
+  <tr><td><code>Repeter … Fois … FinRepeter</code></td><td><code>Repeat … Times … EndRepeat</code></td><td>Boucle</td><td>Répète le bloc exactement n fois.</td><td><code>Repeter 5 Fois</code></td></tr>
+  <tr><td><code>Faire</code></td><td><code>Do</code></td><td>Boucle</td><td>Termine l'en-tête d'une boucle Pour / TantQue (facultatif).</td><td><code>TantQue x &gt; 0 Faire</code></td></tr>
+  <tr><td><code>Sortir</code></td><td><code>Break</code></td><td>Boucle</td><td>Quitte immédiatement la boucle en cours.</td><td><code>Si trouve Alors Sortir FinSi</code></td></tr>
+  <tr><td><code>Continuer</code></td><td><code>Continue</code></td><td>Boucle</td><td>Passe directement au tour suivant de la boucle.</td><td><code>Si x &lt; 0 Alors Continuer FinSi</code></td></tr>
+  <tr><td><code>Fonction … FinFonction</code></td><td><code>Function … EndFunction</code></td><td>Routine</td><td>Sous-programme qui calcule et renvoie une valeur.</td><td><code>Fonction Carre(x : entier) : entier</code></td></tr>
+  <tr><td><code>Procedure … FinProcedure</code></td><td><code>Procedure … EndProcedure</code></td><td>Routine</td><td>Sous-programme qui ne renvoie rien (peut modifier ses paramètres).</td><td><code>Procedure Afficher(t : chaine)</code></td></tr>
+  <tr><td><code>Retourne</code></td><td><code>Return</code></td><td>Routine</td><td>Renvoie le résultat d'une fonction (aussi Retourner, Renvoyer).</td><td><code>Retourne x * x</code></td></tr>
+  <tr><td><code>E</code></td><td><code>E / in</code></td><td>Routine</td><td>Paramètre d'entrée, passé par valeur (copie) — c'est le mode par défaut.</td><td><code>Procedure Afficher(E n : entier)</code></td></tr>
+<tr><td><code>S</code></td><td><code>S / out</code></td><td>Routine</td><td>Paramètre de sortie, passé par référence : la procédure y range un résultat.</td><td><code>Procedure Diviser(E a : entier, E b : entier, S q : entier, S r : entier)</code></td></tr>
+<tr><td><code>E/S / var / ref</code></td><td><code>E/S / var / ref / inout</code></td><td>Routine</td><td>Paramètre d'entrée/sortie, passé par référence : la procédure modifie la variable de l'appelant.</td><td><code>Procedure Echanger(E/S a : entier, E/S b : entier)</code></td></tr>
+  <tr><td><code>ET</code></td><td><code>AND</code></td><td>Opérateur</td><td>Vrai si les deux conditions sont vraies.</td><td><code>(x &gt; 0) ET (x &lt; 10)</code></td></tr>
+  <tr><td><code>OU</code></td><td><code>OR</code></td><td>Opérateur</td><td>Vrai si au moins une condition est vraie.</td><td><code>x = 0 OU y = 0</code></td></tr>
+  <tr><td><code>NON</code></td><td><code>NOT</code></td><td>Opérateur</td><td>Inverse une condition.</td><td><code>NON trouve</code></td></tr>
+  <tr><td><code>div</code></td><td><code>div</code></td><td>Opérateur</td><td>Division entière.</td><td><code>17 div 5 → 3</code></td></tr>
+  <tr><td><code>mod</code></td><td><code>mod</code></td><td>Opérateur</td><td>Reste de la division entière.</td><td><code>17 mod 5 → 2</code></td></tr>
+  <tr><td><code>// … , # … , /* … */</code></td><td><code></code></td><td>Commentaire</td><td>Texte ignoré par AlgoCraft, pour expliquer le code.</td><td><code>// calcul de la moyenne</code></td></tr>
+</table>
+<p>Un mot-clé peut servir de nom de variable quand il n'y a pas d'ambiguïté (<code>debut &lt;- 0</code>, <code>fin &lt;- 10</code>). Sont réservés : <code>et</code>, <code>ou</code>, <code>non</code>, <code>div</code>, <code>mod</code>, <code>vrai</code>, <code>faux</code>.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="premiers-pas">
+<h2><span class="num">17</span>Premiers pas : écrire son premier algorithme</h2>
+<p>Ce guide s'adresse à ceux qui n'ont jamais programmé. En dix minutes, vous allez écrire, exécuter et améliorer un algorithme.</p>
+<h3>Étape 1 — Créer un fichier</h3>
+<p>Cliquez sur <b>Nouveau fichier</b> (<kbd>Ctrl</kbd>+<kbd>N</kbd>). Dans l'éditeur, tapez <code>alg</code> puis choisissez <b>Algorithme (squelette complet)</b> dans la liste : le squelette commenté s'insère, et <kbd>Tab</kbd> passe d'un champ à remplir au suivant.</p>
+<h3>Étape 2 — Déclarer les variables</h3>
+<p>Une variable est une boîte qui porte un nom et contient une valeur d'un certain type. On la déclare dans la section <code>Variables</code> :</p>
+<pre><code><span class="kw">Variables</span>
+    prenom : <span class="ty">chaine</span>       <span class="cm">// un texte</span>
+    age : <span class="ty">entier</span>          <span class="cm">// un nombre entier</span></code></pre>
+<h3>Étape 3 — Écrire les instructions</h3>
+<pre><code><span class="kw">Debut</span>
+    Ecrire(<span class="st">"Comment vous appelez-vous ?"</span>)
+    Lire(prenom)                    <span class="cm">// la console attend votre réponse</span>
+    Ecrire(<span class="st">"Quel âge avez-vous ?"</span>)
+    Lire(age)
+    Ecrire(<span class="st">"Bonjour "</span>, prenom, <span class="st">" ! Dans 10 ans vous aurez "</span>, age + <span class="nb">10</span>, <span class="st">" ans."</span>)
+<span class="kw">Fin</span></code></pre>
+<h3>Étape 4 — Exécuter</h3>
+<p>Appuyez sur <kbd>F5</kbd>. Tapez vos réponses dans la console (en bas) puis <kbd>Entrée</kbd>. S'il y a une erreur, elle est soulignée en rouge dans le code et expliquée dans l'onglet <b>Problèmes</b> ; l'ampoule (<kbd>Ctrl</kbd>+<kbd>.</kbd>) propose souvent une correction automatique.</p>
+<h3>Étape 5 — Ajouter une condition</h3>
+<pre><code>    <span class="kw">Si</span> age &gt;= <span class="nb">18</span> <span class="kw">Alors</span>
+        Ecrire(<span class="st">"Vous êtes majeur."</span>)
+    <span class="kw">Sinon</span>
+        Ecrire(<span class="st">"Vous êtes mineur."</span>)
+    <span class="kw">FinSi</span></code></pre>
+<h3>Étape 6 — Ajouter une boucle</h3>
+<pre><code>    <span class="kw">Repeter</span> <span class="nb">3</span> <span class="kw">Fois</span>
+        Ecrire(<span class="st">"Bienvenue !"</span>)
+    <span class="kw">FinRepeter</span></code></pre>
+<h3>Étape 7 — Explorer</h3>
+<ul>
+  <li><b>Exécution pas à pas</b> (<kbd>F10</kbd>) : l'algorithme avance ligne par ligne et le tableau de suivi montre l'évolution des variables.</li>
+  <li><b>Algorigramme</b> : le même algorithme dessiné sous forme d'organigramme.</li>
+  <li><b>Traduction</b> : le panneau de droite montre votre algorithme en Python, C, C++, C#, Java ou JavaScript.</li>
+  <li><b>Fichier › Ouvrir un exemple</b> : 19 algorithmes commentés ligne par ligne, du « Bonjour le monde » aux structures.</li>
+</ul>
+<p class="astuce">Conseils de débutant : donnez des noms parlants à vos variables (<code>somme</code> plutôt que <code>s</code>), initialisez un accumulateur avant une boucle (<code>somme &lt;- 0</code>), vérifiez qu'une boucle TantQue fait changer sa condition, et souvenez-vous que les cases d'un tableau commencent à 0.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="erreurs">
+<h2><span class="num">18</span>Comprendre les messages d'erreur</h2>
+<p>Chaque message indique la ligne et la colonne, explique le problème et propose si possible une correction (<kbd>Ctrl</kbd>+<kbd>.</kbd>). Quand l'interface est en anglais, les messages sont traduits en anglais. Les plus fréquents :</p>
+<table>
+  <tr><th>Message</th><th>Signification et solution</th></tr>
+  <tr><td><i>Variable « x » non déclarée.</i></td><td>La variable n'apparaît pas dans la section Variables (ou son nom est mal écrit). AlgoCraft propose le nom le plus proche et une correction automatique.</td></tr>
+  <tr><td><i>« Alors » attendu après la condition du « Si »</i></td><td>Chaque <code>Si</code> se termine par <code>Alors</code> sur la même ligne.</td></tr>
+  <tr><td><i>« FinSi » manquant / « FinPour » attendu</i></td><td>Un bloc ouvert n'est pas fermé. La correction automatique ajoute la fermeture au bon endroit.</td></tr>
+  <tr><td><i>Types incompatibles</i></td><td>On range une valeur d'un type dans une variable d'un autre type (un texte dans un entier). Utilisez <code>EnEntier</code>, <code>EnReel</code> ou <code>EnChaine</code>.</td></tr>
+  <tr><td><i>« = » compare deux valeurs ; pour affecter, utilisez la flèche « &lt;- »</i></td><td>En algorithmique, <code>=</code> sert à comparer ; l'affectation s'écrit <code>x &lt;- 5</code>.</td></tr>
+  <tr><td><i>Indice … hors limites</i></td><td>Un tableau de N cases va de 0 à N − 1 : <code>t[N]</code> n'existe pas.</td></tr>
+  <tr><td><i>Division par zéro</i></td><td>Le diviseur vaut 0 au moment du calcul : testez-le avant de diviser.</td></tr>
+  <tr><td><i>Boucle arrêtée après … secondes de calcul</i></td><td>La condition de la boucle ne devient jamais fausse : vérifiez que la variable testée change dans la boucle.</td></tr>
+  <tr><td><i>« Sortir » doit se trouver à l&#x27;intérieur d&#x27;une boucle</i></td><td><code>Sortir</code> et <code>Continuer</code> ne s'utilisent que dans une boucle ; pour quitter une fonction, utilisez <code>Retourne</code>.</td></tr>
+  <tr><td><i>… ne peut pas connaître la taille de « t », reçu en paramètre</i></td><td>Dans une routine, la taille d'un tableau paramètre est inconnue : ajoutez un paramètre <code>n</code> pour sa taille.</td></tr>
+  <tr><td><i>La fonction « f » ne renvoie jamais de résultat</i></td><td>Une fonction doit contenir <code>Retourne valeur</code> sur chaque chemin.</td></tr>
+  <tr><td><i>Trop d&#x27;appels imbriqués</i></td><td>Une fonction récursive s'appelle sans fin : il manque un cas de base (<code>Si n &lt;= 1 Alors Retourne 1</code>).</td></tr>
+</table>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════ -->
+<section id="apropos">
+<h2><span class="num">19</span>À propos</h2>
+<p>AlgoCraft a été conçu et développé pendant 3 ans par les étudiants de TIPAM et TIPDA dans le cadre du cours de Programmation Multicouches sous .NET, sous la responsabilité de leur enseignant, M. NDJE MAN. La liste complète de l'équipe figure dans <b>Aide › À propos d'AlgoCraft</b>.</p>
+<p>Site web, téléchargements, exemples et formulaire de contact : <a href="https://algocraft-wheat.vercel.app/">algo-craft-ten.vercel.app</a>.</p>
+</section>
+
+<footer>AlgoCraft · Manuel d'utilisation · version 5.0 — ce manuel est livré avec l'application et s'ouvre avec <kbd>F1</kbd>.</footer>
+</main>
+</div>
+<a class="haut" href="#">Haut de page</a>
+<script>
+  // Sommaire : section visible mise en évidence
+  const liens = [...document.querySelectorAll('#sommaire a')];
+  const cibles = liens.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const obs = new IntersectionObserver(entrees => {
+    entrees.forEach(e => {
+      if (e.isIntersecting) {
+        liens.forEach(a => a.classList.toggle('actif', a.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, { rootMargin: '-10% 0px -80% 0px' });
+  cibles.forEach(c => obs.observe(c));
+
+  // Recherche : masque les sections qui ne contiennent pas le texte
+  const sansAccents = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  document.getElementById('filtre').addEventListener('input', e => {
+    const q = sansAccents(e.target.value.trim());
+    document.querySelectorAll('main section').forEach(s => s.classList.toggle('cache', q.length > 1 && !sansAccents(s.textContent).includes(q)));
+  });
+</script>
+</body>
+</html>

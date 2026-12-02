@@ -1,0 +1,27 @@
+# Exercice : piles (version 5). Les tests cachés couvrent les cas pièges.
+Titre : Parenthèses équilibrées avec une pile
+Enonce :
+  Lire une expression (une chaine) et afficher « équilibrée » si chaque parenthèse, crochet ou accolade
+  ouvrant est fermé dans le bon ordre, sinon « non équilibrée ».
+  Exemples : « (a[b]{c}) » est équilibrée ; « (] » et « (() » ne le sont pas.
+Indice : Parcourez la chaine caractère par caractère : Pour i de 0 à Longueur(e) - 1, c <- e[i].
+Indice : Un symbole ouvrant est empilé ; un symbole fermant doit correspondre au Sommet de la pile, qu'on dépile.
+Indice : À la fin, la pile doit être vide (EstVide).
+Exige : Liste
+Test : (a[b]{c}) => équilibrée
+Test : (] => non équilibrée
+Test cache : (() => non équilibrée
+Test cache : ) => non équilibrée
+Test cache : abc => équilibrée
+Modele :
+Algorithme Parentheses
+
+Variables
+    e, c : chaine
+    p : pile de chaine
+    i : entier
+    ok : booleen
+Debut
+    Lire(e)
+    // À compléter
+Fin

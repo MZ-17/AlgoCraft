@@ -1,0 +1,161 @@
+@startuml
+!include skin_cls.iuml
+hide empty members
+package "AlgoCraft.Core" {
+class Compilateur <<static>> {
+  + {static} Analyser(code : string) : ResultatAnalyse
+  + {static} ExecuterTexte(code : string, entrees : string[]) : string
+}
+class ResultatAnalyse {
+  + Programme : Programme
+  + Diagnostics : List<Diagnostic>
+  + Reussi : bool
+  + Erreurs() : IEnumerable<Diagnostic>
+}
+class AnalyseurLexical {
+  - source : string
+  + {static} Decouper(source : string) : List<Jeton>
+  + Executer() : List<Jeton>
+}
+class Jeton {
+  + Type : TypeJeton
+  + Texte : string
+  + Norme : string
+  + Valeur : object
+  + Position : Position
+}
+enum TypeJeton {
+  Mot
+  Entier
+  Reel
+  Chaine
+  Symbole
+  FinLigne
+  FinFichier
+}
+class AnalyseurSyntaxique {
+  - jetons : List<Jeton>
+  + {static} Analyser(source : string) : Programme
+  + LireProgramme() : Programme
+  + LireExpression() : Expression
+}
+class AnalyseurSemantique {
+  + {static} Analyser(prog : Programme) : List<Diagnostic>
+  - ResoudreType(t : TypeAlgo)
+  - AnalyserRoutine(r : Routine)
+  - AnalyserInstruction(i : Instruction)
+  - VerifierCompatible(cible, valeur, p, quoi)
+}
+class Programme {
+  + Nom : string
+  + Source : string
+}
+class Symbole {
+  + Nom : string
+  + Type : TypeAlgo
+  + Genre : GenreSymbole
+  + Index : int
+}
+class Diagnostic {
+  + Gravite : Gravite
+  + Position : Position
+  + Message : string
+  + Conseil : string
+}
+enum Gravite {
+  Erreur
+  Avertissement
+}
+class Position {
+  + Ligne : int
+  + Colonne : int
+}
+class ErreurAlgo {
+  + Diagnostic : Diagnostic
+}
+class ErreurExecution
+class MoteurExecution {
+  + Annulation : CancellationToken
+  + DureeMaxSecondes : double
+  + ProfondeurMax : int
+  + AvantInstruction : Action<Instruction>
+  + Executer() : void
+  + Evaluer(e : Expression) : object
+  + EtatVariables() : Dictionary<string,string>
+}
+interface IEntreeSortie {
+  + Ecrire(texte : string) : void
+  + Lire(d : DemandeLecture) : string
+}
+class EntreeSortieMemoire {
+  + Sortie : StringBuilder
+}
+class DemandeLecture {
+  + Cible : string
+  + Type : TypeAlgo
+  + Ligne : int
+}
+class Traducteur <<static>> {
+  + {static} Langages : List<string>
+  + {static} Generateur(langage : string) : IGenerateurCode
+  + {static} Traduire(code : string, langage : string) : ResultatTraduction
+}
+class ResultatTraduction {
+  + Langage : string
+  + Extension : string
+  + Code : string
+  + Reussi : bool
+}
+interface IGenerateurCode {
+  + Langage : string
+  + Extension : string
+  + Generer(p : Programme) : string
+}
+abstract class GenerateurCode {
+  + Generer(p : Programme) : string
+  # {abstract} GenererProgramme()
+  # {abstract} MotsReserves : ISet<string>
+}
+abstract class GenerateurAccolades
+class GenerateurPython
+class GenerateurC
+class GenerateurCpp
+class GenerateurCSharp
+class GenerateurJava
+class GenerateurJavaScript
+}
+Compilateur ..> AnalyseurSyntaxique : <<use>>
+Compilateur ..> AnalyseurSemantique : <<use>>
+Compilateur ..> ResultatAnalyse : <<create>>
+ResultatAnalyse "1" o-- "0..1" Programme
+ResultatAnalyse "1" o-- "*" Diagnostic
+AnalyseurSyntaxique ..> AnalyseurLexical : <<use>>
+AnalyseurLexical "1" --> "*" Jeton : produit
+Jeton --> TypeJeton
+Jeton *-- Position
+AnalyseurSyntaxique ..> Programme : <<create>>
+AnalyseurSemantique ..> Programme : décore
+AnalyseurSemantique ..> Symbole : <<create>>
+AnalyseurSemantique ..> Diagnostic : <<create>>
+Programme "1" o-- "*" Symbole : globales
+Diagnostic --> Gravite
+Diagnostic *-- Position
+ErreurAlgo --> "1" Diagnostic
+ErreurExecution --|> ErreurAlgo
+MoteurExecution "1" --> "1" Programme : exécute
+MoteurExecution "1" --> "1" IEntreeSortie
+MoteurExecution ..> ErreurExecution : <<throw>>
+EntreeSortieMemoire ..|> IEntreeSortie
+IEntreeSortie ..> DemandeLecture
+Traducteur "1" o-- "6" IGenerateurCode : registre
+Traducteur ..> Compilateur : <<use>>
+Traducteur ..> ResultatTraduction : <<create>>
+GenerateurCode ..|> IGenerateurCode
+GenerateurAccolades --|> GenerateurCode
+GenerateurPython --|> GenerateurCode
+GenerateurC --|> GenerateurAccolades
+GenerateurCpp --|> GenerateurAccolades
+GenerateurCSharp --|> GenerateurAccolades
+GenerateurJava --|> GenerateurAccolades
+GenerateurJavaScript --|> GenerateurAccolades
+@enduml

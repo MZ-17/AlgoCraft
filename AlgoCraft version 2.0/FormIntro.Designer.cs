@@ -1,4 +1,4 @@
-﻿namespace AlgoCraft_version_2._0
+namespace AlgoCraft_version_2._0
 {
     partial class FormIntro
     {
@@ -48,7 +48,7 @@
 			// pictureBox1
 			// 
 			this.pictureBox1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-			this.pictureBox1.Image = global::AlgoCraft_version_2._0.Properties.Resources.algoteach_rounded;
+			this.pictureBox1.Image = global::AlgoCraft_version_2._0.Properties.Resources.AlgoCraft_rounded;
 			this.pictureBox1.Location = new System.Drawing.Point(414, 88);
 			this.pictureBox1.Name = "pictureBox1";
 			this.pictureBox1.Size = new System.Drawing.Size(421, 398);
@@ -89,7 +89,7 @@
 			this.label1.Name = "label1";
 			this.label1.Size = new System.Drawing.Size(388, 90);
 			this.label1.TabIndex = 5;
-			this.label1.Text = "AlgoTeach";
+			this.label1.Text = "AlgoCraft";
 			// 
 			// timer2
 			// 

@@ -1,0 +1,38 @@
+@startuml
+!include skin.iuml
+node "<<device>>\nPoste de l'apprenant\n(Windows 10 / 11, x64)" as PC {
+  node "<<execution environment>>\nRuntime .NET 8 Windows Desktop" as NET {
+    artifact "AlgoCraft.exe" as EXE
+    artifact "AlgoCraft.Core.dll" as CD
+    artifact "Compilation.dll\nServices.dll\nBLL.dll / DAL.dll / Models.dll" as DL
+    artifact "Scintilla.NET.dll\nScintilla.dll / Lexilla.dll" as SC
+  }
+  node "<<execution environment>>\nSQL Server LocalDB" as LDB {
+    database "SuggestionDB.mdf" as MDF
+  }
+  folder "%APPDATA%\\AlgoCraft" as APP {
+    artifact "preferences.json" as PJ
+  }
+  folder "%LOCALAPPDATA%\\AlgoCraft" as LOC {
+    artifact "algocraft.log" as LOG
+  }
+  folder "Documents de l'élève" as DOC {
+    artifact "*.agc\nexports PDF/HTML/LaTeX\ncode traduit" as AGC
+  }
+  artifact "Docs/manuel.html\nExamples/*.agc" as MAN
+}
+node "<<device>>\nServeur web (site AlgoCraft)" as WEB {
+  artifact "index.html\nmanuel.html\nSetup_AlgoCraft.exe" as SITE
+}
+cloud "Services de partage\n(WhatsApp, Telegram, Gmail)" as SP
+EXE ..> CD
+EXE ..> DL
+EXE ..> SC
+DL ..> MDF : ADO.NET
+EXE ..> PJ
+EXE ..> LOG
+EXE ..> AGC
+EXE ..> MAN
+PC -- WEB : HTTPS\n(téléchargement, manuel en ligne)
+PC -- SP : HTTPS (liens de partage)
+@enduml

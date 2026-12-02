@@ -1,0 +1,15 @@
+@startuml
+!include skin.iuml
+left to right direction
+actor "Apprenant" as A
+actor "Enseignant" as E
+actor "Système de fichiers\nWindows" as FS <<système>>
+actor "Services de partage\n(WhatsApp, Telegram,\nGmail, messagerie)" as SP <<système>>
+rectangle "<<système>>\nAlgoCraft\n(application de bureau)" as S
+A --> S : pseudo-code, saisies (Lire),\nchoix du langage cible
+S --> A : sorties console, diagnostics,\ncode traduit, algorigramme
+E --> S : exemples, algorithmes\nde correction
+S --> FS : fichiers .agc, exports\nPDF / LaTeX / HTML / code
+FS --> S : fichiers ouverts,\npréférences JSON
+S --> SP : code ou traduction\nà partager
+@enduml

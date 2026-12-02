@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- AlgoCraft pour macOS (et Linux, Windows) — version 5.
+       Interface Avalonia (multiplateforme) + éditeur AvaloniaEdit ; le langage, l'interpréteur et les traducteurs
+       sont ceux du projet AlgoCraft.Core, partagés avec la version Windows : un algorithme s'exécute et se traduit
+       exactement de la même façon sur les deux systèmes.
+
+       Compiler et lancer :          dotnet run --project AlgoCraft.Mac
+       Créer l'application macOS :   ./AlgoCraft.Mac/macOS/publier-mac.sh   (produit AlgoCraft.app et un .zip) -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>AlgoCraft</AssemblyName>
+    <RootNamespace>AlgoCraft.Mac</RootNamespace>
+    <ApplicationIcon>Assets\AlgoCraft.ico</ApplicationIcon>
+    <!-- Directory.Build.props désactive la génération (les projets Windows ont leur AssemblyInfo.cs) : on la réactive ici -->
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>5.0.0</Version>
+    <Product>AlgoCraft</Product>
+    <Company>AlgoCraft</Company>
+    <Description>Éditeur pédagogique de pseudo-code</Description>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.3" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="11.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AlgoCraft.Core\AlgoCraft.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Exemples commentés partagés avec la version Windows (même fichier source) -->
+    <Compile Include="..\AlgoCraft version 2.0\Metier\ExemplesIntegres.cs" Link="Partage\ExemplesIntegres.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Police d'icônes Codicons (VS Code, © Microsoft, CC BY 4.0) et icône de l'application -->
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+</Project>

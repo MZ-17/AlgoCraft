@@ -1,4 +1,4 @@
-﻿namespace A_propos
+namespace A_propos
 {
     partial class Apropos
     {
@@ -136,7 +136,7 @@
             this.Controls.Add(this.FermerApropos);
             this.Controls.Add(this.panel1);
             this.Name = "Apropos";
-            this.Text = "A propos d\'AlgoTeach";
+            this.Text = "A propos d\'AlgoCraft";
             this.Load += new System.EventHandler(this.Apropos_Load);
             this.panel1.ResumeLayout(false);
             this.ResumeLayout(false);

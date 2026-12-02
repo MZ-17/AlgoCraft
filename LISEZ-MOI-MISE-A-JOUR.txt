@@ -1,0 +1,11 @@
+AlgoCraft 5.0 — mise à jour (deuxième vague)
+============================================
+Dézippez ce dossier DANS « D:\AlgoCraft\AlgoCraft version 2.19 » en acceptant de remplacer les fichiers.
+Les chemins sont relatifs à la racine de la solution (117 fichiers : 58 modifiés, 59 nouveaux).
+
+Ensuite :
+  1. Ouvrir la solution dans Visual Studio, Générer (les tests : AlgoCraft.Core.Tests).
+  2. Installateur : .\publier-application.ps1 puis iscc algocraft.iss
+  3. Extension VS Code : code --install-extension vscode-algocraft\algocraft-5.0.0.vsix
+  4. Site : déployer site-web sur Vercel.
+Détails : ETAPE9_VERSION5.md (sections 6 à 13).

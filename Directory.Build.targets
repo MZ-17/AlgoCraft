@@ -1,0 +1,7 @@
+<Project>
+  <!-- Projets Windows (TargetFramework « …-windows ») : déclare la plateforme Windows (voir PlateformeWindows.cs).
+       Supprime les ≈ 4 800 avertissements CA1416 « Ce site d'appel est accessible sur toutes les plateformes ». -->
+  <ItemGroup Condition="$(TargetFramework.EndsWith('-windows'))">
+    <Compile Include="$(MSBuildThisFileDirectory)PlateformeWindows.cs" Link="Properties\PlateformeWindows.cs" Visible="false" />
+  </ItemGroup>
+</Project>

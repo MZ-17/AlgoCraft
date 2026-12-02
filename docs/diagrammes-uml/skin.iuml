@@ -1,0 +1,92 @@
+skinparam dpi 150
+skinparam shadowing true
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #404040
+skinparam ArrowFontSize 10
+skinparam roundCorner 6
+skinparam backgroundColor #FFFFFF
+skinparam class {
+  BackgroundColor #FFFFFF/C9DCF2
+  BorderColor #3A5F8F
+  HeaderBackgroundColor #E3EDF9
+  FontStyle bold
+  AttributeFontSize 10
+  StereotypeFontSize 9
+}
+skinparam stereotypeCBackgroundColor #FFF2B3
+skinparam stereotypeABackgroundColor #D9EAD3
+skinparam stereotypeIBackgroundColor #F4CCCC
+skinparam stereotypeEBackgroundColor #FCE5CD
+skinparam usecase {
+  BackgroundColor #FFFFFF/C9DCF2
+  BorderColor #3A5F8F
+}
+skinparam actor {
+  BackgroundColor #FFFFFF/C9DCF2
+  BorderColor #3A5F8F
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #3A5F8F
+  FontStyle bold
+}
+skinparam package {
+  BackgroundColor #FBFBFB
+  BorderColor #3A5F8F
+}
+skinparam component {
+  BackgroundColor #FFFFFF/C9DCF2
+  BorderColor #3A5F8F
+}
+skinparam node {
+  BackgroundColor #FFFFFF/DDE7F3
+  BorderColor #3A5F8F
+}
+skinparam artifact {
+  BackgroundColor #FFFFFF/FFF4CC
+  BorderColor #7A6A2F
+}
+skinparam database {
+  BackgroundColor #FFFFFF/C9DCF2
+  BorderColor #3A5F8F
+}
+skinparam sequence {
+  LifeLineBorderColor #3A5F8F
+  LifeLineBackgroundColor #E3EDF9
+  ParticipantBackgroundColor #FFFFFF/C9DCF2
+  ParticipantBorderColor #3A5F8F
+  ActorBackgroundColor #FFFFFF/C9DCF2
+  ActorBorderColor #3A5F8F
+  BoxBorderColor #3A5F8F
+  GroupBorderColor #3A5F8F
+  GroupBackgroundColor #F4F8FD
+  DividerBackgroundColor #E3EDF9
+}
+skinparam activity {
+  BackgroundColor #FFFFFF/C9DCF2
+  BorderColor #3A5F8F
+  DiamondBackgroundColor #FFFFFF/FFF2B3
+  DiamondBorderColor #8A6D1F
+  StartColor #1F3A5F
+  EndColor #1F3A5F
+  BarColor #1F3A5F
+}
+skinparam partition {
+  BorderColor #3A5F8F
+  BackgroundColor #F7FAFE
+}
+skinparam state {
+  BackgroundColor #FFFFFF/C9DCF2
+  BorderColor #3A5F8F
+  StartColor #1F3A5F
+  EndColor #1F3A5F
+}
+skinparam note {
+  BackgroundColor #FFFBD6
+  BorderColor #A89A4A
+}
+skinparam swimlane {
+  BorderColor #3A5F8F
+  TitleFontStyle bold
+}

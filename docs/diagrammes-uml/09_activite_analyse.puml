@@ -1,0 +1,48 @@
+@startuml
+!include skin.iuml
+|Apprenant|
+start
+:Saisir ou ouvrir un algorithme (.agc);
+:Choisir une action\n(Exécuter, Traduire, Pas-à-pas, Algorigramme);
+|AlgoCraft.Core|
+:Analyse lexicale\n(découpage en jetons);
+if (Jeton invalide ?) then (oui)
+  :Créer un Diagnostic\n(ligne, colonne, conseil);
+  |Interface|
+  :Souligner l'erreur dans l'éditeur\net la lister dans « Problèmes »;
+  stop
+else (non)
+endif
+|AlgoCraft.Core|
+:Analyse syntaxique\n(descente récursive → arbre AST);
+if (Erreur de syntaxe ?) then (oui)
+  :Créer un Diagnostic;
+  |Interface|
+  :Souligner l'erreur dans l'éditeur\net la lister dans « Problèmes »;
+  stop
+else (non)
+endif
+|AlgoCraft.Core|
+:Analyse sémantique\n(types, portées, déclarations);
+if (Erreurs sémantiques ?) then (oui)
+  |Interface|
+  :Afficher toutes les erreurs en une fois\n(« Vouliez-vous dire… ? »);
+  stop
+else (non)
+endif
+|AlgoCraft.Core|
+if (Action demandée ?) then (Exécuter)
+  :MoteurExecution parcourt l'arbre;
+  |Interface|
+  :Afficher sorties et saisies\ndans la console;
+else (Traduire)
+  |AlgoCraft.Core|
+  :Choisir le générateur du langage cible;
+  :Générer le code (Python, C, C++, C#, Java, JS);
+  |Interface|
+  :Afficher le code traduit coloré;
+endif
+|Apprenant|
+:Consulter le résultat;
+stop
+@enduml

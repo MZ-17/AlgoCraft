@@ -1,296 +1,242 @@
-using System;
+﻿using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Reflection;
 using System.Windows.Forms;
+using static AlgoCraft_version_2._0.FenetreOutils;
 
 namespace AlgoCraft_version_2._0
 {
     /// <summary>
-    /// Fenêtre de crédits — liste tous les contributeurs du projet AlgoCraft.
+    /// Fenêtre « À propos » (version 3).
+    /// L'ancienne fenêtre avait des couleurs fixes (fond sombre, titres dorés) qui ignoraient le thème.
+    /// Elle est redessinée aux couleurs du thème : bandeau avec logo et version, présentation du logiciel,
+    /// enseignant et équipes sous forme de cartes, liens vers le site (« En savoir plus »), le manuel et
+    /// le téléchargement. Toutes les informations d'origine (enseignant, promotions, noms, texte de
+    /// présentation) sont conservées à l'identique.
     /// </summary>
     public sealed class FormCredits : Form
     {
-        // ── Palette ───────────────────────────────────────────────────────────
-        private static readonly Color FOND        = Color.FromArgb(18, 20, 30);
-        private static readonly Color FOND_CARTE  = Color.FromArgb(28, 32, 48);
-        private static readonly Color BORDURE     = Color.FromArgb(0, 180, 150);
-        private static readonly Color OR          = Color.FromArgb(255, 200, 60);
-        private static readonly Color ACCENT      = Color.FromArgb(0, 210, 175);
-        private static readonly Color TEXTE       = Color.FromArgb(210, 220, 240);
-        private static readonly Color TEXTE_FAIBLE= Color.FromArgb(130, 150, 180);
+        private const string Description =
+            "Ce logiciel a été conçu et développé pendant 3 ans par les étudiants " +
+            "de TIPAM, TIPDA et CDWFS dans le cadre du cours de Programmation Multicouches " +
+            "sous .NET, dispensé par leur enseignant.";
 
-        public FormCredits()
+        private const string DescriptionEn =
+            "This software was designed and developed over 3 years by the students " +
+            "of TIPAM, TIPDA and CDWFS as part of the Multi-tier Programming with .NET course, " +
+            "taught by their teacher.";
+
+        private static readonly string Enseignant = "M. NDJE MAN";
+
+        private static readonly (string titre, string[] noms)[] Equipes =
         {
-            BuildUI();
-        }
-
-        private void BuildUI()
-        {
-            this.Text            = "AlgoCraft — Crédits & Équipe";
-            this.Size            = new Size(700, 760);
-            this.MinimumSize     = new Size(600, 600);
-            this.StartPosition   = FormStartPosition.CenterScreen;
-            this.BackColor       = FOND;
-            this.ForeColor       = TEXTE;
-            this.Font            = new Font("Segoe UI", 9.5f);
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
-            this.MaximizeBox     = false;
-
-            // ── Panneau scrollable central ────────────────────────────────────
-            var scroll = new Panel
+            ("TIPAM 2 · PROMOTION 2024 – 2026 & CDWFS . PROMOTION 2026 – 2027", new[]
             {
-                Dock          = DockStyle.Fill,
-                AutoScroll    = true,
-                BackColor     = FOND,
-                Padding       = new Padding(30, 20, 30, 20),
-            };
-
-            var stack = new FlowLayoutPanel
-            {
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents  = false,
-                AutoSize      = true,
-                Width         = 620,
-                BackColor     = FOND,
-            };
-
-            // ── En-tête ───────────────────────────────────────────────────────
-            stack.Controls.Add(Titre("AlgoCraft", 32, OR, FontStyle.Bold));
-            stack.Controls.Add(Titre("Éditeur pédagogique de pseudocode algorithmique", 11, TEXTE_FAIBLE, FontStyle.Italic));
-            stack.Controls.Add(Spacer(18));
-            stack.Controls.Add(Separateur());
-            stack.Controls.Add(Spacer(14));
-
-            // ── Description ───────────────────────────────────────────────────
-            stack.Controls.Add(Paragraphe(
-                "Ce logiciel a été conçu et développé pendant 3 ans par les étudiants " +
-                "de TIPAM et TIPDA dans le cadre du cours de Programmation Multicouches " +
-                "sous .NET, dispensé par leur enseignant.",
-                TEXTE_FAIBLE));
-            stack.Controls.Add(Spacer(20));
-
-            // ── Enseignant ────────────────────────────────────────────────────
-            stack.Controls.Add(SectionTitre("ENSEIGNANT RESPONSABLE"));
-            stack.Controls.Add(Spacer(8));
-            stack.Controls.Add(CarteEnseignant("NDJE MAN"));
-            stack.Controls.Add(Spacer(24));
-
-            // ── TIPAM 2 ───────────────────────────────────────────────────────
-            stack.Controls.Add(SectionTitre("TIPAM 2   ·   PROMOTION 2024 – 2026"));
-            stack.Controls.Add(Spacer(8));
-
-            string[] tipam2 = {
                 "BANGFOFACK BRYAND RAYOL",
                 "EKO YANNICK LOUIS PHILIPPE",
                 "NGAMKAM KAMGANG LINDSAY",
-                "TAYOUO YAN COLING",
+                "TAYOUO TALA YAN COLING",
                 "ZUTEU HENRY WILLIAM",
-            };
-            foreach (var nom in tipam2)
-                stack.Controls.Add(CarteEtudiant(nom));
-
-            stack.Controls.Add(Spacer(24));
-
-            // ── TIPDA-1 ───────────────────────────────────────────────────────
-            stack.Controls.Add(SectionTitre("TIPDA-1   ·   PROMOTION 2025 – 2026"));
-            stack.Controls.Add(Spacer(8));
-
-            string[] tipda1 = {
+            }),
+            ("TIPDA-1   ·   PROMOTION 2025 – 2026", new[]
+            {
                 "ESSOME NGWETHE ESPOIR",
                 "KAMDEM FOTSO ALAN",
                 "MEKUEKO WILFRIED",
                 "NGOUNGA MOUNPOU FARIDA",
                 "OBIOYO BOULOU ROSALIE",
-            };
-            foreach (var nom in tipda1)
-                stack.Controls.Add(CarteEtudiant(nom));
+            }),
+        };
 
-            stack.Controls.Add(Spacer(28));
-            stack.Controls.Add(Separateur());
-            stack.Controls.Add(Spacer(14));
-
-            // ── Pied de page ──────────────────────────────────────────────────
-            stack.Controls.Add(Titre($"Version 2.19  ·  © {DateTime.Now.Year} AlgoCraft", 9, TEXTE_FAIBLE, FontStyle.Regular));
-            stack.Controls.Add(Spacer(10));
-
-            scroll.Controls.Add(stack);
-            this.Controls.Add(scroll);
-
-            // ── Bouton Fermer (barre inférieure) ─────────────────────────────
-            var barreInf = new Panel
+        public static string VersionAffichee
+        {
+            get
             {
-                Height    = 52,
-                Dock      = DockStyle.Bottom,
-                BackColor = Color.FromArgb(22, 26, 38),
-                Padding   = new Padding(0, 8, 20, 8),
-            };
-
-            var btnFermer = new Button
-            {
-                Text      = "Fermer",
-                Width     = 110,
-                Height    = 34,
-                Anchor    = AnchorStyles.Right,
-                BackColor = BORDURE,
-                ForeColor = Color.Black,
-                FlatStyle = FlatStyle.Flat,
-                Font      = new Font("Segoe UI Semibold", 9.5f),
-                Cursor    = Cursors.Hand,
-            };
-            btnFermer.FlatAppearance.BorderSize = 0;
-            btnFermer.Click += (s, e) => this.Close();
-
-            barreInf.Controls.Add(btnFermer);
-            btnFermer.Left = barreInf.Width - btnFermer.Width - 20;
-            btnFermer.Top  = 9;
-            barreInf.Resize += (s, e) =>
-                btnFermer.Left = barreInf.Width - btnFermer.Width - 20;
-
-            this.Controls.Add(barreInf);
-
-            this.KeyPreview = true;
-            this.KeyDown   += (s, e) => { if (e.KeyCode == Keys.Escape) this.Close(); };
+                var v = Assembly.GetEntryAssembly()?.GetName().Version;
+                return v == null || v.Major == 0 && v.Minor == 0 ? "2.19" : $"{v.Major}.{v.Minor}{(v.Build > 0 ? "." + v.Build : "")}";
+            }
         }
 
-        // ── Fabriques de contrôles ────────────────────────────────────────────
+        private readonly ToolTip _bulles = new ToolTip();
 
-        private Label Titre(string texte, float taille, Color couleur, FontStyle style)
+        public FormCredits()
         {
-            return new Label
+            Text = L("À propos d'AlgoCraft", "About AlgoCraft");
+            Font = new Font("Segoe UI", 9.5f);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false; MinimizeBox = false; ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+            ClientSize = new Size(640, 690);
+            Adaptatif.Activer(this);
+            KeyPreview = true;
+            try { IconManager.SetFormIcon(this); } catch { }
+
+            var bandeau = new Bandeau { Dock = DockStyle.Top, Height = 150 };
+
+            var contenu = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(28, 18, 28, 10) };
+            var pile = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(28, 16) };
+            int largeur = ClientSize.Width - 56 - SystemInformation.VerticalScrollBarWidth;
+
+            pile.Controls.Add(new Label { Text = Libelles.Tr(Description, DescriptionEn), Width = largeur, AutoSize = false, Height = 60, Font = new Font("Segoe UI", 10f), Margin = new Padding(0, 0, 0, 10) });
+
+            pile.Controls.Add(Titre(L("ENSEIGNANT RESPONSABLE", "SUPERVISING TEACHER")));
+            pile.Controls.Add(new CarteNom(Enseignant, true) { Width = largeur, Margin = new Padding(0, 4, 0, 14) });
+
+            foreach (var (titre, noms) in Equipes)
             {
-                Text      = texte,
-                AutoSize  = true,
-                ForeColor = couleur,
-                BackColor = Color.Transparent,
-                Font      = new Font("Segoe UI", taille, style),
-                Margin    = new Padding(0, 0, 0, 4),
-            };
+                pile.Controls.Add(Titre(titre));
+                var grille = new TableLayoutPanel { ColumnCount = 2, Width = largeur, AutoSize = true, Margin = new Padding(0, 4, 0, 14) };
+                grille.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+                grille.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+                for (int i = 0; i < noms.Length; i++)
+                    grille.Controls.Add(new CarteNom(noms[i], false) { Dock = DockStyle.Fill, Margin = new Padding(i % 2 == 0 ? 0 : 5, 0, i % 2 == 0 ? 5 : 0, 8) }, i % 2, i / 2);
+                pile.Controls.Add(grille);
+            }
+
+            pile.Controls.Add(new Label
+            {
+                Text = $"Version {VersionAffichee}  ·  .NET 8  ·  © {DateTime.Now.Year} AlgoCraft",
+                Width = largeur, AutoSize = false, Height = 24, TextAlign = ContentAlignment.MiddleCenter, Tag = "secondaire", Font = new Font("Segoe UI", 8.5f)
+            });
+            contenu.Controls.Add(pile);
+
+            var pied = new BarreOutils(DockStyle.Bottom) { Height = 54 };
+            pied.Gauche.Padding = new Padding(16, 11, 0, 0);
+            pied.Droite.Padding = new Padding(0, 11, 16, 0);
+            var enSavoirPlus = Bouton(L("En savoir plus", "Learn more"), Icones.Globe, (s, e) => Liens.OuvrirSite(this), _bulles, Liens.SiteWeb, accent: true);
+            enSavoirPlus.Name = "btnEnSavoirPlus";
+            pied.Gauche.Controls.Add(enSavoirPlus);
+            pied.Gauche.Controls.Add(Bouton(L("Manuel", "Manual"), Icones.Manuel, (s, e) => Liens.OuvrirManuel(this), _bulles, L("Manuel d'utilisation complet (F1)", "Complete user manual (F1)")));
+            pied.Gauche.Controls.Add(Bouton(L("Télécharger", "Download"), Icones.Bas, (s, e) => Liens.OuvrirSite(this, "#telecharger"), _bulles, L("Dernière version sur le site", "Latest version on the website")));
+            var fermer = Bouton(L("Fermer", "Close"), null, (s, e) => Close());
+            fermer.Width = 96;
+            pied.Droite.Controls.Add(fermer);
+
+            Controls.Add(contenu);
+            Controls.Add(pied);
+            Controls.Add(bandeau);
+            CancelButton = fermer;
+
+            SuivreTheme(this, () => bandeau.Invalidate());
         }
 
-        private Label Paragraphe(string texte, Color couleur)
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            return new Label
-            {
-                Text      = texte,
-                Width     = 600,
-                AutoSize  = false,
-                AutoEllipsis = false,
-                ForeColor = couleur,
-                BackColor = Color.Transparent,
-                Font      = new Font("Segoe UI", 9.5f, FontStyle.Regular),
-                Height    = 56,
-                Margin    = new Padding(0, 0, 0, 4),
-            };
+            if (keyData == Keys.Escape) { Close(); return true; }
+            if (keyData == Keys.F1) { Liens.OuvrirManuel(this); return true; }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
-        private Label SectionTitre(string texte)
+        private static Label Titre(string texte) => new Label
         {
-            return new Label
+            Text = texte, AutoSize = true, Font = new Font("Segoe UI Semibold", 8.5f), Tag = "secondaire", Margin = new Padding(0, 4, 0, 2)
+        };
+
+        /// <summary>Bandeau supérieur : dégradé d'accent, logo, nom, slogan et version.</summary>
+        private sealed class Bandeau : Control
+        {
+            public Bandeau()
             {
-                Text      = texte,
-                AutoSize  = true,
-                ForeColor = ACCENT,
-                BackColor = Color.Transparent,
-                Font      = new Font("Segoe UI Semibold", 9f, FontStyle.Bold),
-                Margin    = new Padding(0, 0, 0, 2),
-            };
+                SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
+                Tag = "theme:ignorer";
+            }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                var t = ThemeManager.Courant;
+                var g = e.Graphics;
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+                var fonce = Color.FromArgb(Math.Max(0, t.Accent.R - 60), Math.Max(0, t.Accent.G - 60), Math.Max(0, t.Accent.B - 40));
+                using (var b = new LinearGradientBrush(ClientRectangle, t.Accent, fonce, 25f)) g.FillRectangle(b, ClientRectangle);
+                // motifs discrets
+                using (var p = new Pen(Color.FromArgb(28, 255, 255, 255), 1.4f))
+                    for (int i = 0; i < 6; i++) g.DrawEllipse(p, Width - 170 + i * 14, -60 + i * 10, 220 - i * 20, 220 - i * 20);
+
+                // logo : carré arrondi blanc avec « A » et chevrons de code
+                var r = new Rectangle(30, 34, 82, 82);
+                using (var chemin = Arrondi(r, 18))
+                {
+                    using (var ombre = new SolidBrush(Color.FromArgb(50, 0, 0, 0))) { g.TranslateTransform(0, 3); g.FillPath(ombre, chemin); g.ResetTransform(); }
+                    using var b = new SolidBrush(Color.White);
+                    g.FillPath(b, chemin);
+                }
+                using (var f = new Font("Segoe UI", 34f, FontStyle.Bold, GraphicsUnit.Pixel))
+                    TextRenderer.DrawText(g, "</>", f, r, t.Accent, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+
+                using (var f = new Font("Segoe UI", 26f, FontStyle.Bold))
+                    TextRenderer.DrawText(g, "AlgoCraft", f, new Point(128, 36), Color.White);
+                using (var f = new Font("Segoe UI", 10.5f))
+                    TextRenderer.DrawText(g, L("Éditeur pédagogique de pseudocode algorithmique", "Educational pseudo-code editor"), f, new Point(132, 84), Color.FromArgb(235, 255, 255, 255));
+                // pastille de version
+                string v = "v" + VersionAffichee;
+                using (var f = new Font("Segoe UI Semibold", 8.5f))
+                {
+                    var tv = TextRenderer.MeasureText(v, f);
+                    var rv = new Rectangle(134, 110, tv.Width + 14, 22);
+                    using (var chemin = Arrondi(rv, 11)) using (var b = new SolidBrush(Color.FromArgb(55, 255, 255, 255))) g.FillPath(b, chemin);
+                    TextRenderer.DrawText(g, v, f, rv, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                }
+            }
         }
 
-        private Panel CarteEtudiant(string nom)
+        /// <summary>Carte d'une personne : initiales dans une pastille et nom.</summary>
+        private sealed class CarteNom : Control
         {
-            var carte = new Panel
+            private readonly bool _principal;
+            public CarteNom(string nom, bool principal)
             {
-                Width     = 600,
-                Height    = 38,
-                BackColor = FOND_CARTE,
-                Margin    = new Padding(0, 0, 0, 4),
-            };
+                Text = nom; _principal = principal; Height = principal ? 52 : 44; Tag = "theme:ignorer";
+                SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true);
+            }
 
-            var lbl = new Label
+            protected override void OnPaint(PaintEventArgs e)
             {
-                Text      = nom,
-                AutoSize  = false,
-                Width     = 580,
-                Height    = 38,
-                Left      = 16,
-                Top       = 0,
-                ForeColor = TEXTE,
-                BackColor = Color.Transparent,
-                Font      = new Font("Consolas", 9.5f, FontStyle.Regular),
-                TextAlign = ContentAlignment.MiddleLeft,
-            };
+                var t = ThemeManager.Courant;
+                var g = e.Graphics;
+                g.Clear(t.Fond);
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                var r = new Rectangle(0, 0, Width - 1, Height - 1);
+                using (var chemin = Arrondi(r, 8))
+                {
+                    using (var b = new SolidBrush(t.FondPanneau)) g.FillPath(b, chemin);
+                    using (var p = new Pen(_principal ? t.Accent : t.Bordure, _principal ? 1.5f : 1f)) g.DrawPath(p, chemin);
+                }
+                int d = Height - 16;
+                var rc = new Rectangle(10, 8, d, d);
+                Color c = Couleur(Text, t);
+                using (var b = new SolidBrush(c)) g.FillEllipse(b, rc);
+                using (var f = new Font("Segoe UI Semibold", _principal ? 11f : 9f))
+                    TextRenderer.DrawText(g, Initiales(Text), f, rc, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                using (var f = new Font("Segoe UI Semibold", _principal ? 10.5f : 9f))
+                    TextRenderer.DrawText(g, Text, f, new Rectangle(rc.Right + 10, 0, Width - rc.Right - 14, Height), t.Texte,
+                        TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            }
 
-            // Barre latérale colorée
-            var barre = new Panel
+            private static string Initiales(string nom)
             {
-                Width     = 4,
-                Height    = 38,
-                Left      = 0,
-                Top       = 0,
-                BackColor = BORDURE,
-            };
+                var mots = nom.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                return mots.Length == 0 ? "?" : mots.Length == 1 ? mots[0].Substring(0, Math.Min(2, mots[0].Length)) : $"{mots[0][0]}{mots[mots.Length - 1][0]}";
+            }
 
-            carte.Controls.Add(lbl);
-            carte.Controls.Add(barre);
-            return carte;
+            private static Color Couleur(string nom, Theme t)
+            {
+                var palette = new[] { t.Accent, t.SyntaxeControle, t.SyntaxeFonction, t.SyntaxeStructure, t.Succes, t.SyntaxeType, t.Info };
+                int h = 0;
+                foreach (char ch in nom) h = (h * 31 + ch) & 0x7fffffff;
+                return palette[h % palette.Length];
+            }
         }
 
-        private Panel CarteEnseignant(string nom)
+        private static GraphicsPath Arrondi(Rectangle r, int rayon)
         {
-            var carte = new Panel
-            {
-                Width     = 600,
-                Height    = 50,
-                BackColor = Color.FromArgb(30, 45, 40),
-                Margin    = new Padding(0, 0, 0, 4),
-            };
-
-            var lbl = new Label
-            {
-                Text      = nom,
-                AutoSize  = false,
-                Width     = 560,
-                Height    = 50,
-                Left      = 16,
-                Top       = 0,
-                ForeColor = OR,
-                BackColor = Color.Transparent,
-                Font      = new Font("Consolas", 11f, FontStyle.Bold),
-                TextAlign = ContentAlignment.MiddleLeft,
-            };
-
-            var barre = new Panel
-            {
-                Width     = 4,
-                Height    = 50,
-                Left      = 0,
-                Top       = 0,
-                BackColor = OR,
-            };
-
-            carte.Controls.Add(lbl);
-            carte.Controls.Add(barre);
-            return carte;
-        }
-
-        private Panel Separateur()
-        {
-            return new Panel
-            {
-                Width     = 600,
-                Height    = 1,
-                BackColor = Color.FromArgb(50, 65, 90),
-                Margin    = new Padding(0, 4, 0, 4),
-            };
-        }
-
-        private Panel Spacer(int hauteur)
-        {
-            return new Panel
-            {
-                Width     = 600,
-                Height    = hauteur,
-                BackColor = Color.Transparent,
-            };
+            var p = new GraphicsPath();
+            int d = rayon * 2;
+            p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            p.CloseFigure();
+            return p;
         }
     }
 }

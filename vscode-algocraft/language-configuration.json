@@ -1,0 +1,62 @@
+{
+  "comments": {
+    "lineComment": "//",
+    "blockComment": [
+      "/*",
+      "*/"
+    ]
+  },
+  "brackets": [
+    [
+      "(",
+      ")"
+    ],
+    [
+      "[",
+      "]"
+    ]
+  ],
+  "autoClosingPairs": [
+    {
+      "open": "(",
+      "close": ")"
+    },
+    {
+      "open": "[",
+      "close": "]"
+    },
+    {
+      "open": "\"",
+      "close": "\"",
+      "notIn": [
+        "string",
+        "comment"
+      ]
+    }
+  ],
+  "surroundingPairs": [
+    [
+      "(",
+      ")"
+    ],
+    [
+      "[",
+      "]"
+    ],
+    [
+      "\"",
+      "\""
+    ]
+  ],
+  "wordPattern": "[A-Za-z_\\u00C0-\\u017F][\\w\\u00C0-\\u017F]*",
+  "indentationRules": {
+    "increaseIndentPattern": "^\\s*((?i:d[ée]but|begin|variables|constantes|structure|struct)\\b|.*\\b(?i:alors|then|faire|do|sinon|else)\\s*(//.*)?$|\\s*(?i:r[ée]p[ée]ter|repeat)\\b)",
+    "decreaseIndentPattern": "^\\s*(?i:fin|end|sinon|else|jusqu|until|fsi|fpour|ftq)\\b"
+  },
+  "folding": {
+    "markers": {
+      "start": "^\\s*(?i:d[ée]but|begin|si\\b.*alors|pour\\b|tant\\s*que|tantque|r[ée]p[ée]ter|fonction|proc[ée]dure|structure)\\b",
+      "end": "^\\s*(?i:fin|end|jusqu)"
+    }
+  }
+}

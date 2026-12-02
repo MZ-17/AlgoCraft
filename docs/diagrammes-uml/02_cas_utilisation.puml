@@ -1,0 +1,48 @@
+@startuml
+!include skin.iuml
+left to right direction
+actor "Apprenant" as A
+actor "Enseignant" as E
+actor "Service de partage" as SP <<système>>
+E -|> A
+rectangle "AlgoCraft" {
+  usecase "Gérer les fichiers\n(créer, ouvrir, enregistrer)" as UC1
+  usecase "Ouvrir un exemple" as UC2
+  usecase "Rédiger un algorithme" as UC3
+  usecase "Utiliser l'autocomplétion" as UC3b
+  usecase "Vérifier l'algorithme" as UC4
+  usecase "Exécuter l'algorithme" as UC5
+  usecase "Saisir une valeur\n(instruction Lire)" as UC5b
+  usecase "Arrêter l'exécution" as UC5c
+  usecase "Exécuter pas à pas" as UC6
+  usecase "Traduire vers un langage\n(Python, C, C++, C#, Java, JS)" as UC7
+  usecase "Copier / enregistrer\nla traduction" as UC7b
+  usecase "Générer l'algorigramme" as UC8
+  usecase "Visualiser les tableaux" as UC9
+  usecase "Exporter le document\n(PDF, LaTeX, HTML, texte)" as UC10
+  usecase "Partager le code" as UC11
+  usecase "Personnaliser l'interface\n(thème, langue FR/EN)" as UC12
+  usecase "Consulter le manuel" as UC13
+}
+A --> UC1
+A --> UC2
+A --> UC3
+A --> UC5
+A --> UC6
+A --> UC7
+A --> UC8
+A --> UC9
+A --> UC10
+A --> UC11
+A --> UC12
+A --> UC13
+UC3b .> UC3 : <<extend>>
+UC5 ..> UC4 : <<include>>
+UC6 ..> UC4 : <<include>>
+UC7 ..> UC4 : <<include>>
+UC8 ..> UC4 : <<include>>
+UC5b .> UC5 : <<extend>>
+UC5c .> UC5 : <<extend>>
+UC7b .> UC7 : <<extend>>
+UC11 --> SP
+@enduml

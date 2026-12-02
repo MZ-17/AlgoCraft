@@ -1,0 +1,141 @@
+{
+  "Algorithme": {
+    "prefix": [
+      "algo",
+      "algorithme"
+    ],
+    "body": [
+      "Algorithme ${1:MonAlgorithme}",
+      "",
+      "Variables",
+      "\t${2:x} : ${3:entier}",
+      "Debut",
+      "\t$0",
+      "Fin"
+    ],
+    "description": "Squelette d'un algorithme"
+  },
+  "Si": {
+    "prefix": "si",
+    "body": [
+      "Si ${1:condition} Alors",
+      "\t$0",
+      "FinSi"
+    ],
+    "description": "Si … Alors … FinSi"
+  },
+  "SiSinon": {
+    "prefix": "sisinon",
+    "body": [
+      "Si ${1:condition} Alors",
+      "\t$2",
+      "Sinon",
+      "\t$0",
+      "FinSi"
+    ],
+    "description": "Si … Sinon"
+  },
+  "Pour": {
+    "prefix": "pour",
+    "body": [
+      "Pour ${1:i} de ${2:0} à ${3:N - 1} Faire",
+      "\t$0",
+      "FinPour"
+    ],
+    "description": "Boucle Pour"
+  },
+  "PourChaque": {
+    "prefix": "pourchaque",
+    "body": [
+      "Pour Chaque ${1:x} Dans ${2:liste} Faire",
+      "\t$0",
+      "FinPour"
+    ],
+    "description": "Parcourir une liste ou un tableau"
+  },
+  "TantQue": {
+    "prefix": "tantque",
+    "body": [
+      "TantQue ${1:condition} Faire",
+      "\t$0",
+      "FinTantQue"
+    ],
+    "description": "Boucle TantQue"
+  },
+  "Repeter": {
+    "prefix": "repeter",
+    "body": [
+      "Repeter",
+      "\t$0",
+      "Jusqu'à ${1:condition}"
+    ],
+    "description": "Boucle Répéter … Jusqu'à"
+  },
+  "Fonction": {
+    "prefix": "fonction",
+    "body": [
+      "Fonction ${1:Nom}(${2:x} : ${3:entier}) : ${4:entier}",
+      "Variables",
+      "\t${5:r} : ${4:entier}",
+      "Debut",
+      "\t$0",
+      "\tRetourne ${5:r}",
+      "FinFonction"
+    ],
+    "description": "Fonction (paramètres par valeur)"
+  },
+  "Procedure": {
+    "prefix": "procedure",
+    "body": [
+      "Procedure ${1:Nom}(E/S ${2:x} : ${3:entier})",
+      "Debut",
+      "\t$0",
+      "Fin"
+    ],
+    "description": "Procédure avec paramètre E/S (par référence)"
+  },
+  "Structure": {
+    "prefix": "structure",
+    "body": [
+      "Structure ${1:Point}",
+      "\t${2:x} : ${3:reel}",
+      "FinStructure"
+    ],
+    "description": "Structure (enregistrement)"
+  },
+  "Liste": {
+    "prefix": "liste",
+    "body": [
+      "${1:l} : liste de ${2:entier}"
+    ],
+    "description": "Liste de taille variable (version 5)"
+  },
+  "Pile": {
+    "prefix": "pile",
+    "body": [
+      "${1:p} : pile de ${2:entier}"
+    ],
+    "description": "Pile : dernier entré, premier sorti"
+  },
+  "File": {
+    "prefix": "file",
+    "body": [
+      "${1:f} : file de ${2:entier}"
+    ],
+    "description": "File : premier entré, premier sorti"
+  },
+  "Importer": {
+    "prefix": "importer",
+    "body": [
+      "Importer \"${1:outils.agc}\""
+    ],
+    "description": "Utiliser les routines d'un autre fichier .agc"
+  },
+  "LireFichier": {
+    "prefix": "lignesfichier",
+    "body": [
+      "${1:lignes} <- LignesFichier(\"${2:donnees.txt}\")"
+    ],
+    "description": "Lire les lignes d'un fichier texte"
+  }
+}

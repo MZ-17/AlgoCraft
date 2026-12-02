@@ -31,6 +31,7 @@ namespace AlgoCraft_version_2._0
         public FormNouveauProjet()
         {
             InitializeComponent();
+            AppliquerLangue();
             this.FormBorderStyle = FormBorderStyle.None;
             this.BackColor = Color.FromArgb(18, 18, 32);
             this.FormBorderStyle = FormBorderStyle.None;
@@ -113,6 +114,19 @@ namespace AlgoCraft_version_2._0
             {
                 System.Diagnostics.Debug.WriteLine($"Erreur thème: {ex.Message}");
             }
+        }
+
+        /// <summary>Textes de la fenêtre dans la langue de l'interface (le Designer contient les textes français).</summary>
+        private void AppliquerLangue()
+        {
+            Text = Libelles.Tr("Nouveau projet", "New project");
+            lblTitle.Text = Libelles.Tr("✨ Nouveau projet", "✨ New project");
+            lblName.Text = Libelles.Tr("Nom du projet :", "Project name:");
+            lblLocation.Text = Libelles.Tr("Emplacement :", "Location:");
+            lblDescription.Text = Libelles.Tr("Description :", "Description:");
+            btnBrowse.Text = Libelles.Tr("Parcourir", "Browse");
+            btnOk.Text = Libelles.Tr("Créer", "Create");
+            btnCancel.Text = Libelles.Tr("Annuler", "Cancel");
         }
 
         // 🔥 GESTIONNAIRE D'ÉVÉNEMENT POUR LES CHANGEMENTS DE THÈME
@@ -218,8 +232,8 @@ namespace AlgoCraft_version_2._0
 
             if (string.IsNullOrWhiteSpace(ProjectName) || string.IsNullOrWhiteSpace(ProjectLocation))
             {
-                MessageBox.Show("Veuillez remplir au moins le Nom et l’Emplacement du projet.",
-                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(Libelles.Tr("Veuillez remplir au moins le Nom et l’Emplacement du projet.", "Please fill in at least the project Name and Location."),
+                    Libelles.Tr("Erreur", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -267,8 +281,8 @@ namespace AlgoCraft_version_2._0
 
             if (string.IsNullOrWhiteSpace(ProjectName) || string.IsNullOrWhiteSpace(ProjectLocation))
             {
-                MessageBox.Show("Veuillez remplir le Nom et l'Emplacement du projet.",
-                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(Libelles.Tr("Veuillez remplir le Nom et l'Emplacement du projet.", "Please fill in the project Name and Location."),
+                    Libelles.Tr("Erreur", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -282,11 +296,22 @@ namespace AlgoCraft_version_2._0
                 string cheminComplet = Path.Combine(ProjectLocation, nomFichier);
 
                 // Contenu par défaut du fichier
-                string projectContent =
-                    $"Algorithme {ProjectName}\n" +
-                    $"Variables\n\n" +
-                    $"Debut\n\n" +
-                    $"Fin";
+                // Contenu par défaut : un squelette commenté, dans la langue de l'interface
+                string projectContent = Libelles.Anglais
+                    ? $"// {ProjectName}: describe here what the algorithm does\n" +
+                      $"Algorithm {ProjectName}\n\n" +
+                      $"// Declare each variable with its type: name : integer, real, string or boolean\n" +
+                      $"Variables\n\n" +
+                      $"Begin\n" +
+                      $"    // Write the instructions here (Print, Read, If, For…)\n\n" +
+                      $"End\n"
+                    : $"// {ProjectName} : décrivez ici ce que fait l'algorithme\n" +
+                      $"Algorithme {ProjectName}\n\n" +
+                      $"// Déclarez chaque variable avec son type : nom : entier, reel, chaine ou booleen\n" +
+                      $"Variables\n\n" +
+                      $"Debut\n" +
+                      $"    // Écrivez les instructions ici (Ecrire, Lire, Si, Pour…)\n\n" +
+                      $"Fin\n";
 
                 // 🔥 CORRECTION : ENREGISTRER PHYSIQUEMENT LE FICHIER
                 File.WriteAllText(cheminComplet, projectContent, Encoding.UTF8);
@@ -303,16 +328,16 @@ namespace AlgoCraft_version_2._0
                     mainForm.CurrentProjectPath = ProjectLocation;
                 }
 
-                MessageBox.Show($"Projet créé avec succès !\nEmplacement : {cheminComplet}",
-                    "Succès", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(Libelles.Tr($"Projet créé avec succès !\nEmplacement : {cheminComplet}", $"Project created successfully!\nLocation: {cheminComplet}"),
+                    Libelles.Tr("Succès", "Success"), MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Erreur lors de la création du projet : {ex.Message}",
-                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(Libelles.Tr($"Erreur lors de la création du projet : {ex.Message}", $"Error while creating the project: {ex.Message}"),
+                    Libelles.Tr("Erreur", "Error"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

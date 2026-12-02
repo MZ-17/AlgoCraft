@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -6,7 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <!-- Noms conservés à l'identique (espace de noms utilisé par les ressources et le rapport UML). -->
     <RootNamespace>AlgoCraft_version_2._0</RootNamespace>
-    <AssemblyName>AlgoCraft version 2.0</AssemblyName>
+    <AssemblyName>AlgoCraft</AssemblyName>
     <ApplicationIcon>telechargement.ico</ApplicationIcon>
     <StartupObject>AlgoCraft_version_2._0.Program</StartupObject>
     <!-- Le .resx de MainForm contient des objets sérialisés (ImageList, icônes). -->
@@ -16,9 +16,28 @@
   <ItemGroup>
     <!-- Fichier présent sur le disque mais jamais compilé dans l'ancien projet (doublon de algocraft_DAL\Storage.cs). -->
     <Compile Remove="Storage.cs" />
+    <!-- Étape 5 : code mort retiré de la compilation (ancien interpréteur v2, classes jamais utilisées).
+         Les fichiers restent sur le disque ; supprimer-code-mort.ps1 les efface après vérification. -->
+    <Compile Remove="EvaluateurExpression.cs" />
+    <Compile Remove="Variable.cs" />
+    <Compile Remove="Fonction.cs" />
+    <Compile Remove="Procedure.cs" />
+    <Compile Remove="Structure.cs" />
+    <Compile Remove="ExecutionContext.cs" />
+    <Compile Remove="SyntaxException.cs" />
+    <Compile Remove="AlgoCraftException.cs" />
+    <Compile Remove="Algo.cs" />
+    <Compile Remove="IInputReader.cs" />
+    <Compile Remove="IOutputWriter.cs" />
+    <Compile Remove="IErrorWriter.cs" />
+    <Compile Remove="FormIntro.cs" />
+    <Compile Remove="FormIntro.Designer.cs" />
+    <EmbeddedResource Remove="FormIntro.resx" />
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Éditeur de code (étape 4) : contrôle Scintilla pour WinForms, DLL natives incluses dans le paquet. -->
+    <PackageReference Include="Scintilla5.NET" Version="7.1.1" />
     <PackageReference Include="iTextSharp" Version="5.5.13.5" NoWarn="NU1701" />
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" />
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.1" />
@@ -26,12 +45,45 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Cœur du langage : analyse, exécution et traductions (version 3) -->
+    <ProjectReference Include="..\AlgoCraft.Core\AlgoCraft.Core.csproj" />
     <ProjectReference Include="..\A_propos\A_propos.csproj" />
     <ProjectReference Include="..\BLL\BLL.csproj" />
     <ProjectReference Include="..\Compilation\Compilation.csproj" />
     <ProjectReference Include="..\DAL\DAL.csproj" />
     <ProjectReference Include="..\Models\Models.csproj" />
     <ProjectReference Include="..\services\Services.csproj" />
+  </ItemGroup>
+
+  <!-- Fenêtre principale découpée en fichiers partiels (étape 5) : affichés sous MainForm.cs dans l'Explorateur de solutions. -->
+  <ItemGroup>
+    <Compile Update="MainForm.Execution.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="MainForm.Langue.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="MainForm.Ameliorations.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="MainForm.Version4.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="MainForm.Palette.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="MainForm.Dessin.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="MainForm.Projet.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="MainForm.Adaptatif.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Update="MainForm.Commandes.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
   </ItemGroup>
 
   <!-- Ressources fortement typées (générateurs Visual Studio conservés). -->
@@ -69,6 +121,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Version 5 : icônes Codicons (police d'icônes de VS Code, © Microsoft, licence CC BY 4.0) embarquées dans
+         l'exécutable — les boutons s'affichent sur tous les postes, même sans les polices de symboles de Windows. -->
+    <EmbeddedResource Include="Resources\Codicons\codicon.ttf" LogicalName="AlgoCraft.codicon.ttf" />
+    <None Update="Resources\Codicons\LICENSE-CC-BY-4.0.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Icône chargée depuis le disque par IconManager. -->
     <Content Include="Resources\téléchargement.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -78,6 +137,26 @@
     <None Update="Examples\*.agc">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!-- Version 5 : exercices corrigés automatiquement (.agcexo) et icônes des fichiers .agc / .agcexo. -->
+    <None Update="Exercices\*.agcexo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="Resources\FileIcons\*.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <!-- Étape 6 : manuel d'utilisation complet, ouvert par Aide › Manuel d'utilisation (F1). -->
+    <!-- Version 5.1 : le manuel livré est celui du site (une seule source), en français (manuel.html) et en
+         anglais (manual.html), avec sa feuille de style et son script. L'ancien Docs\manuel.html n'est plus copié. -->
+    <None Remove="Docs\manuel.html" />
+    <None Include="..\site-web\manuel.html;..\site-web\manual.html" LinkBase="Docs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\site-web\css\manuel.css" LinkBase="Docs\css" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\site-web\js\manuel.js" LinkBase="Docs\js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\site-web\img\favicon.svg" LinkBase="Docs\img" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Copie du site web (Docs\site) : Aide › Voir le site l'ouvre quand l'ordinateur est hors ligne. -->
+    <None Include="..\site-web\index.html;..\site-web\manuel.html;..\site-web\manual.html" LinkBase="Docs\site" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\site-web\css\*.css" LinkBase="Docs\site\css" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\site-web\js\*.js" LinkBase="Docs\site\js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\site-web\img\*.svg" LinkBase="Docs\site\img" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

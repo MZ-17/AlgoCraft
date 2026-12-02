@@ -1,0 +1,17 @@
+@startuml
+!include skin.iuml
+left to right direction
+rectangle "Incrément 1\nAudit de l'existant\n(v2.19)" as I1
+rectangle "Incrément 2\nRemise en route\nmigration .NET 8" as I2
+rectangle "Incrément 3\nNouveau cœur\nlexer → AST → sémantique\n→ interpréteur → 6 générateurs" as I3
+rectangle "Incrément 4-5\nNouvelle interface\nScintilla, console,\nthread d'exécution" as I4
+rectangle "Incrément 6\nAutocomplétion contextuelle,\nmanuel, site web,\nrefonte des fenêtres" as I5
+rectangle "Modélisation UML\n(Visual Paradigm)" as U
+I1 --> I2
+I2 --> I3
+I3 --> I4
+I4 --> I5
+U .. I1
+U .. I3
+U .. I5
+@enduml

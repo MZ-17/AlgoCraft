@@ -1,0 +1,42 @@
+@startuml
+!include skin.iuml
+autonumber
+actor "Apprenant" as A
+participant ":EditeurCode" as E
+participant ":MainForm" as MF
+participant ":PanneauTraduction" as P
+participant "Traducteur" as T
+participant "Compilateur" as C
+participant ":GenerateurPython" as G
+A -> E : saisit / modifie le pseudo-code
+E -> MF : TextChanged
+activate MF
+MF -> MF : DemanderAnalyse(délai)
+MF -> P : Traduire(pseudoCode)
+activate P
+P -> T : Traduire(pseudoCode, "Python")
+activate T
+T -> T : Generateur("Python")
+T -> C : Analyser(pseudoCode)
+activate C
+C --> T : ResultatAnalyse
+deactivate C
+alt programme valide
+  T -> G : Generer(programme)
+  activate G
+  G -> G : GenererProgramme()
+  G --> T : code Python
+  deactivate G
+  T --> P : ResultatTraduction(Code)
+  P -> P : afficher le code coloré\n« Traduction à jour »
+else erreurs
+  T --> P : ResultatTraduction(Code = null, Diagnostics)
+  P -> P : garder la dernière traduction valide\n+ « Corrigez l'algorithme (n erreurs) »
+end
+deactivate T
+deactivate P
+opt Copier / Enregistrer
+  A -> P : Copier() ou Enregistrer (.py)
+end
+deactivate MF
+@enduml

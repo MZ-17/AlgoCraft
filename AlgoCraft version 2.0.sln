@@ -29,12 +29,17 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AST", "AST\AST.csproj", "{8
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BaseInterpreter", "BaseInterpreter\BaseInterpreter.csproj", "{0B75E832-84D4-4BB7-A499-482CCC7C75CC}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AlgoCraft.Core", "AlgoCraft.Core\AlgoCraft.Core.csproj", "{3C2F7A51-8B0E-4D6A-9E21-6F4B0C8D1A01}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "AlgoCraft.Core.Tests", "AlgoCraft.Core.Tests\AlgoCraft.Core.Tests.csproj", "{3C2F7A51-8B0E-4D6A-9E21-6F4B0C8D1A02}"
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "scripts", "scripts", "{83E1E8D1-2135-4135-B610-7E5CB361F68B}"
 	ProjectSection(SolutionItems) = preProject
 		01_createsTables.sql = 01_createsTables.sql
 		Directory.Build.props = Directory.Build.props
 		AUDIT_ALGOCRAFT.md = AUDIT_ALGOCRAFT.md
 		MIGRATION_NET8.md = MIGRATION_NET8.md
+		GRAMMAIRE.md = GRAMMAIRE.md
 	EndProjectSection
 EndProject
 Global
@@ -43,7 +48,15 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{E2849162-8990-467E-9439-AE5E1C302DBB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+			{3C2F7A51-8B0E-4D6A-9E21-6F4B0C8D1A01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C2F7A51-8B0E-4D6A-9E21-6F4B0C8D1A01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C2F7A51-8B0E-4D6A-9E21-6F4B0C8D1A01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3C2F7A51-8B0E-4D6A-9E21-6F4B0C8D1A01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3C2F7A51-8B0E-4D6A-9E21-6F4B0C8D1A02}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C2F7A51-8B0E-4D6A-9E21-6F4B0C8D1A02}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C2F7A51-8B0E-4D6A-9E21-6F4B0C8D1A02}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3C2F7A51-8B0E-4D6A-9E21-6F4B0C8D1A02}.Release|Any CPU.Build.0 = Release|Any CPU
+	{E2849162-8990-467E-9439-AE5E1C302DBB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{E2849162-8990-467E-9439-AE5E1C302DBB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E2849162-8990-467E-9439-AE5E1C302DBB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E2849162-8990-467E-9439-AE5E1C302DBB}.Release|Any CPU.Build.0 = Release|Any CPU

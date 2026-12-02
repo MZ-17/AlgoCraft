@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <path d="M5 1 H21 L28 8 V29 a2 2 0 0 1 -2 2 H5 a2 2 0 0 1 -2 -2 V3 a2 2 0 0 1 2 -2 Z" fill="#14213d"/>
+  <path d="M21 1 V6 a2 2 0 0 0 2 2 H28 Z" fill="#4caf7d"/>
+  <text x="15.5" y="23" text-anchor="middle" font-family="DejaVu Serif, serif" font-style="italic" font-weight="bold" font-size="14" fill="#4caf7d">AC</text>
+</svg>

@@ -7,9 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Ébauche d'AST jamais compilée jusqu'ici : elle sera reprise à l'étape 3 dans AlgoCraft.Core. -->
+    <!-- Ancienne ébauche d'arbre syntaxique, remplacée par le projet AlgoCraft.Core : conservée pour mémoire, non compilée. -->
     <Compile Remove="PseudoCode\**" />
     <None Include="PseudoCode\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AlgoCraft.Core\AlgoCraft.Core.csproj" />
   </ItemGroup>
 
 </Project>

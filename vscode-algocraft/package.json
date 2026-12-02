@@ -1,0 +1,75 @@
+{
+  "name": "algocraft",
+  "displayName": "AlgoCraft — pseudo-code",
+  "description": "Coloration, extraits et icônes pour les algorithmes AlgoCraft (.agc) et les exercices (.agcexo).",
+  "version": "5.0.0",
+  "publisher": "algocraft",
+  "license": "MIT",
+  "icon": "icons/extension.png",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets",
+    "Education"
+  ],
+  "keywords": [
+    "algorithme",
+    "pseudo-code",
+    "pseudocode",
+    "AlgoCraft",
+    "agc",
+    "éducation"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/algocraft/algocraft"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "algocraft",
+        "aliases": [
+          "AlgoCraft",
+          "algocraft",
+          "Pseudo-code"
+        ],
+        "extensions": [
+          ".agc"
+        ],
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icons/agc.svg",
+          "dark": "./icons/agc.svg"
+        }
+      },
+      {
+        "id": "algocraft-exercice",
+        "aliases": [
+          "Exercice AlgoCraft"
+        ],
+        "extensions": [
+          ".agcexo"
+        ],
+        "icon": {
+          "light": "./icons/agcexo.svg",
+          "dark": "./icons/agcexo.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "algocraft",
+        "scopeName": "source.algocraft",
+        "path": "./syntaxes/algocraft.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "algocraft",
+        "path": "./snippets/algocraft.code-snippets"
+      }
+    ]
+  }
+}

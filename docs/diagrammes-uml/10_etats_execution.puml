@@ -1,0 +1,32 @@
+@startuml
+!include skin.iuml
+[*] --> Edition
+state "Édition" as Edition : saisie du pseudo-code\nanalyse pendant la frappe
+state "Analyse" as Analyse : lexicale, syntaxique,\nsémantique
+state "Erreurs signalées" as Erreurs : diagnostics affichés
+state "En exécution" as Exec {
+  state "Calcul" as Calcul
+  state "Attente de saisie" as Saisie
+  state "En pause (pas-à-pas)" as Pause
+  [*] --> Calcul
+  Calcul --> Saisie : instruction Lire
+  Saisie --> Calcul : valeur valide [Entrée]
+  Saisie --> Saisie : valeur refusée / message rouge
+  Calcul --> Pause : AvantInstruction [mode pas-à-pas]
+  Pause --> Calcul : EtapeSuivante() / ContinuerSansPause()
+}
+state "Terminée" as Fin : bilan et durée\naffichés dans la console
+state "Interrompue" as Stop
+state "Erreur d'exécution" as ErrExec : division par zéro,\nindice hors limites…
+Edition --> Analyse : Exécuter (F5) / Pas-à-pas (F10)
+Analyse --> Erreurs : [Reussi = faux]
+Erreurs --> Edition : correction du code
+Analyse --> Exec : [Reussi = vrai]
+Exec --> Fin : fin du programme
+Exec --> Stop : Arrêter (Maj+F5)\nou durée max dépassée
+Saisie --> Stop : Échap
+Exec --> ErrExec : ErreurExecution levée
+Fin --> Edition
+Stop --> Edition
+ErrExec --> Edition : ligne surlignée
+@enduml

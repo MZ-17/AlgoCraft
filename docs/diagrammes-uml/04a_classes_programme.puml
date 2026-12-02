@@ -1,0 +1,78 @@
+@startuml
+!include skin_cls.iuml
+hide empty members
+left to right direction
+class Programme {
+  + Nom : string
+  + Source : string
+  + FonctionsUtilisees : HashSet<string>
+}
+class Routine {
+  + Nom : string
+  + TypeRetour : TypeAlgo
+  + EstFonction() : bool
+}
+class Parametre {
+  + Nom : string
+  + ParReference : bool
+}
+class Declaration {
+  + Nom : string
+  + Implicite : bool
+}
+class Constante {
+  + Nom : string
+  + Valeur : Expression
+}
+class StructureDef {
+  + Nom : string
+  + IndexChamp(nom : string) : int
+}
+class TypeAlgo {
+  + Genre : GenreType
+  + NbDimensions : int
+  + NomStructure : string
+  + EstNumerique() : bool
+  + EstTableau() : bool
+  + MemeType(autre : TypeAlgo) : bool
+}
+enum GenreType {
+  Entier
+  Reel
+  Chaine
+  Booleen
+  Tableau
+  Structure
+  Vide
+  Erreur
+}
+class Bloc
+class Symbole {
+  + Nom : string
+  + Genre : GenreSymbole
+  + Index : int
+}
+enum GenreSymbole {
+  Globale
+  Locale
+  Parametre
+  Constante
+}
+Programme "1" *-- "*" StructureDef : structures
+Programme "1" *-- "*" Constante : constantes
+Programme "1" *-- "*" Declaration : variables
+Programme "1" *-- "*" Routine : routines
+Programme "1" *-- "1" Bloc : corps
+Routine "1" *-- "*" Parametre : parametres
+Routine "1" *-- "*" Declaration : locales
+Routine "1" *-- "1" Bloc : corps
+StructureDef "1" *-- "1..*" Declaration : champs
+Declaration "*" --> "1" TypeAlgo : type
+Parametre "*" --> "1" TypeAlgo : type
+Routine --> "0..1" TypeAlgo : typeRetour
+TypeAlgo --> GenreType
+TypeAlgo "0..1" --> "0..1" StructureDef : structure
+Declaration "1" --> "0..1" Symbole : symbole
+Parametre "1" --> "0..1" Symbole
+Symbole --> GenreSymbole
+@enduml

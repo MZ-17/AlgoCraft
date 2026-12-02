@@ -275,226 +275,61 @@
   <data name="MessageTraductionCode" xml:space="preserve">
     <value>Do you want to translate the existing code to English?</value>
   </data>
-  <data name="fichierToolStripMenuItem" xml:space="preserve">
-    <value>File</value>
-</data>
-  <data name="editionToolStripMenuItem" xml:space="preserve">
-    <value>Edit</value>
-</data>
-  <data name="traductionToolStripMenuItem" xml:space="preserve">
-    <value>Language</value>
-</data>
-  <data name="activerLeModeSombreToolStripMenuItem" xml:space="preserve">
-    <value>Theme</value>
-</data>
-  <data name="aideToolStripMenuItem" xml:space="preserve">
-    <value>Help</value>
-</data>
-  <data name="optionToolStripMenuItem" xml:space="preserve">
-    <value>Option</value>
-</data>
 
   <!-- Boutons principaux -->
-  <data name="btnTester" xml:space="preserve">
-    <value>Test</value>
-</data>
-  <data name="btnProjets" xml:space="preserve">
-    <value>Projects</value>
-</data>
   
-  <data name="lblApropos" xml:space="preserve">
-    <value>About the Algorithm</value>
-</data>
 
-  <data name="btnBoucles" xml:space="preserve">
-    <value>Loops</value>
-</data>
 
-  <data name="btnProcedFonction" xml:space="preserve">
-    <value>Proc/Func</value>
-</data>
 
-  <data name="btnFontionMath" xml:space="preserve">
-    <value>Functions</value>
-</data>
 
-  <data name="btnEcrire" xml:space="preserve">
-    <value>Print</value>
-</data>
 
-  <data name="btnLire" xml:space="preserve">
-    <value>Read</value>
-</data>
 
-  <data name="btnAffectation" xml:space="preserve">
-    <value>Assignment</value>
-</data>
 
-  <data name="btnSi" xml:space="preserve">
-    <value>If...EndIf</value>
-</data>
 
-  <data name="btnSi_Sinon" xml:space="preserve">
-    <value>If...Else...EndIf</value>
-</data>
 
-  <data name="btnTanque" xml:space="preserve">
-    <value>While...EndWhile</value>
-</data>
 
-  <data name="btnRepeter" xml:space="preserve">
-    <value>Repeat...Until</value>
-</data>
 
-  <data name="btnCommentaire" xml:space="preserve">
-    <value>Comment</value>
-</data>
 
-  <data name="btnPour" xml:space="preserve">
-    <value>For...EndFor</value>
-</data>
 
-  <data name="btnProcedure" xml:space="preserve">
-    <value>Procedure</value>
-</data>
 
-  <data name="btnFonction" xml:space="preserve">
-    <value>Function</value>
-</data>
 
-  <data name="btnCaree" xml:space="preserve">
-    <value>Square Root</value>
-</data>
 
-  <data name="btnAbsolu" xml:space="preserve">
-    <value>Abs</value>
-</data>
 
-  <data name="btnCos" xml:space="preserve">
-    <value>Cos</value>
-</data>
 
-  <data name="btnSin" xml:space="preserve">
-    <value>Sin</value>
-</data>
 
-  <data name="btnTan" xml:space="preserve">
-    <value>Tan</value>
-</data>
 
-  <data name="btnMAx" xml:space="preserve">
-    <value>Maximum</value>
-</data>
 
-  <data name="btnMin" xml:space="preserve">
-    <value>Minimum</value>
-</data>
 
-  <data name="btnPow" xml:space="preserve">
-    <value>Power</value>
-</data>
 
-  <data name="btnTester" xml:space="preserve">
-    <value>Test</value>
-</data>
 
-  <data name="btnProjets" xml:space="preserve">
-    <value>Projects</value>
-</data>
   
 
   <!-- Menu File -->
-  <data name="nouveauToolStripMenuItem" xml:space="preserve">
-    <value>New</value>
-</data>
 
-  <data name="ouvrirToolStripMenuItem" xml:space="preserve">
-    <value>Open</value>
-</data>
 
-  <data name="enregistrerToolStripMenuItem" xml:space="preserve">
-    <value>Save</value>
-</data>
 
-  <data name="enregistrerSousToolStripMenuItem" xml:space="preserve">
-    <value>Save As</value>
-</data>
 
-  <data name="exporterLeCodeVersUnFichierTexteToolStripMenuItem" xml:space="preserve">
-    <value>Export code to text file</value>
-</data>
 
-  <data name="exporterEnFichierPDFToolStripMenuItem" xml:space="preserve">
-    <value>Export to PDF file</value>
-</data>
 
-  <data name="quitterToolStripMenuItem" xml:space="preserve">
-    <value>Exit</value>
-</data>
 
   <!-- Menu Edit with shortcuts -->
-  <data name="copierLigneCtrlCToolStripMenuItem" xml:space="preserve">
-    <value>Copy line           Ctrl+C</value>
-</data>
 
-  <data name="collerLigneCtrlVToolStripMenuItem" xml:space="preserve">
-    <value>Paste line           Ctrl+V</value>
-</data>
 
-  <data name="couperLigneCtrlXToolStripMenuItem" xml:space="preserve">
-    <value>Cut line           Ctrl+X</value>
-</data>
 
-  <data name="selctionnerToolStripMenuItem" xml:space="preserve">
-    <value>Select all     Ctrl+A</value>
-</data>
 
   <!-- Menu Language -->
-  <data name="langageCToolStripMenuItem" xml:space="preserve">
-    <value>C Language</value>
-</data>
 
-  <data name="langageCCToolStripMenuItem1" xml:space="preserve">
-    <value>C# Language</value>
-</data>
 
-  <data name="langagePythonToolStripMenuItem" xml:space="preserve">
-    <value>Python Language</value>
-</data>
 
   <!-- Menu Theme -->
-  <data name="BlackToolStripMenuItem" xml:space="preserve">
-    <value>Black</value>
-</data>
 
-  <data name="whiteToolStripMenuItem" xml:space="preserve">
-    <value>White</value>
-</data>
 
-  <data name="blueNightToolStripMenuItem" xml:space="preserve">
-    <value>Blue Night</value>
-</data>
 
   <!-- Menu Help -->
-  <data name="aideBToolStripMenuItem1" xml:space="preserve">
-    <value>Help</value>
-</data>
 
-  <data name="aProposAlgoCraftToolStripMenuItem" xml:space="preserve">
-    <value>About AlgoCraft</value>
-</data>
   <!-- Menu Help -->
-  <data name="aideBToolStripMenuItem1" xml:space="preserve">
-    <value>Help</value>
-</data>
-  <data name="aProposAlgoCraftToolStripMenuItem" xml:space="preserve">
-    <value>About AlgoCraft</value>
-</data>
 
   <!-- Menu Option -->
-  <data name="partageToolStripMenuItem" xml:space="preserve">
-    <value>Share</value>
-</data>
 
   <!-- Language submenu -->
   <data name="françaisToolStripMenuItem" xml:space="preserve">
@@ -503,43 +338,7 @@
   <data name="anglaisToolStripMenuItem" xml:space="preserve">
     <value>English</value>
 </data>
-  <data name="traductionToolStripMenuItem" xml:space="preserve">
-    <value>Translation</value>  
-</data>
   <!-- Button texts -->
-  <data name="AffectationText" xml:space="preserve">
-    <value>variable = value\n</value>
-</data>
-  <data name="CommentaireText" xml:space="preserve">
-    <value>// comment\n</value>
-</data>
-  <data name="SiSinonText" xml:space="preserve">
-    <value>If condition Then\n    \nElse\n    \nEndIf\n</value>
-</data>
-  <data name="LireText" xml:space="preserve">
-    <value>Read(variable)\n</value>
-</data>
-  <data name="EcrireText" xml:space="preserve">
-    <value>Print("message")\n</value>
-</data>
-  <data name="SiText" xml:space="preserve">
-    <value>If condition Then\n    \nEndIf\n</value>
-</data>
-  <data name="TantQueText" xml:space="preserve">
-    <value>While condition Do\n    \nEndWhile\n</value>
-</data>
-  <data name="RepeterText" xml:space="preserve">
-    <value>Repeat\n    \nUntil condition\n</value>
-</data>
-  <data name="PourText" xml:space="preserve">
-    <value>For i from 1 to N Do\n    \nEndFor\n</value>
-</data>
-  <data name="AbsoluText" xml:space="preserve">
-    <value>Abs()</value>
-</data>
-  <data name="RacineText" xml:space="preserve">
-    <value>Sqrt()</value>
-</data>
   
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>

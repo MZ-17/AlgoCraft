@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>AlgoCraft</string>
+    <key>CFBundleDisplayName</key>
+    <string>AlgoCraft</string>
+    <key>CFBundleIdentifier</key>
+    <string>com.algocraft.editeur</string>
+    <key>CFBundleVersion</key>
+    <string>5.0.0</string>
+    <key>CFBundleShortVersionString</key>
+    <string>5.0.0</string>
+    <key>CFBundleExecutable</key>
+    <string>AlgoCraft</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleIconFile</key>
+    <string>AlgoCraft.icns</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>11.0</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.education</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Algorithme AlgoCraft</string>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>CFBundleTypeExtensions</key>
+            <array>
+                <string>agc</string>
+            </array>
+            <key>CFBundleTypeIconFile</key>
+            <string>AlgoCraft.icns</string>
+        </dict>
+    </array>
+</dict>
+</plist>

@@ -1,0 +1,28 @@
+# Exercice : passage par référence (E/S). La correction vérifie qu'un paramètre E/S est utilisé.
+Titre : Trier deux nombres avec une procédure E/S
+Enonce :
+  Écrire une procédure Ordonner(E/S a : entier, E/S b : entier) qui échange a et b si a > b.
+  Le programme lit deux entiers x et y, appelle Ordonner(x, y), puis affiche « x y » (le plus petit d'abord).
+Indice : Une variable temporaire est nécessaire pour échanger deux valeurs.
+Indice : Sans E/S, la procédure travaillerait sur des copies : x et y ne changeraient pas.
+Exige : Procedure, ParReference
+Test : 7 | 3 => 3 7
+Test : 2 | 9 => 2 9
+Test cache : 5 | 5 => 5 5
+Test cache : -1 | -8 => -8 -1
+Modele :
+Algorithme Ordonner
+
+Procedure Ordonner(a : entier, b : entier)
+Debut
+    // À compléter : attention au mode de passage des paramètres !
+Fin
+
+Variables
+    x, y : entier
+Debut
+    Lire(x)
+    Lire(y)
+    Ordonner(x, y)
+    Ecrire(x, y)
+Fin

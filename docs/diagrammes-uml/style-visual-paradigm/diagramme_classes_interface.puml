@@ -1,0 +1,148 @@
+@startuml
+!include vp.iuml
+skinparam linetype polyline
+skinparam nodesep 35
+skinparam ranksep 55
+
+package "algocraft (WinForms .NET 8)" {
+class MainForm {
+  +CurrentProjectPath : string
+  --
+  +ChargerFichier(chemin : string)
+  +OpenFile(chemin : string)
+  +AjouterFichierProjet(chemin : string)
+  -Executer()
+  -ArreterExecution()
+  -AnalyserEnDirect() : ResultatAnalyse
+  -TraduireEtAfficher(langage : string)
+}
+class EditeurCode {
+  +Anglais : bool
+  +TaillePolice : float
+  +ListeOuverte : bool
+  --
+  +AppliquerTheme(t : Theme)
+  +AfficherDiagnostics(d : IEnumerable<Diagnostic>)
+  +MarquerLigneExecution(ligne : int)
+  +InsererModele(modele : string)
+  +Reindenter()
+}
+class ListeAutocompletion {
+  -selection : int
+  -afficherDetail : bool
+  --
+  +Definir(elements, theme, anglais)
+  +Deplacer(delta : int)
+  +Placer(proprietaire, debutMot, hauteurLigne)
+  +Masquer()
+}
+class ConsoleExecution {
+  +SaisieEnCours : bool
+  --
+  +Ecrire(texte : string, genre : Genre)
+  +DemanderSaisie(invite : string, annulation) : string
+  +Clear()
+}
+class PanneauProblemes {
+  +NbErreurs : int
+  +NbAvertissements : int
+  --
+  +Afficher(d : IEnumerable<Diagnostic>)
+}
+class PanneauTraduction {
+  +Langage : string
+  +CodeTraduit : string
+  --
+  +Traduire(pseudoCode : string)
+  +Copier()
+}
+class FormCodeTraduit {
+  +Code : string
+}
+class Interpreteur <<façade>> {
+  +LecteurEntree : Func<string,string>
+  +DureeMaxSecondes : double
+  +DerniersDiagnostics : List<Diagnostic>
+  --
+  +Executer(code : string)
+  +ActiverModePasAPas(actif : bool)
+  +EtapeSuivante()
+  +TraduireVersAnglais(code : string) : string
+}
+class FormPasAPas {
+  --
+  +EtapeSuivante()
+  +Continuer()
+}
+class FormAlgorigramme {
+  --
+  +ExporterPng()
+  +ExporterSvg()
+}
+class FormVisualisationTableaux
+class FormPartage
+class FormNouveauProjet
+class Preferences {
+  +Theme : string
+  +Langue : string
+  +FichiersRecents : List<string>
+  +DureeMaxExecution : double
+  --
+  +{static} Charger() : Preferences
+  +Enregistrer()
+}
+class ThemeManager <<static>> {
+  +{static} Courant : Theme
+  --
+  +{static} AppliquerTheme(theme : Theme)
+}
+class ServiceExport <<static>> {
+  --
+  +{static} ExporterPdf(code, console, chemin)
+  +{static} GenererLatex(code, console) : string
+  +{static} GenererHtml(code, console) : string
+}
+class Journal <<static>> {
+  --
+  +{static} Info(message : string)
+  +{static} Erreur(contexte : string, ex : Exception)
+}
+}
+
+package "AlgoCraft.Core" {
+class Compilateur <<static>> {
+  --
+  +{static} Analyser(code : string) : ResultatAnalyse
+}
+class MoteurExecution {
+  --
+  +Executer()
+}
+class Traducteur <<static>> {
+  --
+  +{static} Traduire(code : string, langage : string) : ResultatTraduction
+}
+}
+
+MainForm "1" *-- "1" EditeurCode : contient >
+MainForm "1" *-- "1" ConsoleExecution : contient >
+MainForm "1" *-- "1" PanneauProblemes : contient >
+MainForm "1" *-- "1" PanneauTraduction : contient >
+EditeurCode "1" *-- "0..1" ListeAutocompletion : affiche >
+MainForm "1" --> "1" Interpreteur : utilise >
+MainForm "1" --> "1" Preferences : charge >
+MainForm "1" ---> "0..1" FormNouveauProjet : ouvre >
+MainForm "1" ---> "0..1" FormPartage : ouvre >
+MainForm "1" ---> "0..1" FormVisualisationTableaux : ouvre >
+MainForm "1" ---> "0..1" FormAlgorigramme : ouvre >
+PanneauTraduction "1" --> "0..*" FormCodeTraduit : ouvre >
+MainForm "1" ---> "0..1" FormPasAPas : ouvre >
+FormPasAPas "0..1" -up-> "1" Interpreteur : pilote >
+Interpreteur "1" ---> "0..1" MoteurExecution : crée >
+MainForm .up.> ThemeManager : applique le thème >
+MainForm .up.> ServiceExport : exporte avec >
+MainForm .up.> Journal : journalise dans >
+MainForm ..> Compilateur : analyse à la frappe >
+Interpreteur ...> Compilateur : analyse avec >
+PanneauTraduction ...> Traducteur : traduit avec >
+@enduml

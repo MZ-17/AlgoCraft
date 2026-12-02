@@ -1,0 +1,50 @@
+@startuml
+!include skin.iuml
+autonumber
+actor "Apprenant" as A
+participant ":MainForm" as MF
+participant ":Interpreteur" as I
+participant "Compilateur" as C
+participant ":MoteurExecution" as M
+participant ":ConsoleExecution" as CO
+A -> MF : Exécuter (F5)
+activate MF
+MF -> MF : DefinirEtatExecution(true)
+MF ->> I : Executer(code) [thread d'exécution]
+activate I
+I -> C : Analyser(code)
+activate C
+C -> C : AnalyseurSyntaxique.Analyser()
+C -> C : AnalyseurSemantique.Analyser()
+C --> I : ResultatAnalyse
+deactivate C
+alt analyse en échec (Reussi = faux)
+  I --> MF : LigneEnErreur(ligne, message)
+  MF -> MF : afficher les diagnostics\n(éditeur + Problèmes)
+else analyse réussie
+  I -> M : new MoteurExecution(programme, es)
+  activate M
+  I -> M : Executer()
+  loop pour chaque instruction
+    alt Ecrire
+      M -> CO : Ecrire(texte)
+    else Lire
+      M -> CO : DemanderSaisie(invite, annulation)
+      CO --> A : ligne de saisie affichée
+      A -> CO : valeur + Entrée
+      CO --> M : valeur saisie
+      M -> M : EssayerConvertir(saisie, type)
+    end
+    opt arrêt demandé (Maj+F5) ou durée max atteinte
+      M -> M : Annulation.ThrowIfCancellationRequested()
+    end
+  end
+  M --> I : fin normale / ErreurExecution
+  deactivate M
+end
+I --> MF : FinExecution(durée, échec, arrêt)
+deactivate I
+MF -> CO : EcrireLigne(bilan)
+MF -> MF : DefinirEtatExecution(false)
+deactivate MF
+@enduml

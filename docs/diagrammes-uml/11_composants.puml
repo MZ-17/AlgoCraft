@@ -1,0 +1,43 @@
+@startuml
+!include skin.iuml
+skinparam componentStyle uml2
+package "Couche présentation" {
+  [algocraft.exe\n(WinForms .NET 8)] as UI
+  [A_propos] as AP
+}
+package "Couche métier / cœur" {
+  [AlgoCraft.Core] as CORE
+  [Compilation\n(façades des traducteurs)] as COMP
+  [Services\n(autocomplétion)] as SERV
+}
+package "Couche données" {
+  [BLL] as BLL
+  [DAL] as DAL
+  [Models] as MOD
+  database "SuggestionDB\n(SQL Server LocalDB)" as DB
+}
+package "Bibliothèques externes" {
+  [Scintilla5.NET] as SCI
+  [iTextSharp] as ITX
+}
+package "Tests" {
+  [AlgoCraft.Core.Tests\n(MSTest)] as T1
+  [Test_algocraft] as T2
+}
+interface "Compilateur\nTraducteur\nMoteurExecution" as ICore
+CORE - ICore
+UI ..> ICore
+COMP ..> ICore
+UI ..> COMP
+UI ..> SERV
+UI ..> BLL : suggestions
+UI ..> AP
+BLL ..> DAL
+DAL ..> MOD
+BLL ..> MOD
+DAL ..> DB : ADO.NET
+UI ..> SCI : éditeur de code
+UI ..> ITX : export PDF
+T1 ..> CORE
+T2 ..> UI
+@enduml

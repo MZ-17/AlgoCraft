@@ -1,115 +1,34 @@
+// Exemple : tableau à deux dimensions (un quadrillage de lignes et de colonnes, comme une feuille de calcul)
 Algorithme ExempleTableau2D
+
 Variables
-    lignes : entier
-    colonnes : entier
-    i : entier
-    j : entier
-    tab : tableau[20,20] de entier
+    lignes, colonnes : entier         // taille réellement utilisée (au plus 20 × 20)
+    i, j : entier                     // i = numéro de ligne, j = numéro de colonne
+    tab : tableau[20, 20] de entier   // 20 lignes de 20 cases ; on accède à une case par tab[i, j]
     somme : entier
+
 Debut
-    Ecrire("Nombre de lignes (<=20) :")
+    Ecrire("Nombre de lignes (au plus 20) :")
     Lire(lignes)
-    Ecrire("Nombre de colonnes (<=20) :")
+    Ecrire("Nombre de colonnes (au plus 20) :")
     Lire(colonnes)
 
-    // Lecture des éléments fournis par l'utilisateur
-    Pour i allant de 0 à lignes-1 Faire
-        Pour j allant de 0 à colonnes-1 Faire
-            Ecrire("Entrez tab[", i, ",", j, "] :")
-            Lire(tab[i,j])
+    // Lecture des cases : deux boucles imbriquées.
+    // Pour chaque ligne i, la boucle intérieure parcourt toutes les colonnes j.
+    Pour i allant de 0 à lignes - 1 Faire
+        Pour j allant de 0 à colonnes - 1 Faire
+            Ecrire("Entrez tab[", i, ", ", j, "] :")
+            Lire(tab[i, j])
         FinPour
     FinPour
 
-    // Calculer la somme
+    // Somme de toutes les cases, avec le même parcours
     somme <- 0
-    Pour i allant de 0 à lignes-1 Faire
-        Pour j allant de 0 à colonnes-1 Faire
-            somme <- somme + tab[i,j]
+    Pour i allant de 0 à lignes - 1 Faire
+        Pour j allant de 0 à colonnes - 1 Faire
+            somme <- somme + tab[i, j]
         FinPour
     FinPour
 
-    Ecrire("Somme des éléments 2D = ", somme)
-Fin
-
-
-Algorithme SommeMatrice2D
-Variables
-    lignes : entier
-    colonnes : entier
-    i : entier
-    j : entier
-    tab : tableau[20,20] de entier
-    somme : entier
-    moyenne : reel
-Debut
-    Ecrire("Nombre de lignes (<=20) :")
-    Lire(lignes)
-    Ecrire("Nombre de colonnes (<=20) :")
-    Lire(colonnes)
-
-    Pour i allant de 0 à lignes-1 Faire
-        Pour j allant de 0 à colonnes-1 Faire
-            Ecrire("Entrez tab[", i, ",", j, "] :")
-            Lire(tab[i,j])
-        FinPour
-    FinPour
-
-    somme <- 0
-    Pour i allant de 0 à lignes-1 Faire
-        Pour j allant de 0 à colonnes-1 Faire
-            somme <- somme + tab[i,j]
-        FinPour
-    FinPour
-
-    moyenne <- somme / (lignes * colonnes)
-    Ecrire("Somme = ", somme)
-    Ecrire("Moyenne = ", moyenne)
-Fin
-
-
-Algorithme FusionMatrices2D
-Variables
-    lignes : entier
-    colonnes : entier
-    i : entier
-    j : entier
-    A : tableau[20][20] de entier
-    B : tableau[20][20] de entier
-    C : tableau[20][20] de entier
-Debut
-    Ecrire("Nombre de lignes (<=20) :")
-    Lire(lignes)
-    Ecrire("Nombre de colonnes (<=20) :")
-    Lire(colonnes)
-
-    Ecrire("Remplir matrice A :")
-    Pour i allant de 0 à lignes-1 Faire
-        Pour j allant de 0 à colonnes-1 Faire
-            Ecrire("A[", i, ",", j, "] :")
-            Lire(A[i,j])
-        FinPour
-    FinPour
-
-    Ecrire("Remplir matrice B :")
-    Pour i allant de 0 à lignes-1 Faire
-        Pour j allant de 0 à colonnes-1 Faire
-            Ecrire("B[", i, ",", j, "] :")
-            Lire(B[i,j])
-        FinPour
-    FinPour
-
-    // Fusion par somme élémentaire
-    Pour i allant de 0 à lignes-1 Faire
-        Pour j allant de 0 à colonnes-1 Faire
-            C[i,j] <- A[i,j] + B[i,j]
-        FinPour
-    FinPour
-
-    Ecrire("Matrice fusionnée (C = A + B) :")
-    Pour i allant de 0 à lignes-1 Faire
-        Pour j allant de 0 à colonnes-1 Faire
-            Ecrire(C[i,j])
-        FinPour
-        Ecrire("") // séparateur de ligne
-    FinPour
+    Ecrire("Somme des éléments du tableau 2D = ", somme)
 Fin

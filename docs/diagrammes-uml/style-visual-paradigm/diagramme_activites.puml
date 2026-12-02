@@ -1,0 +1,48 @@
+@startuml
+!include vp.iuml
+|Apprenant|
+start
+:Saisir ou ouvrir un algorithme (.agc);
+:Choisir une action\n(Exécuter, Traduire, Pas-à-pas, Algorigramme);
+|AlgoCraft.Core|
+:Découper le texte en jetons\n(analyse lexicale);
+if () then ([jeton invalide])
+  :Créer un Diagnostic\n(ligne, colonne, conseil);
+  |Interface|
+  :Souligner l'erreur et la lister\ndans « Problèmes »;
+  stop
+else ([jetons valides])
+endif
+|AlgoCraft.Core|
+:Construire l'arbre syntaxique\n(analyse syntaxique);
+if () then ([erreur de syntaxe])
+  :Créer un Diagnostic;
+  |Interface|
+  :Souligner l'erreur et la lister\ndans « Problèmes »;
+  stop
+else ([syntaxe correcte])
+endif
+|AlgoCraft.Core|
+:Vérifier types, portées et déclarations\n(analyse sémantique);
+if () then ([erreurs sémantiques])
+  |Interface|
+  :Afficher toutes les erreurs\n(« Vouliez-vous dire… ? »);
+  stop
+else ([programme valide])
+endif
+|AlgoCraft.Core|
+if () then ([action = Exécuter])
+  :Parcourir l'arbre\n(MoteurExecution);
+  |Interface|
+  :Afficher sorties et saisies\ndans la console;
+else ([action = Traduire])
+  |AlgoCraft.Core|
+  :Choisir le générateur\ndu langage cible;
+  :Générer le code\n(Python, C, C++, C#, Java, JS);
+  |Interface|
+  :Afficher le code traduit coloré;
+endif
+|Apprenant|
+:Consulter le résultat;
+stop
+@enduml

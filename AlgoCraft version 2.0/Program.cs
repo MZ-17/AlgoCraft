@@ -26,69 +26,93 @@ namespace AlgoCraft_version_2._0
             Application.ThreadException += (s, e) => ReportError(e.Exception);
             AppDomain.CurrentDomain.UnhandledException += (s, e) => ReportError(e.ExceptionObject as Exception);
 
+            // Version 5 — affichage fiable sur toutes les machines.
+            //  • Mise à l'échelle « système » par défaut : WinForms adapte toutes les fenêtres au zoom Windows (125 %,
+            //    150 %…) une fois pour toutes. Le mode « par écran » (PerMonitorV2) déformait certaines fenêtres et
+            //    masquait des boutons quand on passait d'un écran à l'autre ; il reste disponible en option.
+            //  • « AlgoCraft.exe --sans-echec » (ou la variable ALGOCRAFT_SANS_ECHEC=1) : aucune mise à l'échelle,
+            //    rendu GDI — pour dépanner un poste où l'affichage reste défectueux.
+            bool sansEchec = Array.Exists(args ?? Array.Empty<string>(), a => a.Equals("--sans-echec", StringComparison.OrdinalIgnoreCase) || a.Equals("--safe-mode", StringComparison.OrdinalIgnoreCase))
+                             || Environment.GetEnvironmentVariable("ALGOCRAFT_SANS_ECHEC") == "1";
+            Preferences prefsDemarrage;
+            try { prefsDemarrage = Preferences.Charger(); } catch { prefsDemarrage = new Preferences(); }
+            var modeDpi = sansEchec ? HighDpiMode.DpiUnaware : prefsDemarrage.EchelleParEcran ? HighDpiMode.PerMonitorV2 : HighDpiMode.SystemAware;
+            Application.SetHighDpiMode(modeDpi);
+            EditeurCode.RenduAccelere = !sansEchec && prefsDemarrage.RenduAccelere && !SystemInformation.TerminalServerSession;
+            ModeSansEchec = sansEchec;
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
             // .NET 8 : la police par défaut est passée de Microsoft Sans Serif 8,25 à Segoe UI 9.
-            // On garde l'ancienne pour que les fenêtres dessinées dans le concepteur ne débordent pas.
+            // On garde l'ancienne pour les fenêtres secondaires dessinées dans le concepteur (elles ne débordent pas) ;
+            // la fenêtre principale (version 3) choisit elle-même Segoe UI 9.
             Application.SetDefaultFont(new System.Drawing.Font("Microsoft Sans Serif", 8.25f));
 
             Log("Démarrage");
+
+            // Langue de l'interface connue dès l'écran de démarrage (et pour les messages d'erreur du langage)
+            try
+            {
+                Libelles.Anglais = prefsDemarrage.Anglais;
+                AlgoCraft.Core.Diagnostics.Diagnostic.Anglais = Libelles.Anglais;
+            }
+            catch (Exception ex) { Journal.Avertir("Langue au démarrage", ex); }
 
             // Résoudre |DataDirectory| vers le dossier contenant SuggestionDB.mdf
             SetupDataDirectory();
             Log("DataDirectory = " + AppDomain.CurrentDomain.GetData("DataDirectory"));
 
-            // Splash screen d'abord, puis application principale
-            DialogResult splashResult;
-            using (var splash = new SplashForm())
-            {
-                splashResult = splash.ShowDialog();
-            }
-            Log("Splash terminé : " + splashResult);
-
-            if (splashResult != DialogResult.OK)
-                return;
-
             string fileToOpen = null;
 
-            // Vérifier les arguments de ligne de commande (.agc)
+            // Vérifier les arguments de ligne de commande (.agc, ou .agcexo pour un exercice — version 5)
             if (args.Length > 0 && File.Exists(args[0]) &&
-                Path.GetExtension(args[0]).Equals(".agc", StringComparison.OrdinalIgnoreCase))
+                (Path.GetExtension(args[0]).Equals(".agc", StringComparison.OrdinalIgnoreCase) ||
+                 Path.GetExtension(args[0]).Equals(".agcexo", StringComparison.OrdinalIgnoreCase)))
             {
                 fileToOpen = args[0];
             }
 
-            MainForm mainForm;
-            try
+            // Écran de démarrage : la fenêtre principale est construite pendant qu'il est affiché,
+            // il ne rallonge donc pas le démarrage (voir SplashForm).
+            MainForm mainForm = null;
+            DialogResult splashResult;
+            Exception echec;
+            using (var splash = new SplashForm(() =>
             {
                 Log("Création de MainForm...");
                 mainForm = new MainForm(fileToOpen);
                 Log("MainForm créée");
-            }
-            catch (Exception ex)
+            }))
             {
-                ReportError(ex);
-                return;
+                splashResult = splash.ShowDialog();
+                echec = splash.Echec;
             }
+            Log("Splash terminé : " + splashResult);
+
+            if (echec != null) { ReportError(echec); return; }
+            if (splashResult != DialogResult.OK || mainForm == null)
+                return;
 
             Application.Run(mainForm);
             Log("Fermeture normale");
         }
 
-        private static readonly string LogPath = Path.Combine(Path.GetTempPath(), "AlgoCraft_startup.log");
+        /// <summary>Lancé avec --sans-echec : affichage minimal pour dépanner un poste.</summary>
+        internal static bool ModeSansEchec { get; private set; }
 
-        internal static void Log(string message)
-        {
-            try { File.AppendAllText(LogPath, $"[{DateTime.Now:HH:mm:ss.fff}] {message}{Environment.NewLine}"); }
-            catch { /* journalisation non critique */ }
-        }
+        /// <summary>Compatibilité : le journal de démarrage est désormais le journal unique de l'application.</summary>
+        internal static void Log(string message) => Journal.Info(message);
 
         private static void ReportError(Exception ex)
         {
-            Log("ERREUR : " + ex);
-            MessageBox.Show("Une erreur est survenue :\n\n" + ex + "\n\nJournal : " + LogPath,
-                "AlgoCraft - Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Journal.Erreur("Exception non gérée", ex);
+            RapportErreur.Proposer(null, Libelles.Tr("Une erreur inattendue est survenue :\n\n" + ex?.Message +
+                "\n\nVotre travail n'est pas perdu : enregistrez-le puis redémarrez AlgoCraft si besoin." +
+                "\n\nDétails techniques : " + Journal.Chemin,
+                "An unexpected error occurred:\n\n" + ex?.Message +
+                "\n\nYour work is not lost: save it, then restart AlgoCraft if needed." +
+                "\n\nTechnical details: " + Journal.Chemin),
+                Libelles.Tr("Exception non gérée", "Unhandled exception"), ex);
         }
 
         private static void SetupDataDirectory()

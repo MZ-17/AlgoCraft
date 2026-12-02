@@ -1,0 +1,34 @@
+@startuml
+!include skin.iuml
+autonumber
+actor "Apprenant" as A
+participant ":FormPasAPas" as F
+participant ":Interpreteur" as I
+participant ":MoteurExecution" as M
+A -> F : ouvrir le pas-à-pas (F10)
+activate F
+F -> I : ActiverModePasAPas(true, jeton)
+F ->> I : Executer(code)
+activate I
+I -> M : Executer()
+activate M
+loop tant que le programme n'est pas terminé
+  M -> I : AvantInstruction(instruction)
+  I -> F : AvantExecutionLigne(ligne, code, variables)
+  F -> F : surligner la ligne,\nactualiser le tableau des variables
+  I -> I : attendre (pause)
+  alt Étape suivante
+    A -> F : clic « Suivant »
+    F -> I : EtapeSuivante()
+  else Continuer
+    A -> F : clic « Continuer »
+    F -> I : ContinuerSansPause()
+  end
+end
+M --> I : fin
+deactivate M
+I --> F : exécution terminée
+deactivate I
+F -> A : état final des variables
+deactivate F
+@enduml

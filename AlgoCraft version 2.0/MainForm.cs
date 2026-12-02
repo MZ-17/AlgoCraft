@@ -3,726 +3,1212 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Windows.Forms;
-using System.Text.RegularExpressions;
-using AlgoCraft_version_2;
-using System.Configuration;
-using DAL;
-using BLL;
-using Services;
 using System.Resources;
-using System.Globalization;
-using System.Threading;
 using System.Text;
-using Models;
-using Compilation;
-using System.Reflection;
-using System.Diagnostics;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using BLL;
 using Microsoft.Win32;
-using System.Runtime.InteropServices;
+using Models;
+using Services;
 
 namespace AlgoCraft_version_2._0
 {
-    // Main window class for the AlgoCraft editor application.
-    // Responsibilities:
-    // - host the editor UI (RichTextBox `rtbCode`, panels, menus)
-    // - wire the interpreter and translation services
-    // - manage project files in-memory and on-disk
-    // - provide syntax colouring, line numbers and error highlighting
-    // - offer translation of the pseudo-language to target languages
+    /// <summary>
+    /// Fenêtre principale d'AlgoCraft (version 3).
+    /// Disposition : menu et barre d'outils en haut ; à gauche le projet et la palette d'insertion ;
+    /// au centre l'éditeur (onglets de fichiers, recherche) et le panneau de traduction ;
+    /// en bas la console d'exécution et la liste des problèmes ; barre d'état.
+    ///
+    /// La classe est découpée en fichiers partiels :
+    /// - MainForm.cs : démarrage, fichiers du projet, édition, thèmes, panneaux ;
+    /// - MainForm.Execution.cs : exécution en arrière-plan, analyse pendant la frappe, traductions, outils ;
+    /// - MainForm.Langue.cs : interface en français / anglais et traduction des mots-clés du code.
+    /// Les traitements sans interface (exports, exemples, préférences, journal) sont dans le dossier Metier.
+    /// </summary>
     public partial class MainForm : Form, IAutoCompletionProvider
     {
-        // P/Invoke declarations used to interact with native Windows APIs
-        // for sending messages (used to force the taskbar icon etc.).
-        [DllImport("user32.dll")]
-        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+        private readonly Preferences _prefs;
+        private readonly string _fileToOpen;
 
-        // Native constants used with SendMessage above when forcing window icons.
-        private const int WM_SETICON = 0x0080;
-        private const int ICON_SMALL = 0;
-        private const int ICON_BIG = 1;
-        private string _fileToOpen;
-
-        private Dictionary<string, string> _fichiersProjet = new Dictionary<string, string>();
+        // ── Fichiers du projet (nom affiché → contenu en mémoire) ────────
+        private readonly Dictionary<string, string> _fichiersProjet = new Dictionary<string, string>();
+        private readonly Dictionary<string, string> _cheminsFichiers = new Dictionary<string, string>();
+        private readonly HashSet<string> _fichiersModifies = new HashSet<string>();
+        private readonly Dictionary<BarreOnglets.Onglet, string> _ongletsVersFichiers = new Dictionary<BarreOnglets.Onglet, string>();
         private string _fichierActif = "";
-
-
-
-
-        // Resource manager used to load localized strings for the UI.
-        ResourceManager rm = new ResourceManager("AlgoCraft_version_2._0.Algocraft", typeof(MainForm).Assembly);
-        // Private fields for services and UI helpers used by the form.
-        private AutoCompletionService _autoCompletionService;
-        private SuggestionBLL _suggestionBLL;
-        // (champ SqlConnection « cnx » supprimé : jamais utilisé, et il plantait au démarrage si la chaîne de connexion manquait)
-        public string CurrentProjectPath { get; set; }
         private string currentFilePath = "";
-        private bool estAgrandie = false;
-        // Liste temporaire des suggestions (objets complets)
+        private bool _chargementTexte;
 
-        // Permet de savoir si l’utilisateur navigue dans la liste de suggestions
-        //  private bool navigatingSuggestions = false;
+        /// <summary>Dossier du projet courant (fixé à l'ouverture d'un fichier ou par la fenêtre Nouveau projet).</summary>
+        public string CurrentProjectPath { get; set; }
 
-        private bool _estEnAnglais = false;
-        private Interpreteur _interpreteur;
+        // ── Services ─────────────────────────────────────────────────────
+        private SuggestionBLL _suggestionBLL;
+        private List<Suggestion> _suggestions = new List<Suggestion>();
         private ResourceManager _rm;
-        // 🔥 NOUVEAU : Listes pour suivre les variables et structures
-        private List<string> _variablesDeclarees = new List<string>();
-        private List<string> _structuresDeclarees = new List<string>();
-        private Dictionary<string, List<string>> _champsStructures = new Dictionary<string, List<string>>();
-        // Lignes marquées en erreur (indices 0-based)
-        private List<int> _lignesErreurs = new List<int>();
-        private Dictionary<int, string> _lignesErreursMessages = new Dictionary<int, string>();
-        // Labels affichant la correction sous la ligne en erreur
-        private Dictionary<int, Label> _labelsCorrections = new Dictionary<int, Label>();
 
-        // Translation helper instance (hybrid manager which may call remote services).
-        private Services.GestionnaireTraductionHybride _gestionnaireTraduction;
+        // ── Déclarations du dernier programme exécuté (IAutoCompletionProvider) ─
+        private readonly List<string> _variablesDeclarees = new List<string>();
+        private readonly List<string> _structuresDeclarees = new List<string>();
+        private readonly Dictionary<string, List<string>> _champsStructures = new Dictionary<string, List<string>>();
 
-        // Initialize the hybrid translation manager with configured API key.
-        // This is a thin wrapper that reads the OpenAI key (if present) and
-        // constructs the translation helper object used elsewhere in the UI.
-        private void InitialiserGestionnaireTraduction()
-        {
-            var apiKey = ConfigurationManager.AppSettings["OpenAIKey"];
-            _gestionnaireTraduction = new Services.GestionnaireTraductionHybride(apiKey);
-        }
+        // ── Panneaux ─────────────────────────────────────────────────────
+        private BarreOnglets.Onglet _ongletConsole, _ongletProblemes;
+        private BoutonModerne _btnEffacerConsole;
+        private Panel _separateurActionsBas;
+        private const string NomSansTitre = "Sans titre.agc";
+        private int _numeroSansTitre = 1;
 
-        private void visualisationDesTableauxToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                string code = rtbCode.Text;
-                if (string.IsNullOrWhiteSpace(code))
-                {
-                    MessageBox.Show("Aucun algorithme à visualiser !", "Visualisation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                var frm = new FormVisualisationTableaux(code);
-                if (this.IsMdiContainer)
-                {
-                    frm.MdiParent = this;
-                    frm.WindowState = FormWindowState.Normal;
-                    frm.Show();
-                }
-                else
-                {
-                    frm.Show(this);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Erreur lors de la visualisation des tableaux : " + ex.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-
-
-        #region Gestion des Fichiers Projet
-        // Methods to keep track of files in the current project. The form keeps an
-        // in-memory dictionary of file name -> content so multiple files can be
-        // opened, saved and shown in the project panel without immediate disk IO.
-        // 🔥 MÉTHODE POUR AJOUTER UN FICHIER AU PROJET
-        public void AjouterFichierProjet(string nomFichier, string contenu)
-        {
-            if (!_fichiersProjet.ContainsKey(nomFichier))
-            {
-                _fichiersProjet[nomFichier] = contenu;
-
-                // 🔥 METTRE À JOUR L'AFFICHAGE DES FICHIERS
-                MettreAJourAffichageFichiers();
-
-                // 🔥 CHARGER DIRECTEMENT LE NOUVEAU FICHIER
-                ChargerFichier(nomFichier);
-            }
-            else
-            {
-                // Si le fichier existe déjà, demander si on veut le remplacer
-                var result = MessageBox.Show(
-                    $"Le fichier {nomFichier} existe déjà. Voulez-vous le remplacer ?",
-                    "Fichier existant",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question
-                );
-
-                if (result == DialogResult.Yes)
-                {
-                    _fichiersProjet[nomFichier] = contenu;
-                    MettreAJourAffichageFichiers();
-                    ChargerFichier(nomFichier);
-                }
-            }
-        }
-
-        // 🔥 MÉTHODE POUR METTRE À JOUR L'AFFICHAGE DES FICHIERS
-        private void MettreAJourAffichageFichiers()
-        {
-            // Vider le panel existant mais garder le label2
-            var controlsToRemove = new List<Control>();
-            foreach (Control control in panelNomProjet.Controls)
-            {
-                if (control != label2) // 🔥 NE PAS SUPPRIMER LE LABEL2
-                {
-                    controlsToRemove.Add(control);
-                }
-            }
-
-            foreach (Control control in controlsToRemove)
-            {
-                panelNomProjet.Controls.Remove(control);
-                control.Dispose();
-            }
-
-            // 🔥 POSITIONNEMENT : COMMENCER EN DESSOUS DU LABEL2
-            int y = label2.Bottom + 1; // 5 pixels sous le label2
-
-            // 🔥 AJOUTER CHAQUE FICHIER COMME UN LABEL CLICKABLE
-            foreach (var fichier in _fichiersProjet)
-            {
-                var lblFichier = new Label();
-                lblFichier.Text = fichier.Key;
-                lblFichier.Size = new Size(panelNomProjet.Width - 10, 25);
-                lblFichier.Location = new Point(5, y);
-                lblFichier.TextAlign = ContentAlignment.MiddleLeft;
-                lblFichier.Font = new Font("Segoe UI", 9, FontStyle.Regular);
-                lblFichier.Cursor = Cursors.Hand;
-
-                // 🔥 STYLE DIFFÉRENT POUR LE FICHIER ACTIF
-                if (_fichierActif == fichier.Key)
-                {
-                    lblFichier.BackColor = Color.DodgerBlue;
-                    lblFichier.ForeColor = Color.White;
-                    lblFichier.BorderStyle = BorderStyle.FixedSingle;
-                }
-                else
-                {
-                    lblFichier.BackColor = Color.LightGray;
-                    lblFichier.ForeColor = Color.Black;
-                    lblFichier.BorderStyle = BorderStyle.None;
-                }
-
-                // 🔥 ÉVÉNEMENT CLICK POUR CHARGER LE FICHIER
-                lblFichier.Click += (s, e) => ChargerFichier(fichier.Key);
-
-                panelNomProjet.Controls.Add(lblFichier);
-                y += 30;// 🔥 ESPACEMENT DE 30 PIXELS ENTRE CHAQUE FICHIER
-            }
-
-
-        }
-
-        // 🔥 MÉTHODE POUR CHARGER UN FICHIER
-        public void ChargerFichier(string nomFichier)
-        {
-            if (_fichiersProjet.ContainsKey(nomFichier))
-            {
-                // 🔥 SAUVEGARDER LE FICHIER ACTUEL AVANT DE CHANGER
-                if (!string.IsNullOrEmpty(_fichierActif) && _fichiersProjet.ContainsKey(_fichierActif))
-                {
-                    _fichiersProjet[_fichierActif] = rtbCode.Text;
-                }
-
-                // 🔥 CHARGER LE NOUVEAU FICHIER
-                rtbCode.Text = _fichiersProjet[nomFichier];
-                _fichierActif = nomFichier;
-
-                // 🔥 METTRE À JOUR L'AFFICHAGE ET LE LABEL PRINCIPAL
-                MettreAJourAffichageFichiers();
-                label2.Text = nomFichier;
-            }
-        }
-        #endregion
-
-
-        private void SetFormIcon()
-        {
-            try
-            {
-                // Méthode 1: Icône embarquée dans l'exe
-                string exePath = Assembly.GetExecutingAssembly().Location;
-                this.Icon = Icon.ExtractAssociatedIcon(exePath);
-
-                Debug.WriteLine("Icône chargée depuis EXE: " + exePath);
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("Erreur méthode 1: " + ex.Message);
-                LoadIconFromFile();
-            }
-        }
-
-        private void LoadIconFromFile()
-        {
-            try
-            {
-                // Méthode 2: Fichier .ico à côté de l'exe
-                string appDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-                string[] possibleIconPaths = {
-                    Path.Combine(appDir, "telechargement.ico"),
-                    Path.Combine(appDir, "icon.ico"),
-                    Path.Combine(appDir, "app.ico")
-                };
-
-                foreach (string iconPath in possibleIconPaths)
-                {
-                    if (File.Exists(iconPath))
-                    {
-                        using (FileStream stream = new FileStream(iconPath, FileMode.Open, FileAccess.Read))
-                        {
-                            this.Icon = new Icon(stream);
-                            Debug.WriteLine("Icône chargée depuis fichier: " + iconPath);
-                            return;
-                        }
-                    }
-                }
-
-                Debug.WriteLine("Aucun fichier icône trouvé");
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine("Erreur méthode 2: " + ex.Message);
-            }
-        }
-
-        private void RefreshIcon()
-        {
-            // Forcer le rafraîchissement de l'icône
-            this.ShowIcon = true;
-            this.ShowInTaskbar = true;
-
-            // Triche: Redimensionner pour forcer le refresh
-            this.Size = new Size(this.Width + 1, this.Height);
-            this.Size = new Size(this.Width - 1, this.Height);
-
-            Debug.WriteLine("Icon refresh forcé");
-        }
-
-        // Ajoute un bouton de test pour debugger
-        private void btnTestIcon_Click(object sender, EventArgs e)
-        {
-            string debugInfo = $"Icon présent: {this.Icon != null}\n";
-            debugInfo += $"ShowIcon: {this.ShowIcon}\n";
-            debugInfo += $"ShowInTaskbar: {this.ShowInTaskbar}\n";
-
-            MessageBox.Show(debugInfo, "Debug Icône");
-        }
-
-
-
-        private void TraduireEtAfficher(string langageCible)
-        {
-            try
-            {
-                var codeAlgo = rtbCode.Text;
-
-                if (string.IsNullOrWhiteSpace(codeAlgo))
-                {
-                    MessageBox.Show("Aucun code à traduire !", "Traduction",
-                                  MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                Cursor = Cursors.WaitCursor;
-
-                try
-                {
-                    // Traduction, post-traitement et réindentation (projet Compilation, testable sans interface)
-                    string output = Compilation.TraductionComplete.Traduire(codeAlgo, langageCible);
-
-                    if (string.IsNullOrWhiteSpace(output))
-                    {
-                        MessageBox.Show("La traduction vers " + langageCible + " a retourné un résultat vide.", "Traduction vide", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        output = "// Traduction vide ou erreur lors de la génération du code pour " + langageCible;
-                    }
-
-                    var form = new FormCodeTraduit(langageCible, output);
-                    form.Show();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Erreur lors de la traduction: {ex.Message}", "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    string codeErreur = $"// ERREUR\n// Type: {ex.GetType().Name}\n// Message: {ex.Message}";
-                    var formCode = new FormCodeTraduit(langageCible, codeErreur);
-                    formCode.Show();
-                }
-
-                Cursor = Cursors.Default;
-            }
-            catch (Exception ex)
-            {
-                Cursor = Cursors.Default;
-                MessageBox.Show($"Erreur générale: {ex.Message}", "Erreur",
-                              MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
         public MainForm(string fileToOpen = null)
         {
             _fileToOpen = fileToOpen;
-            SetFormIcon();
+            _prefs = Preferences.Charger();
+            // La langue est connue avant la création des contrôles : leurs textes et info-bulles naissent dans la bonne langue
+            Libelles.Anglais = _prefs.Anglais;
+            AlgoCraft.Core.Diagnostics.Diagnostic.Anglais = _prefs.Anglais;   // messages d'erreur du langage dans la même langue
             InitializeComponent();
             InitializeApplication();
-            InitialiserGestionnaireTraduction();
+        }
+
+        #region Démarrage
+
+        private void InitializeApplication()
+        {
             IconManager.SetFormIcon(this);
             IconManager.FixTaskbarIcon();
-            ForceTaskbarIcon();
-            if (!string.IsNullOrEmpty(_fileToOpen))
-            {
-                OpenProject(_fileToOpen);
-            }
-            if (!IsFileAssociationRegistered())
-            {
-                FileAssociationHelper.RegisterFileAssociation();
-            }
-            // CES 3 LIGNES SONT OBLIGATOIRES :
-            this.Icon = Icon.ExtractAssociatedIcon(System.Reflection.Assembly.GetExecutingAssembly().Location);
-            this.ShowIcon = true;
-            this.ShowInTaskbar = true;
 
-            // Forcer le refresh
-            this.Load += (s, e) => { this.Refresh(); };
-            this.IsMdiContainer = true;
-        }
-        private void ForceTaskbarIcon()
-        {
+            _rm = new ResourceManager("AlgoCraft_version_2._0.Properties.Resources", typeof(MainForm).Assembly);
+            _estEnAnglais = _prefs.Anglais;
+            Libelles.Anglais = _estEnAnglais;
+
+            InitialiserInterpreteur();
+            ChargerSuggestionsEnArrierePlan();
+
+            // Éditeur
+            editeur.TaillePolice = _prefs.TaillePolice;
+            editeur.Anglais = _estEnAnglais;
+            editeur.AnnotationsErreurs = true;
+            editeur.FournisseurSuggestions = FournirSuggestions;
+            editeur.TextChanged += SurTexteModifie;
+            editeur.UpdateUI += (s, e) => MettreAJourPosition();
+            editeur.SavePointLeft += (s, e) => MarquerModifie(true);
+            editeur.SavePointReached += (s, e) => MarquerModifie(false);
+            editeur.ZoomChanged += (s, e) => MettreAJourZoom();
+            editeur.ContextMenuStrip = CreerMenuContextuel();
+            barreRecherche.Editeur = editeur;
+
+            // Panneau du bas : Console | Problèmes
+            _ongletConsole = ongletsBas.Ajouter("Console", Icones.Console, consoleExecution);
+            _ongletProblemes = ongletsBas.Ajouter("Problèmes", Icones.Avertissement, panneauProblemes);
+            // « Effacer » : bouton libellé, bien séparé du bouton qui replie le panneau (chevron)
+            _btnEffacerConsole = new BoutonModerne { Glyphe = Icones.Effacer, Text = L("bouton.effacer"), FondVisible = true, Height = 24, Rayon = 5, Padding = new Padding(8, 2, 10, 2), Margin = new Padding(0, 0, 18, 0) };
+            _btnEffacerConsole.Width = _btnEffacerConsole.GetPreferredSize(Size.Empty).Width;
+            _btnEffacerConsole.Click += effacerConsoleToolStripMenuItem_Click;
+
+            var separateurActions = new Panel { Width = 1, Height = 20, Margin = new Padding(0, 2, 10, 0), Tag = "theme:ignorer" };
+            _separateurActionsBas = separateurActions;
+            var btnMasquerBas = new BoutonIcone { Glyphe = Icones.Bas };
+            _btnMasquerBas = btnMasquerBas;
+            btnMasquerBas.Click += panneauBasToolStripMenuItem_Click;
+            ongletsBas.ZoneActions.Controls.Add(_btnEffacerConsole);
+            ongletsBas.ZoneActions.Controls.Add(separateurActions);
+            ongletsBas.ZoneActions.Controls.Add(btnMasquerBas);
+            ongletsBas.OngletChange += (s, e) => _btnEffacerConsole.Visible = ongletsBas.Actif == _ongletConsole;
+
+            pnlPalette.Resize += (s, e) => DisposerPalette();
+            ongletsFichiers.Fermables = true;
+            ongletsFichiers.FermetureDemandee += (s, o) => { if (_ongletsVersFichiers.TryGetValue(o, out var nom)) FermerFichier(nom, true); };
+
+            panneauProblemes.ProblemeActive += (s, p) => { if (p.Ligne > 0) editeur.AllerA(p.Ligne, p.Colonne); };
+            panneauProblemes.NombreChange += (s, e) => MettreAJourCompteurs();
+            consoleExecution.SaisieDemandee += (s, e) => { ongletsBas.Selectionner(_ongletConsole); AfficherEtat(L("etat.saisie"), true); AfficherPanneauBas(true); };
+            consoleExecution.SaisieTerminee += (s, e) => { if (_executionEnCours) AfficherEtat(L("etat.execution"), true); };
+
+            // Projet (explorateur)
+            _btnNouveauExplorateur = enTeteExplorateur.AjouterAction(Icones.Insertion, "", nouveauFichierToolStripMenuItem_Click, bulles);
+            _btnOuvrirExplorateur = enTeteExplorateur.AjouterAction(Icones.Ouvrir, "", ouvrirToolStripMenuItem_Click, bulles);
+            AppliquerInfoBullesPanneaux();
+
+            // Traduction
+            foreach (var l in PanneauTraduction.Langages) cmbLangage.Items.Add(l);
+            panneauTraduction.Langage = _prefs.LangageTraduction;
+            cmbLangage.SelectedItem = panneauTraduction.Langage;
+            panneauTraduction.LangageChange += (s, e) =>
+            {
+                if (!Equals(cmbLangage.SelectedItem, panneauTraduction.Langage)) cmbLangage.SelectedItem = panneauTraduction.Langage;
+                _prefs.LangageTraduction = panneauTraduction.Langage;
+                CocherLangageTraduction();
+            };
+            panneauTraduction.OuvrirDansFenetre += (langage, code) => OuvrirTraductionDansFenetre(langage, code);
+            panneauTraduction.FermetureDemandee += panneauTraductionToolStripMenuItem_Click;
+
+            // Menus construits à partir des données
+            ConstruireMenuExemples();
+            MettreAJourMenuRecents();
+            annotationsToolStripMenuItem.Checked = true;
+            analyseDirectToolStripMenuItem.Checked = _prefs.AnalyseEnDirect;
+            CocherLangageTraduction();
+
+            _minuterieAnalyse.Tick += (s, e) => { _minuterieAnalyse.Stop(); AnalyserEnDirect(); };
+            _minuterieMessage.Tick += (s, e) => { _minuterieMessage.Stop(); lblMessage.Text = ""; };
+            AjouterMenuOnglets();
+
+            // Thème (applique les couleurs à toute la fenêtre et aux icônes)
+            ThemeManager.ThemeChanged += SurThemeChange;
+            ThemeManager.AppliquerTheme(ThemeManager.ParNom(_prefs.Theme));
+
+            AppliquerLangue();
+
             try
             {
-                string exePath = Assembly.GetExecutingAssembly().Location;
-
-                // Méthode 1: Icône normale
-                this.Icon = Icon.ExtractAssociatedIcon(exePath);
-
-                // Méthode 2: Forcer via API Windows
-                IntPtr hIcon = this.Icon.Handle;
-                SendMessage(this.Handle, WM_SETICON, (IntPtr)ICON_SMALL, hIcon);
-                SendMessage(this.Handle, WM_SETICON, (IntPtr)ICON_BIG, hIcon);
-
-                // Méthode 3: Propriétés obligatoires
-                this.ShowIcon = true;
-                this.ShowInTaskbar = true;
-                this.ControlBox = true;
-                this.MinimizeBox = true;
-                this.MaximizeBox = true;
-
-                Console.WriteLine("Icône forcée pour la barre des tâches");
+                // Version 5 : réécrite aussi si elle désigne un autre exécutable (l'ancienne pointait vers le .dll)
+                FileAssociationHelper.MettreAJourSiNecessaire();
             }
-            catch (Exception ex)
+            catch (Exception ex) { Journal.Avertir("Association des fichiers .agc", ex); }
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            // Taille de la fenêtre de la dernière session (jamais plus grande que l'écran)
+            PreparerAdaptatif();
+            var ecran = Screen.FromControl(this).WorkingArea;
+            Size = new Size(Math.Min(_prefs.LargeurFenetre, ecran.Width), Math.Min(_prefs.HauteurFenetre, ecran.Height));
+            CenterToScreen();
+            if (_prefs.FenetreAgrandie) WindowState = FormWindowState.Maximized;
+
+            if (!string.IsNullOrEmpty(_fileToOpen) && File.Exists(_fileToOpen))
+                OpenProject(_fileToOpen);
+            else if (!RestaurerSession())
             {
-                Console.WriteLine("Erreur icône: " + ex.Message);
+                _demarrageVide = true;
+                // Algorithme d'accueil (fonctions et procédures), comme dans la version 2
+                AjouterFichierProjet(NomSansTitre, ExemplesIntegres.Demarrage);
+                MarquerModifie(false);
+                // Curseur placé juste après « Debut », comme dans la version 2
+                int debutIndex = editeur.Text.IndexOf("\nDebut", StringComparison.Ordinal);
+                if (debutIndex >= 0)
+                {
+                    int ligne = editeur.LineFromPosition(debutIndex + 1) + 1;
+                    if (ligne < editeur.Lines.Count) editeur.GotoPosition(editeur.Lines[ligne].IndentPosition);
+                }
             }
         }
 
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            // Reforcer l'icône après l'affichage
-            ForceTaskbarIcon();
-
-            // Petit hack pour forcer le refresh
-            this.WindowState = FormWindowState.Normal;
-            this.TopMost = true;
-            this.TopMost = false;
+            // Proportions des panneaux (les tailles réelles ne sont connues qu'après affichage)
+            try
+            {
+                splitPrincipal.SplitterDistance = LogicalToDeviceUnits(270);
+                splitVertical.SplitterDistance = Math.Max(200, splitVertical.Height - LogicalToDeviceUnits(240));
+                splitEditeur.SplitterDistance = Math.Max(300, (int)(splitEditeur.Width * 0.58));
+            }
+            catch (Exception ex) { Journal.Avertir("Disposition des panneaux", ex); }
+            if (!_prefs.PanneauLateralVisible) splitPrincipal.Panel1Collapsed = true;
+            if (!_prefs.PanneauTraductionVisible) splitEditeur.Panel2Collapsed = true;
+            AdapterDisposition();   // petit écran : replie les panneaux qui ne tiennent pas
+            MettreAJourCochesPanneaux();
+            editeur.Focus();
+            InitialiserAmeliorations();
+            AnalyserEnDirect();
         }
-    
-    private bool IsFileAssociationRegistered()
+
+        private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (!ConfirmerFermeture()) { e.Cancel = true; return; }
+            _minuterieRecuperation.Stop();
+            EffacerRecuperation();
+            if (EnPresentation) BasculerPresentation();
+            ArreterExecution();
+            _prefs.FenetreAgrandie = WindowState == FormWindowState.Maximized;
+            if (WindowState == FormWindowState.Normal)
+            {
+                _prefs.LargeurFenetre = Width;
+                _prefs.HauteurFenetre = Height;
+            }
+            _prefs.PanneauLateralVisible = LateralVoulu;
+            _prefs.PanneauTraductionVisible = TraductionVoulue;
+            _prefs.TaillePolice = editeur.TaillePolice;
+            _prefs.Anglais = _estEnAnglais;
+            _prefs.Theme = ThemeManager.Courant.Nom;
+            EnregistrerSession();
+            _prefs.Enregistrer();
+            ThemeManager.ThemeChanged -= SurThemeChange;
+            LancerInstallateurEnAttente();
+        }
+
+        /// <summary>Propose d'enregistrer les fichiers modifiés ; faux si l'utilisateur annule.</summary>
+        private bool ConfirmerFermeture()
+        {
+            SauverTexteActif();
+            foreach (var nom in _fichiersModifies.ToList())
+            {
+                if (!_fichiersProjet.TryGetValue(nom, out var contenu)) continue;
+                if (nom.StartsWith("Sans titre", StringComparison.OrdinalIgnoreCase) && ExemplesIntegres.EstDemarrage(contenu)) continue;
+                var r = MessageBox.Show(this, string.Format(L("msg.enregistrerModifs"), nom), "AlgoCraft",
+                    MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                if (r == DialogResult.Cancel) return false;
+                if (r == DialogResult.Yes)
+                {
+                    ChargerFichier(nom);
+                    if (!EnregistrerFichierActif(false)) return false;
+                }
+            }
+            return true;
+        }
+
+        private bool IsFileAssociationRegistered()
         {
             try
             {
-                using (var key = Registry.CurrentUser.OpenSubKey(@"Software\Classes\.agc"))
-                {
-                    return key != null;
-                }
+                return FileAssociationHelper.EstAJour();
             }
-            catch
+            catch (Exception ex)
             {
+                Journal.Avertir("Lecture du registre", ex);
                 return false;
             }
         }
-        private void OpenProject(string filePath)
+
+        /// <summary>Ouvre le fichier .agc passé en argument (double-clic dans l'Explorateur Windows).</summary>
+        private void OpenProject(string filePath) => OuvrirFichier(filePath);
+
+        private void ChargerSuggestionsEnArrierePlan()
         {
-            // Ton code pour ouvrir le projet .agc
-            MessageBox.Show($"Ouverture du projet: {filePath}");
-        }
-        private void Initialize()
-        {
-            // ... plein de code d'initialisation des composants ...
-
-            // 🔥 CHERCHEZ LA SECTION DES MENUS ÉDITION
-            this.copierLigneCtrlCToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.couperLigneCtrlXToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.collerLigneCtrlVToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.selctionnerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-
-            // ... d'autres initialisations ...
-
-            // 🔥 AJOUTEZ LES RACCOURCIS ICI, APRÈS L'INITIALISATION DES TEXTES
-            // Cherchez où les propriétés Text sont définies, et ajoutez après :
-
-            // 
-            // copierLigneCtrlCToolStripMenuItem
-            // 
-            this.copierLigneCtrlCToolStripMenuItem.Name = "copierLigneCtrlCToolStripMenuItem";
-            this.copierLigneCtrlCToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
-            this.copierLigneCtrlCToolStripMenuItem.Text = "Copier ligne";
-            this.copierLigneCtrlCToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.C))); // 🔥 AJOUTEZ CETTE LIGNE
-            this.copierLigneCtrlCToolStripMenuItem.Click += new System.EventHandler(this.copierLigneCtrlCToolStripMenuItem_Click);
-
-            // 
-            // couperLigneCtrlXToolStripMenuItem
-            // 
-            this.couperLigneCtrlXToolStripMenuItem.Name = "couperLigneCtrlXToolStripMenuItem";
-            this.couperLigneCtrlXToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
-            this.couperLigneCtrlXToolStripMenuItem.Text = "Couper ligne";
-            this.couperLigneCtrlXToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.X))); // 🔥 AJOUTEZ CETTE LIGNE
-            this.couperLigneCtrlXToolStripMenuItem.Click += new System.EventHandler(this.couperLigneCtrlXToolStripMenuItem_Click);
-
-            // 
-            // collerLigneCtrlVToolStripMenuItem
-            // 
-            this.collerLigneCtrlVToolStripMenuItem.Name = "collerLigneCtrlVToolStripMenuItem";
-            this.collerLigneCtrlVToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
-            this.collerLigneCtrlVToolStripMenuItem.Text = "Coller ligne";
-            this.collerLigneCtrlVToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.V))); // 🔥 AJOUTEZ CETTE LIGNE
-            this.collerLigneCtrlVToolStripMenuItem.Click += new System.EventHandler(this.collerLigneCtrlVToolStripMenuItem_Click);
-
-            // 
-            // selctionnerToolStripMenuItem
-            // 
-            this.selctionnerToolStripMenuItem.Name = "selctionnerToolStripMenuItem";
-            this.selctionnerToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
-            this.selctionnerToolStripMenuItem.Text = "Sélectionner tout";
-            this.selctionnerToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.A))); // 🔥 AJOUTEZ CETTE LIGNE
-            this.selctionnerToolStripMenuItem.Click += new System.EventHandler(this.selctionnerToolStripMenuItem_Click);
-        }
-
-        private void DebuguerClésManquantes()
-        {
-            var clés = new string[]
+            // La base LocalDB peut mettre plusieurs secondes à démarrer : on ne bloque pas l'ouverture de la fenêtre
+            bool anglais = _estEnAnglais;
+            Task.Run(() =>
             {
-        "fichierToolStripMenuItem", "editionToolStripMenuItem", "traductionToolStripMenuItem",
-        "activerLeModeSombreToolStripMenuItem", "aideToolStripMenuItem", "optionToolStripMenuItem",
-        "btnTester", "btnProjets", "nouveauToolStripMenuItem", "ouvrirToolStripMenuItem",
-        "enregistrerToolStripMenuItem", "enregistrerSousToolStripMenuItem", "quitterToolStripMenuItem"
-            };
-
-            foreach (string cle in clés)
-            {
-                string traduction = _rm.GetString(cle, CultureInfo.GetCultureInfo("fr"));
-                if (string.IsNullOrEmpty(traduction))
+                try
                 {
-                    System.Diagnostics.Debug.WriteLine($"CLÉ MANQUANTE: {cle}");
+                    var bll = new SuggestionBLL();
+                    bll.ChangerLangue(anglais);
+                    var liste = bll.GetSuggestionsFiltrees("") ?? new List<Suggestion>();
+                    return (bll, liste);
+                }
+                catch (Exception ex)
+                {
+                    Journal.Avertir("Base de suggestions indisponible (autocomplétion réduite aux mots-clés)", ex);
+                    return ((SuggestionBLL)null, new List<Suggestion>());
+                }
+            }).ContinueWith(t =>
+            {
+                if (IsDisposed) return;
+                _suggestionBLL = t.Result.Item1;
+                _suggestions = t.Result.Item2;
+            }, TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
+        /// <summary>Suggestions de la base (mot → modèle de code) pour l'autocomplétion de l'éditeur.</summary>
+        private IEnumerable<KeyValuePair<string, string>> FournirSuggestions(string prefixe)
+        {
+            foreach (var s in _suggestions)
+            {
+                if (string.IsNullOrEmpty(s?.Mot) || !s.Mot.StartsWith(prefixe, StringComparison.OrdinalIgnoreCase)) continue;
+                yield return new KeyValuePair<string, string>(s.Mot, ConvertirSquelette(s));
+            }
+        }
+
+        /// <summary>Squelette de la base (« Si {0} Alors\n    \nFinSi ») → modèle de l'éditeur (« | » = curseur).</summary>
+        private static string ConvertirSquelette(Suggestion s)
+        {
+            string modele = s.SqueletteCode;
+            if (string.IsNullOrWhiteSpace(modele) || modele == s.Mot) return null;
+            modele = modele.Replace("\\n", "\n");
+            var noms = (s.Parametres ?? "").Split(',').Select(x => x.Trim()).ToArray();
+            for (int i = 9; i >= 0; i--)
+            {
+                string marque = "{" + i + "}";
+                if (!modele.Contains(marque)) continue;
+                modele = modele.Replace(marque, i == 0 ? "|" : (i < noms.Length && noms[i].Length > 0 ? noms[i] : "x"));
+            }
+            return modele;
+        }
+
+        #endregion
+
+        #region Thème
+
+        private void SurThemeChange()
+        {
+            var t = ThemeManager.Courant;
+            SuspendLayout();
+            ThemeManager.Appliquer(this, t);
+
+            // Séparateurs des panneaux : fines lignes de la couleur des bordures
+            foreach (var s in new[] { splitPrincipal, splitVertical, splitEditeur })
+            {
+                s.BackColor = t.Bordure;
+                s.Panel1.BackColor = t.Fond;
+                s.Panel2.BackColor = t.Fond;
+            }
+            pnlLateral.CouleurBordure = t.Bordure;
+            pnlLateral.BackColor = t.FondPanneau;
+            separateurLateral.BackColor = t.Bordure;
+            lstFichiers.BackColor = t.FondPanneau;
+            pnlEditeur.BackColor = t.EditeurFond;
+            if (_separateurActionsBas != null) _separateurActionsBas.BackColor = t.Bordure;
+            AppliquerThemeAmeliorations(t);
+            ColorerPalette(t);
+            barreEtat.BackColor = _executionEnCours ? t.BarreEtatExecution : t.FondBarre;
+            AppliquerIcones(t);
+            whiteToolStripMenuItem.Checked = t == Theme.Clair;
+            BlackToolStripMenuItem.Checked = t == Theme.Sombre;
+            blueNightToolStripMenuItem.Checked = t == Theme.NuitBleue;
+            MettreAJourCompteurs();
+            ResumeLayout(true);
+            _prefs.Theme = t.Nom;
+        }
+
+        /// <summary>Pastille de couleur par catégorie sur les boutons de la palette (mêmes couleurs que la coloration du code).</summary>
+        private void ColorerPalette(Theme t)
+        {
+            foreach (var (flow, couleur) in new[] { (flowInstructions, t.SyntaxeFonction), (flowBoucles, t.SyntaxeControle),
+                                                    (flowRoutines, t.SyntaxeStructure), (flowMaths, t.SyntaxeNombre) })
+                foreach (Control c in flow.Controls)
+                    if (c is BoutonModerne b) { b.Pastille = couleur; b.AlignerAGauche = true; }
+        }
+
+        /// <summary>Boutons de la palette sur deux colonnes de même largeur.</summary>
+        private void DisposerPalette()
+        {
+            // Largeur de la barre de défilement toujours réservée : deux colonnes, qu'elle soit visible ou non
+            int disponible = pnlPalette.Width - SystemInformation.VerticalScrollBarWidth - 2;
+            foreach (var flow in new[] { flowInstructions, flowBoucles, flowRoutines, flowMaths })
+            {
+                int largeur = Math.Max(80, (disponible - flow.Padding.Horizontal - 2 * 6 - 2) / 2);
+                flow.SuspendLayout();
+                foreach (Control c in flow.Controls) { c.Width = largeur; c.Height = LogicalToDeviceUnits(30); }
+                flow.ResumeLayout();
+            }
+        }
+
+        private void AppliquerIcones(Theme t)
+        {
+            Color c = t.Texte;
+            // Taille logique (à 100 %) convertie selon l'écran : 18 px pour la barre d'outils, 16 px pour les menus
+            Bitmap Barre(string glyphe, Color couleur) => Icones.ImageEchelle(glyphe, couleur, 18, DeviceDpi);
+            Bitmap Menu(string glyphe, Color couleur) => Icones.ImageEchelle(glyphe, couleur, 16, DeviceDpi);
+            btnNouveau.Image = Barre(Icones.Nouveau, c);
+            btnOuvrirFichier.Image = Barre(Icones.Ouvrir, c);
+            btnEnregistrer.Image = Barre(Icones.Enregistrer, c);
+            btnUndo.Image = Barre(Icones.Annuler, c);
+            btnRedo.Image = Barre(Icones.Retablir, c);
+            btnTester.Image = Barre(Icones.Executer, t.TexteSurAccent);
+            btnArreter.Image = Barre(Icones.Arreter, _executionEnCours ? t.Erreur : t.TexteSecondaire);
+            btnPasAPas.Image = Barre(Icones.PasAPas, c);
+            btnVerifier.Image = Barre(Icones.Info, c);
+            btnTraduction.Image = Barre(Icones.Code, c);
+            btnAlgorigramme.Image = Barre(Icones.Algorigramme, c);
+            btnTableaux.Image = Barre(Icones.Tableaux, c);
+            btnTheme.Image = Barre(Icones.Theme, c);
+            btnLangue.Image = Barre(Icones.Langue, c);
+
+            nouveauFichierToolStripMenuItem.Image = Menu(Icones.Fichier, c);
+            ouvrirToolStripMenuItem.Image = Menu(Icones.Ouvrir, c);
+            enregistrerToolStripMenuItem.Image = Menu(Icones.Enregistrer, c);
+            ouvrirUnExempleToolStripMenuItem.Image = Menu(Icones.Exemple, c);
+            executerToolStripMenuItem.Image = Menu(Icones.Executer, t.Succes);
+            arreterToolStripMenuItem.Image = Menu(Icones.Arreter, t.Erreur);
+            pasAPasToolStripMenuItem.Image = Menu(Icones.PasAPas, c);
+            rechercherToolStripMenuItem.Image = Menu(Icones.Rechercher, c);
+            copierToolStripMenuItem.Image = Menu(Icones.Copier, c);
+            algorigrammeToolStripMenuItem.Image = Menu(Icones.Algorigramme, c);
+            visualisationDesTableauxToolStripMenuItem.Image = Menu(Icones.Tableaux, c);
+            partageToolStripMenuItem.Image = Menu(Icones.Partager, c);
+            aideBToolStripMenuItem1.Image = Menu(Icones.Aide, c);
+            lblEtat.Image = PastilleEtat(_executionEnCours ? Color.White : t.Succes);
+        }
+
+        /// <summary>Changement d'écran ou de mise à l'échelle : les icônes sont redessinées à la bonne taille.</summary>
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            base.OnDpiChanged(e);
+            if (ThemeManager.Courant != null) { AppliquerIcones(ThemeManager.Courant); AppliquerIconesVersion4(ThemeManager.Courant); }
+        }
+
+        private static Bitmap PastilleEtat(Color c)
+        {
+            var bmp = new Bitmap(10, 10);
+            using var g = Graphics.FromImage(bmp);
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using var b = new SolidBrush(c);
+            g.FillEllipse(b, 1, 1, 8, 8);
+            return bmp;
+        }
+
+        private void whiteToolStripMenuItem_Click(object sender, EventArgs e) => ThemeManager.AppliquerThemeWhite();
+        private void BlackToolStripMenuItem_Click(object sender, EventArgs e) => ThemeManager.AppliquerThemeDark();
+        private void blueNightToolStripMenuItem_Click(object sender, EventArgs e) => ThemeManager.AppliquerThemeBlueNight();
+
+        /// <summary>Bouton de la barre d'outils : passe au thème suivant (Clair → Sombre → Nuit bleue).</summary>
+        private void btnTheme_Click(object sender, EventArgs e)
+        {
+            int i = Array.IndexOf(Theme.Tous, ThemeManager.Courant);
+            ThemeManager.AppliquerTheme(Theme.Tous[(i + 1) % Theme.Tous.Length]);
+            Notifier(string.Format(L("msg.theme"), ThemeManager.Courant.Nom));
+        }
+
+        #endregion
+
+        #region Fichiers du projet
+
+        /// <summary>Ajoute un fichier au projet et l'affiche (utilisé aussi par FormNouveauProjet).</summary>
+        public void AjouterFichierProjet(string nomFichier, string contenu)
+        {
+            if (!_fichiersProjet.ContainsKey(nomFichier))
+            {
+                SauverTexteActif();
+                _fichiersProjet[nomFichier] = contenu ?? "";
+                var onglet = ongletsFichiers.Ajouter(nomFichier, Icones.Fichier, null);
+                _ongletsVersFichiers[onglet] = nomFichier;
+                MettreAJourAffichageFichiers();
+                ChargerFichier(nomFichier);
+            }
+            else
+            {
+                var result = MessageBox.Show(this, string.Format(L("msg.fichierExiste"), nomFichier), L("titre.fichierExiste"),
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                if (result == DialogResult.Yes)
+                {
+                    _fichiersProjet[nomFichier] = contenu ?? "";
+                    if (_fichierActif == nomFichier) _fichierActif = "";   // forcer le rechargement
+                    ChargerFichier(nomFichier);
                 }
             }
         }
 
-        // 🔥 IMPLÉMENTATION DE L'INTERFACE
-        public List<string> GetNomsVariables()
+        /// <summary>Affiche un fichier du projet dans l'éditeur (le texte du fichier actif est conservé en mémoire).</summary>
+        public void ChargerFichier(string nomFichier)
         {
-            return _variablesDeclarees;
-        }
+            if (!_fichiersProjet.ContainsKey(nomFichier)) return;
+            if (nomFichier == _fichierActif) { AfficherAccueil(false); return; }
+            MemoriserPointsArret();
+            SauverTexteActif();
 
-        public List<string> GetNomsStructures()
-        {
-            return _structuresDeclarees;
-        }
-
-        public Dictionary<string, List<string>> GetChampsStructures()
-        {
-            return _champsStructures;
-        }
-
-        private void InitializeApplication()
-        {
-
-            //ThemeDefaut
-            AppliquerThemeWhite();
-
-            _gestionnaireTraduction = new GestionnaireTraductionHybride();
-            this.CenterToScreen();
-            this.MinimumSize = new Size(1200, 705);
-
-            _rm = new ResourceManager("AlgoCraft_version_2._0.Properties.Resources", typeof(MainForm).Assembly);
-
-            _suggestionBLL = new SuggestionBLL();
-            _interpreteur = new Interpreteur(rtbConsole, rtbErreur, _estEnAnglais);
-            // S'abonner à l'événement de ligne en erreur pour surligner
-            _interpreteur.LigneEnErreur += (ligneIndex, message) =>
+            bool modifie = _fichiersModifies.Contains(nomFichier);
+            _chargementTexte = true;
+            try
             {
-                int lineNumber = ligneIndex;
-                if (!_lignesErreurs.Contains(lineNumber))
-                    _lignesErreurs.Add(lineNumber);
-                _lignesErreursMessages[lineNumber] = message;
-                // Afficher la correction/message dans la zone d'erreur (juste en bas)
-                try
-                {
-                    rtbErreur.AppendText($"Ligne {lineNumber + 1} : {message}" + Environment.NewLine);
-                }
-                catch (Exception exRtb)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[MainForm] Affichage erreur rtbErreur: {exRtb.Message}");
-                }
+                editeur.Text = _fichiersProjet[nomFichier];
+                editeur.EmptyUndoBuffer();
+                editeur.SetSavePoint();
+                editeur.EffacerDiagnostics();
+            }
+            finally { _chargementTexte = false; }
+            _fichierActif = nomFichier;
+            RestaurerPointsArret();
+            currentFilePath = _cheminsFichiers.TryGetValue(nomFichier, out var chemin) ? chemin : "";
+            if (modifie) _fichiersModifies.Add(nomFichier); else _fichiersModifies.Remove(nomFichier);
 
-                // Mettre en évidence la ligne dans l'éditeur
-                try
-                {
-                    MarkErrorLine(lineNumber, message);
-                }
-                catch (Exception exMark)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[MainForm] MarkErrorLine: {exMark.Message}");
-                }
+            var onglet = _ongletsVersFichiers.FirstOrDefault(kv => kv.Value == nomFichier).Key;
+            if (onglet != null) ongletsFichiers.Selectionner(onglet);
+            MettreAJourAffichageFichiers();
+            MettreAJourTitre();
+            panneauProblemes.Vider();
+            DemanderAnalyse(0);
+            AfficherAccueil(false);
+        }
 
-                pnlNbLignes.Invalidate();
-            };
+        private void SauverTexteActif()
+        {
+            if (!string.IsNullOrEmpty(_fichierActif) && _fichiersProjet.ContainsKey(_fichierActif))
+                _fichiersProjet[_fichierActif] = editeur.Text;
+        }
 
-            _autoCompletionService = new AutoCompletionService(rtbCode, lstSuggestion);
+        private void MettreAJourAffichageFichiers()
+        {
+            lstFichiers.BeginUpdate();
+            lstFichiers.Items.Clear();
+            foreach (var nom in _fichiersProjet.Keys) lstFichiers.Items.Add(nom);
+            lstFichiers.SelectedItem = _fichierActif;
+            lstFichiers.EndUpdate();
+            lstFichiers.Height = Math.Min(LogicalToDeviceUnits(180), Math.Max(1, lstFichiers.Items.Count) * lstFichiers.ItemHeight + 6);
+            RepartirSections();   // version 5.1 : hauteur selon la place disponible (sans effet avant l'initialisation)
 
-            AppliquerLangueImmediatement();
-            DebuguerClésManquantes();
-
-            rtbCode.VScroll += (s, e) => pnlNbLignes.Invalidate();
-            rtbCode.TextChanged += (s, e) =>
+            foreach (var kv in _ongletsVersFichiers)
             {
-                // Si l'utilisateur modifie le code, supprimer les surlignages d'erreurs précédents
-                try
-                {
-                    ClearErrorHighlights();
-                    _lignesErreurs.Clear();
-                    _lignesErreursMessages.Clear();
-                    rtbErreur.Clear();
-                }
-                catch (Exception exClear)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[MainForm] ClearErrorHighlights: {exClear.Message}");
-                }
+                ongletsFichiers.DefinirTexte(kv.Key, kv.Value);
+                kv.Key.ImageIcone = IconesFichiers.Pour(kv.Value, 16);   // icône .agc / .agcexo, comme dans l'Explorateur
+                ongletsFichiers.DefinirModifie(kv.Key, _fichiersModifies.Contains(kv.Value));
+                kv.Key.InfoBulle = _cheminsFichiers.TryGetValue(kv.Value, out var chemin) ? chemin : L("info.nonEnregistre");
+            }
+            enTeteExplorateur.Titre = string.IsNullOrEmpty(CurrentProjectPath) ? L("panneau.projet") : L("panneau.projet") + " · " + Path.GetFileName(CurrentProjectPath.TrimEnd('\\', '/'));
+        }
 
-                pnlNbLignes.Invalidate();
+        private void lstFichiers_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if (lstFichiers.SelectedItem is string nom && nom != _fichierActif) ChargerFichier(nom);
+        }
+
+        private void ongletsFichiers_OngletChange(object sender, EventArgs e)
+        {
+            var o = ongletsFichiers.Actif;
+            if (o != null && _ongletsVersFichiers.TryGetValue(o, out var nom) && nom != _fichierActif) ChargerFichier(nom);
+        }
+
+        private void lstFichiers_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0) return;
+            var t = ThemeManager.Courant;
+            string nom = (string)lstFichiers.Items[e.Index];
+            bool actif = nom == _fichierActif;
+            var r = new Rectangle(e.Bounds.X + 6, e.Bounds.Y + 2, e.Bounds.Width - 12, e.Bounds.Height - 4);
+            using (var fond = new SolidBrush(t.FondPanneau)) e.Graphics.FillRectangle(fond, e.Bounds);
+            if (actif) RenduModerne.RemplirArrondi(e.Graphics, r, t.FondSelection, 5);
+            int ti = Math.Min(LogicalToDeviceUnits(16), r.Height - 4);
+            var icone = IconesFichiers.Pour(nom, ti);
+            if (icone != null) e.Graphics.DrawImage(icone, new Rectangle(r.X + 6, r.Y + (r.Height - ti) / 2, ti, ti));
+            else e.Graphics.DrawImage(Icones.Image(Icones.Fichier, actif ? t.Accent : t.TexteSecondaire, 16), r.X + 6, r.Y + (r.Height - 16) / 2);
+            string texte = nom + (_fichiersModifies.Contains(nom) ? "  ●" : "");
+            TextRenderer.DrawText(e.Graphics, texte, Font, new Rectangle(r.X + 28, r.Y, r.Width - 30, r.Height),
+                actif ? t.Texte : t.TexteSecondaire, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+        }
+
+        private void MarquerModifie(bool modifie)
+        {
+            if (_chargementTexte || string.IsNullOrEmpty(_fichierActif)) return;
+            bool avant = _fichiersModifies.Contains(_fichierActif);
+            if (modifie) _fichiersModifies.Add(_fichierActif); else _fichiersModifies.Remove(_fichierActif);
+            if (avant != modifie) { MettreAJourAffichageFichiers(); lstFichiers.Invalidate(); MettreAJourTitre(); }
+        }
+
+        private void MettreAJourTitre()
+        {
+            string marque = _fichiersModifies.Contains(_fichierActif) ? "● " : "";
+            Text = string.IsNullOrEmpty(_fichierActif) ? "AlgoCraft" : $"{marque}{_fichierActif} — AlgoCraft";
+        }
+
+        // ── Ouvrir / enregistrer ─────────────────────────────────────────
+
+        private static string FiltreAgc => Libelles.Tr("Fichiers AlgoCraft (*.agc;*.agcproj;*.agcexo)|*.agc;*.agcproj;*.agcexo|Fichiers texte (*.txt;*.algo)|*.txt;*.algo|Tous les fichiers (*.*)|*.*",
+                                                       "AlgoCraft files (*.agc;*.agcproj;*.agcexo)|*.agc;*.agcproj;*.agcexo|Text files (*.txt;*.algo)|*.txt;*.algo|All files (*.*)|*.*");
+
+        private Control _btnMasquerBas, _btnNouveauExplorateur, _btnOuvrirExplorateur;
+
+        /// <summary>Info-bulles des boutons des panneaux, dans la langue de l'interface (appelé aussi au changement de langue).</summary>
+        private void AppliquerInfoBullesPanneaux()
+        {
+            if (_btnEffacerConsole != null) bulles.SetToolTip(_btnEffacerConsole, Libelles.Tr("Effacer le contenu de la console", "Clear the console"));
+            if (_btnMasquerBas != null) bulles.SetToolTip(_btnMasquerBas, Libelles.Tr("Replier le panneau (Ctrl+J)", "Collapse the panel (Ctrl+J)"));
+            if (_btnNouveauExplorateur != null) bulles.SetToolTip(_btnNouveauExplorateur, Libelles.Tr("Nouveau fichier (Ctrl+N)", "New file (Ctrl+N)"));
+            if (_btnOuvrirExplorateur != null) bulles.SetToolTip(_btnOuvrirExplorateur, Libelles.Tr("Ouvrir (Ctrl+O)", "Open (Ctrl+O)"));
+        }
+
+        private void ouvrirToolStripMenuItem_Click(object sender, EventArgs e) => DemanderOuverture();
+        private void btnOuvrirFichier_Click(object sender, EventArgs e) => DemanderOuverture();
+
+        private void DemanderOuverture()
+        {
+            using var ofd = new OpenFileDialog { Filter = FiltreAgc, Multiselect = true, Title = L("titre.ouvrir") };
+            if (!string.IsNullOrEmpty(CurrentProjectPath) && Directory.Exists(CurrentProjectPath)) ofd.InitialDirectory = CurrentProjectPath;
+            if (ofd.ShowDialog(this) != DialogResult.OK) return;
+            foreach (var f in ofd.FileNames) OuvrirFichier(f);
+        }
+
+        /// <summary>Ouvre un fichier .agc dans le projet (ou l'active s'il est déjà ouvert).</summary>
+        public void OuvrirFichier(string chemin)
+        {
+            // Fichier de projet : tous ses algorithmes sont ouverts
+            if (string.Equals(Path.GetExtension(chemin), Projet.Extension, StringComparison.OrdinalIgnoreCase)) { OuvrirProjet(chemin); return; }
+            // Version 5 : exercice corrigé automatiquement → fenêtre Exercices
+            if (string.Equals(Path.GetExtension(chemin), ".agcexo", StringComparison.OrdinalIgnoreCase)) { OuvrirExercice(chemin); return; }
+            try
+            {
+                string nomFichier = Path.GetFileName(chemin);
+                var deja = _cheminsFichiers.FirstOrDefault(kv => string.Equals(kv.Value, chemin, StringComparison.OrdinalIgnoreCase)).Key;
+                if (deja != null) { ChargerFichier(deja); return; }
+
+                string code = File.ReadAllText(chemin);
+                // Le document d'accueil non modifié est remplacé par le fichier ouvert
+                RemplacerAccueilSiInutile();
+                if (_fichiersProjet.ContainsKey(nomFichier)) nomFichier = NomUnique(nomFichier);
+                _cheminsFichiers[nomFichier] = chemin;
+                CurrentProjectPath = Path.GetDirectoryName(chemin);
+                AjouterFichierProjet(nomFichier, code);
+                MarquerModifie(false);
+                _prefs.AjouterRecent(chemin);
+                MettreAJourMenuRecents();
+                Notifier(string.Format(L("msg.ouvert"), nomFichier));
+            }
+            catch (Exception ex)
+            {
+                Journal.Signaler(this, string.Format(L("action.ouvrir"), Path.GetFileName(chemin)), ex);
+            }
+        }
+
+        /// <summary>Compatibilité : remplace le texte de l'éditeur par le contenu du fichier.</summary>
+        public void OpenFile(string path) => OuvrirFichier(path);
+
+        private void RemplacerAccueilSiInutile()
+        {
+            if (_fichiersProjet.Count == 1 && _fichiersProjet.ContainsKey(NomSansTitre) && !_fichiersModifies.Contains(NomSansTitre)
+                && !_cheminsFichiers.ContainsKey(NomSansTitre))
+            {
+                FermerFichier(NomSansTitre, demander: false, remplacerSiVide: false);
+            }
+        }
+
+        private string NomUnique(string nom)
+        {
+            string baseNom = Path.GetFileNameWithoutExtension(nom), ext = Path.GetExtension(nom);
+            for (int i = 2; ; i++)
+            {
+                string candidat = $"{baseNom} ({i}){ext}";
+                if (!_fichiersProjet.ContainsKey(candidat)) return candidat;
+            }
+        }
+
+        /// <summary>Retire un fichier du projet (après confirmation s'il est modifié).</summary>
+        /// <param name="remplacerSiVide">S'il n'en reste aucun, ouvrir un nouveau fichier vide.</param>
+        private void FermerFichier(string nom, bool demander, bool remplacerSiVide = true)
+        {
+            if (demander && _fichiersModifies.Contains(nom))
+            {
+                var r = MessageBox.Show(this, string.Format(L("msg.enregistrerModifs"), nom), "AlgoCraft", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                if (r == DialogResult.Cancel) return;
+                if (r == DialogResult.Yes) { ChargerFichier(nom); if (!EnregistrerFichierActif(false)) return; }
+            }
+            _fichiersProjet.Remove(nom);
+            _cheminsFichiers.Remove(nom);
+            _fichiersModifies.Remove(nom);
+            var onglet = _ongletsVersFichiers.FirstOrDefault(kv => kv.Value == nom).Key;
+            if (onglet != null) { _ongletsVersFichiers.Remove(onglet); ongletsFichiers.Retirer(onglet); }
+            if (_fichierActif == nom)
+            {
+                _fichierActif = "";
+                if (_fichiersProjet.Count > 0) ChargerFichier(_fichiersProjet.Keys.First());
+                else if (remplacerSiVide) nouveauFichierToolStripMenuItem_Click(this, EventArgs.Empty);
+            }
+            MettreAJourAffichageFichiers();
+        }
+
+        private void AjouterMenuOnglets()
+        {
+            var menu = new ContextMenuStrip();
+            menu.Items.Add(L("menu.fermerFichier"), null, (s, e) => { if (!string.IsNullOrEmpty(_fichierActif)) FermerFichier(_fichierActif, true); });
+            menu.Items.Add(L("menu.fermerAutres"), null, (s, e) =>
+            {
+                foreach (var nom in _fichiersProjet.Keys.Where(n => n != _fichierActif).ToList()) FermerFichier(nom, true);
+            });
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(L("menu.copierChemin"), null, (s, e) =>
+            {
+                if (_cheminsFichiers.TryGetValue(_fichierActif, out var c)) Clipboard.SetText(c);
+            });
+            menu.Items.Add(L("menu.ouvrirDossier"), null, (s, e) =>
+            {
+                if (_cheminsFichiers.TryGetValue(_fichierActif, out var c) && File.Exists(c))
+                    System.Diagnostics.Process.Start("explorer.exe", "/select,\"" + c + "\"");
+            });
+            ThemeManager.Appliquer(menu);
+            ongletsFichiers.ContextMenuStrip = menu;
+        }
+
+        private void nouveauFichierToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            string nom = _fichiersProjet.ContainsKey(NomSansTitre) || _numeroSansTitre > 1 ? $"Sans titre {++_numeroSansTitre}.agc" : NomSansTitre;
+            while (_fichiersProjet.ContainsKey(nom)) nom = $"Sans titre {++_numeroSansTitre}.agc";
+            AjouterFichierProjet(nom, _estEnAnglais
+                ? "Algorithm NewAlgorithm\nVariables\n\nBegin\n    \nEnd\n"
+                : "Algorithme NouvelAlgorithme\nVariables\n\nDebut\n    \nFin\n");
+            editeur.GotoPosition(editeur.Lines[4].Position + 4);
+        }
+
+        private void enregistrerToolStripMenuItem_Click(object sender, EventArgs e) => EnregistrerFichierActif(false);
+        private void btnEnregistrer_Click(object sender, EventArgs e) => EnregistrerFichierActif(false);
+        private void enregistrerSousToolStripMenuItem_Click(object sender, EventArgs e) => EnregistrerFichierActif(true);
+
+        /// <summary>Compatibilité : « Enregistrer sous » de la version 2.</summary>
+        private void EnregistrerSous() => EnregistrerFichierActif(true);
+
+        /// <summary>Enregistre le fichier actif ; demande un emplacement s'il n'en a pas (ou si <paramref name="sous"/>).</summary>
+        private bool EnregistrerFichierActif(bool sous)
+        {
+            SauverTexteActif();
+            string chemin = null;
+            if (!sous && !string.IsNullOrEmpty(_fichierActif))
+            {
+                if (_cheminsFichiers.TryGetValue(_fichierActif, out var c)) chemin = c;
+                else if (!string.IsNullOrEmpty(CurrentProjectPath) && !_fichierActif.StartsWith("Sans titre", StringComparison.OrdinalIgnoreCase))
+                    chemin = Path.Combine(CurrentProjectPath, _fichierActif);   // fichier créé par « Nouveau projet »
+            }
+            if (chemin == null)
+            {
+                using var sfd = new SaveFileDialog
+                {
+                    Filter = Libelles.Tr("Fichiers AlgoCraft (*.agc)|*.agc", "AlgoCraft files (*.agc)|*.agc"), DefaultExt = "agc", AddExtension = true,
+                    Title = L("titre.enregistrerSous"),
+                    FileName = _fichierActif.StartsWith("Sans titre", StringComparison.OrdinalIgnoreCase) ? NomAlgorithme() + ".agc" : _fichierActif
+                };
+                if (!string.IsNullOrEmpty(CurrentProjectPath) && Directory.Exists(CurrentProjectPath)) sfd.InitialDirectory = CurrentProjectPath;
+                if (sfd.ShowDialog(this) != DialogResult.OK) return false;
+                chemin = sfd.FileName;
+            }
+            try
+            {
+                // Version 5 : mise en forme à l'enregistrement (Édition › Formater en enregistrant)
+                if (_prefs.FormaterEnEnregistrant) editeur.Formater(silencieux: true);
+                File.WriteAllText(chemin, editeur.Text, Encoding.UTF8);
+                string nouveauNom = Path.GetFileName(chemin);
+                if (nouveauNom != _fichierActif) RenommerFichierActif(nouveauNom);
+                _cheminsFichiers[_fichierActif] = chemin;
+                currentFilePath = chemin;
+                CurrentProjectPath = Path.GetDirectoryName(chemin);
+                editeur.SetSavePoint();
+                MarquerModifie(false);
+                _prefs.AjouterRecent(chemin);
+                MettreAJourMenuRecents();
+                MettreAJourAffichageFichiers();
+                Notifier(string.Format(L("msg.enregistre"), _fichierActif));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Journal.Signaler(this, string.Format(L("action.enregistrer"), Path.GetFileName(chemin)), ex);
+                return false;
+            }
+        }
+
+        private void RenommerFichierActif(string nouveauNom)
+        {
+            if (_fichiersProjet.ContainsKey(nouveauNom) && nouveauNom != _fichierActif)
+            {
+                // Un autre fichier du projet porte ce nom : il est remplacé
+                FermerFichier(nouveauNom, demander: false);
+            }
+            string ancien = _fichierActif;
+            _fichiersProjet[nouveauNom] = _fichiersProjet[ancien];
+            _fichiersProjet.Remove(ancien);
+            _cheminsFichiers.Remove(ancien);
+            if (_fichiersModifies.Remove(ancien)) _fichiersModifies.Add(nouveauNom);
+            var onglet = _ongletsVersFichiers.FirstOrDefault(kv => kv.Value == ancien).Key;
+            if (onglet != null) _ongletsVersFichiers[onglet] = nouveauNom;
+            _fichierActif = nouveauNom;
+            MettreAJourTitre();
+        }
+
+        private string NomAlgorithme()
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(editeur.Text, @"^\s*(Algorithme|Algorithm)\s+(\w+)", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Multiline);
+            return m.Success ? m.Groups[2].Value : "algorithme";
+        }
+
+        private void MettreAJourMenuRecents()
+        {
+            fichiersRecentsToolStripMenuItem.DropDownItems.Clear();
+            var existants = _prefs.FichiersRecents.Where(File.Exists).ToList();
+            if (existants.Count == 0)
+            {
+                fichiersRecentsToolStripMenuItem.DropDownItems.Add(new ToolStripMenuItem(L("menu.aucunRecent")) { Enabled = false });
+            }
+            else
+            {
+                int i = 1;
+                foreach (var chemin in existants)
+                {
+                    var item = new ToolStripMenuItem($"&{i++}  {Path.GetFileName(chemin)}") { ToolTipText = chemin };
+                    string c = chemin;
+                    item.Click += (s, e) => OuvrirFichier(c);
+                    fichiersRecentsToolStripMenuItem.DropDownItems.Add(item);
+                }
+                fichiersRecentsToolStripMenuItem.DropDownItems.Add(new ToolStripSeparator());
+                fichiersRecentsToolStripMenuItem.DropDownItems.Add(L("menu.viderRecents"), null, (s, e) =>
+                {
+                    _prefs.FichiersRecents.Clear();
+                    MettreAJourMenuRecents();
+                });
+            }
+            ThemeManager.Appliquer(menuPrincipal);
+        }
+
+        private void ConstruireMenuExemples()
+        {
+            ouvrirUnExempleToolStripMenuItem.DropDownItems.Clear();
+            ouvrirUnExempleToolStripMenuItem.DropDownItems.Add(new ToolStripMenuItem("── " + L("menu.niveauLycee") + " ──") { Enabled = false });
+            foreach (var ex in ExemplesIntegres.Obtenir())
+            {
+                var item = new ToolStripMenuItem(ex.Key);
+                string titre = ex.Key, codeEx = ex.Value;
+                item.Click += (s, e) => OuvrirExemple(titre, codeEx);
+                ouvrirUnExempleToolStripMenuItem.DropDownItems.Add(item);
+            }
+            // Exemples livrés sous forme de fichiers à côté de l'exécutable (dossier Examples)
+            try
+            {
+                string dossier = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Examples");
+                if (Directory.Exists(dossier))
+                {
+                    var fichiers = Directory.GetFiles(dossier, "*.agc").OrderBy(f => f).ToList();
+                    if (fichiers.Count > 0)
+                    {
+                        ouvrirUnExempleToolStripMenuItem.DropDownItems.Add(new ToolStripSeparator());
+                        ouvrirUnExempleToolStripMenuItem.DropDownItems.Add(new ToolStripMenuItem("── " + L("menu.exemplesFichiers") + " ──") { Enabled = false });
+                        foreach (var f in fichiers)
+                        {
+                            string chemin = f;
+                            ouvrirUnExempleToolStripMenuItem.DropDownItems.Add(Path.GetFileNameWithoutExtension(f), null,
+                                (s, e) => OuvrirExempleFichier(chemin));
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) { Journal.Avertir("Liste des exemples", ex); }
+        }
+
+        /// <summary>Ouvre un exemple dans un nouvel onglet (le code en cours n'est plus écrasé).</summary>
+        private void OuvrirExemple(string titre, string code)
+        {
+            RemplacerAccueilSiInutile();
+            string nom = new string(titre.Split('—').Last().Trim().Where(c => char.IsLetterOrDigit(c) || c == ' ' || c == '_' || c == '-').ToArray()).Trim();
+            if (nom.Length == 0) nom = "Exemple";
+            nom += ".agc";
+            if (_fichiersProjet.ContainsKey(nom)) { ChargerFichier(nom); return; }
+            AjouterFichierProjet(nom, code);
+            MarquerModifie(false);
+        }
+
+        private void nouveauToolStripMenuItem_Click(object sender, EventArgs e) => OuvrirNouveauProjet();
+        private void btnNouveau_Click(object sender, EventArgs e) => OuvrirNouveauProjet();
+
+
+        private void MainForm_DragEnter(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy;
+        }
+
+        private void MainForm_DragDrop(object sender, DragEventArgs e)
+        {
+            if (e.Data.GetData(DataFormats.FileDrop) is string[] fichiers)
+                foreach (var f in fichiers.Where(File.Exists)) OuvrirFichier(f);
+        }
+
+        private void quitterToolStripMenuItem_Click(object sender, EventArgs e) => Close();
+
+        #endregion
+
+        #region Exports
+
+        private string TexteConsole => consoleExecution.TexteSortie;
+
+        private bool VerifierCodeNonVide(string titre)
+        {
+            if (!string.IsNullOrWhiteSpace(editeur.Text)) return true;
+            Notification.Afficher(this, L("msg.aucunCodeExport"), Notification.Genre.Avertissement);
+            return false;
+        }
+
+        private void Exporter(string titre, string filtre, string extension, Action<string> ecrire)
+        {
+            if (!VerifierCodeNonVide(titre)) return;
+            using var sfd = new SaveFileDialog
+            {
+                Filter = filtre, Title = titre,
+                FileName = $"{NomAlgorithme()}_{DateTime.Now:yyyyMMdd_HHmmss}{extension}"
             };
-            rtbCode.FontChanged += (s, e) => pnlNbLignes.Invalidate();
+            if (sfd.ShowDialog(this) != DialogResult.OK) return;
+            try
+            {
+                ecrire(sfd.FileName);
+                Notifier(string.Format(L("msg.exporte"), Path.GetFileName(sfd.FileName)));
+                if (MessageBox.Show(this, string.Format(L("msg.exporteOuvrir"), sfd.FileName), titre,
+                        MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(sfd.FileName) { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                Journal.Signaler(this, titre, ex);
+            }
+        }
 
-            // Méthodes utilitaires pour marquer et nettoyer les lignes d'erreur
-            // Elles sont définies ici pour garder la logique proche de l'initialisation
+        private void exporterEnFichierPDFToolStripMenuItem_Click(object sender, EventArgs e) =>
+            Exporter(L("titre.exportPdf"), _estEnAnglais ? "PDF Files (*.pdf)|*.pdf" : "Fichiers PDF (*.pdf)|*.pdf", ".pdf",
+                chemin => ServiceExport.ExporterPdf(editeur.Text, TexteConsole, chemin));
 
-            // ── Aide contextuelle au survol des mots-clés ─────────────────────
-            InitialiserAideContextuelle();
+        private void ExporterLatex_Click(object sender, EventArgs e) =>
+            Exporter(L("titre.exportLatex"), Libelles.Tr("Fichiers LaTeX (*.tex)|*.tex|Tous les fichiers (*.*)|*.*", "LaTeX files (*.tex)|*.tex|All files (*.*)|*.*"), ".tex",
+                chemin => File.WriteAllText(chemin, ServiceExport.GenererLatex(editeur.Text, TexteConsole), Encoding.UTF8));
 
-            // ── Ajout dynamique des menus complémentaires ──────────────────────
-            AjouterMenusComplementaires();
+        private void ExporterHtml_Click(object sender, EventArgs e) =>
+            Exporter(L("titre.exportHtml"), Libelles.Tr("Fichiers HTML (*.html)|*.html|Tous les fichiers (*.*)|*.*", "HTML files (*.html)|*.html|All files (*.*)|*.*"), ".html",
+                chemin => File.WriteAllText(chemin, ServiceExport.GenererHtml(editeur.Text, TexteConsole), Encoding.UTF8));
+
+        private void exporterLeCodeVersUnFichierTexteToolStripMenuItem_Click(object sender, EventArgs e) =>
+            Exporter(L("titre.exportTexte"), _estEnAnglais ? "Text Files (*.txt)|*.txt|All Files (*.*)|*.*" : "Fichiers texte (*.txt)|*.txt|Tous les fichiers (*.*)|*.*", ".txt",
+                chemin => File.WriteAllText(chemin, ServiceExport.GenererTexte(editeur.Text, _estEnAnglais), Encoding.UTF8));
+
+        #endregion
+
+        #region Édition
+
+        /// <summary>Contrôle de texte qui a le focus (éditeur, console, recherche…) pour les commandes Couper/Copier/Coller.</summary>
+        private Control ControleActif()
+        {
+            Control c = ActiveControl;
+            while (c is ContainerControl cc && cc.ActiveControl != null) c = cc.ActiveControl;
+            return c;
+        }
+
+        private void btnUndo_Click(object sender, EventArgs e) { if (ControleActif() is TextBoxBase tb) tb.Undo(); else editeur.Undo(); }
+        private void btnRedo_Click(object sender, EventArgs e) => editeur.Redo();
+
+        private void couperToolStripMenuItem_Click(object sender, EventArgs e) { if (ControleActif() is TextBoxBase tb) tb.Cut(); else editeur.Cut(); }
+        private void copierToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            var c = ControleActif();
+            if (c is TextBoxBase tb) tb.Copy();
+            else if (c is VisionneuseCode v) v.Copy();
+            else editeur.Copy();
+        }
+        private void collerToolStripMenuItem_Click(object sender, EventArgs e) { if (ControleActif() is TextBoxBase tb) tb.Paste(); else editeur.Paste(); }
+        private void selctionnerToolStripMenuItem_Click(object sender, EventArgs e) { if (ControleActif() is TextBoxBase tb) tb.SelectAll(); else editeur.SelectAll(); }
+
+        // Commandes « ligne » de la version 2 (conservées)
+        private void copierLigneCtrlCToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            string ligne = editeur.Lines[editeur.CurrentLine].Text.TrimEnd('\r', '\n');
+            if (ligne.Length > 0) Clipboard.SetText(ligne);
+        }
+
+        private void couperLigneCtrlXToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            copierLigneCtrlCToolStripMenuItem_Click(sender, e);
+            editeur.SupprimerLigne();
+        }
+
+        private void collerLigneCtrlVToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            if (!Clipboard.ContainsText()) return;
+            string texte = Clipboard.GetText().Replace("\r\n", "\n").Replace("\n", "\r\n");
+            if (!texte.EndsWith("\r\n")) texte += "\r\n";
+            editeur.InsertText(editeur.Lines[editeur.CurrentLine].Position, texte);
+        }
+
+        private void dupliquerLigneToolStripMenuItem_Click(object sender, EventArgs e) => editeur.DupliquerLigne();
+        private void reindenterToolStripMenuItem_Click(object sender, EventArgs e) { editeur.Focus(); editeur.Formater(); }
+        private void btnComment_Click(object sender, EventArgs e) => editeur.BasculerCommentaire();
+        private void rechercherToolStripMenuItem_Click(object sender, EventArgs e) => barreRecherche.Ouvrir(false);
+        private void remplacerToolStripMenuItem_Click(object sender, EventArgs e) => barreRecherche.Ouvrir(true);
+
+        private void allerALaLigneToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            string saisie = Microsoft.VisualBasic.Interaction.InputBox(
+                string.Format(L("msg.allerLigne"), editeur.Lines.Count), L("titre.allerLigne"), (editeur.CurrentLine + 1).ToString());
+            if (int.TryParse(saisie, out int ligne)) editeur.AllerA(ligne);
+        }
+
+        private void zoomAvantToolStripMenuItem_Click(object sender, EventArgs e) => editeur.ZoomIn();
+        private void zoomArriereToolStripMenuItem_Click(object sender, EventArgs e) => editeur.ZoomOut();
+        private void zoomDefautToolStripMenuItem_Click(object sender, EventArgs e) => editeur.Zoom = 0;
+
+        private void MettreAJourZoom()
+        {
+            float taille = editeur.TaillePolice + editeur.Zoom;
+            lblZoom.Text = $"{Math.Round(taille / editeur.TaillePolice * 100)} %";
+        }
+
+        private void MettreAJourPosition()
+        {
+            int pos = editeur.CurrentPosition;
+            int ligne = editeur.LineFromPosition(pos);
+            SuivreCurseurStructure();
+            int col = editeur.GetColumn(pos) + 1;
+            string sel = editeur.SelectionEnd > editeur.SelectionStart ? $"  ({editeur.SelectionEnd - editeur.SelectionStart} {L("etat.selection")})" : "";
+            lblPosition.Text = string.Format(L("etat.position"), ligne + 1, col) + sel;
+        }
+
+        private ContextMenuStrip CreerMenuContextuel()
+        {
+            var menu = new ContextMenuStrip();
+            // Corrections proposées pour la ligne du curseur (visibles seulement s'il y en a)
+            var corriger = new ToolStripMenuItem(L("corrigerToolStripMenuItem")) { ShortcutKeyDisplayString = "Ctrl+." };
+            corriger.Click += (s, e) => OuvrirAmpoule();
+            var separateurCorriger = new ToolStripSeparator();
+            menu.Opening += (s, e) =>
+            {
+                bool correctifs = editeur.CorrectifsDeLaLigne().Count > 0;
+                corriger.Visible = separateurCorriger.Visible = correctifs;
+                corriger.Image = Icones.ImageEchelle(Icones.Ampoule, ThemeManager.Courant.Avertissement, 16, DeviceDpi);
+            };
+            menu.Items.Add(corriger);
+            menu.Items.Add(separateurCorriger);
+            menu.Items.Add(new ToolStripMenuItem(L("definitionToolStripMenuItem"), null, (s, e) => editeur.AllerALaDefinition()) { ShortcutKeyDisplayString = "F12" });
+            menu.Items.Add(new ToolStripMenuItem(L("renommerToolStripMenuItem"), null, (s, e) => editeur.DemanderRenommage()) { ShortcutKeyDisplayString = "F2" });
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(L("menu.couper"), null, (s, e) => editeur.Cut());
+            menu.Items.Add(L("menu.copier"), null, (s, e) => editeur.Copy());
+            menu.Items.Add(L("menu.coller"), null, (s, e) => editeur.Paste());
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(L("menu.commenter"), null, (s, e) => editeur.BasculerCommentaire());
+            menu.Items.Add(new ToolStripMenuItem(L("menu.reindenter"), null, (s, e) => editeur.Formater()) { ShortcutKeyDisplayString = "Ctrl+Maj+F" });
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(L("menu.executer"), null, btnTester_Click);
+            menu.Items.Add(new ToolStripMenuItem(L("pointArretToolStripMenuItem"), null, (s, e) => editeur.BasculerPointArret()) { ShortcutKeyDisplayString = "F9" });
+            menu.Items.Add(L("menu.selectionTout"), null, (s, e) => editeur.SelectAll());
+            return menu;
         }
 
         /// <summary>
-        /// Ajoute dynamiquement les éléments de menu qui ne figurent pas dans le Designer :
-        /// exécution pas-à-pas, exports LaTeX/HTML, et exemples intégrés.
+        /// Insère un modèle de code au curseur (boutons de la palette).
+        /// Version 3 : l'indentation de la ligne est respectée, le mot à remplacer est sélectionné,
+        /// et le « ; » qui était ajouté automatiquement en fin d'instruction n'est plus ajouté.
         /// </summary>
-        private void AjouterMenusComplementaires()
+        private void InsererTexte(string texte)
         {
-            try
+            if (string.IsNullOrEmpty(texte)) return;
+            string modele = texte.Replace("\\n", "\n").Replace("\r\n", "\n");
+            if (!modele.Contains('|') && modele.TrimEnd().EndsWith("()")) modele = modele.TrimEnd().Insert(modele.TrimEnd().Length - 1, "|");
+            bool multiLigne = modele.TrimEnd('\n').Contains('\n');
+            if (multiLigne)
             {
-                // ── Menu "Option" : Exécution pas-à-pas ───────────────────────
-                var mnuPasAPas = new ToolStripMenuItem
+                // Les modèles de la version 2 indentent le corps avec 4 espaces : on les convertit en niveaux
+                modele = string.Join("\n", modele.TrimEnd('\n').Split('\n').Select(l => l.StartsWith("    ") ? "\t" + l.Substring(4) : l));
+                // Bloc inséré sur sa propre ligne
+                var ligne = editeur.Lines[editeur.CurrentLine];
+                if (ligne.Text.Trim().Length > 0)
                 {
-                    Name  = "pasAPasToolStripMenuItem",
-                    Text  = "Exécution pas-à-pas (F10)",
-                    ShortcutKeys = Keys.F10,
-                    ShowShortcutKeys = true
-                };
-                mnuPasAPas.Click += PasAPasToolStripMenuItem_Click;
-                optionToolStripMenuItem.DropDownItems.Insert(0, mnuPasAPas);
-                optionToolStripMenuItem.DropDownItems.Insert(1, new ToolStripSeparator());
+                    editeur.GotoPosition(ligne.EndPosition - (ligne.Text.EndsWith("\r\n") ? 2 : ligne.Text.EndsWith("\n") ? 1 : 0));
+                    editeur.InsertText(editeur.CurrentPosition, "\r\n");
+                    editeur.GotoPosition(editeur.CurrentPosition + 2);
+                    editeur.Lines[editeur.CurrentLine].Indentation = ligne.Indentation;
+                    editeur.GotoPosition(editeur.Lines[editeur.CurrentLine].IndentPosition);
+                }
+            }
+            else modele = modele.TrimEnd('\n');
+            editeur.InsererModele(modele);
+        }
 
-                // ── Menu "Fichier" : Ouvrir un exemple ───────────────────────
-                var mnuExemples = new ToolStripMenuItem
-                {
-                    Name = "ouvrirUnExempleToolStripMenuItem",
-                    Text = "Ouvrir un exemple"
-                };
-                // Exemples élèves
-                var cat1 = new ToolStripMenuItem("── Niveau lycée ──") { Enabled = false };
-                mnuExemples.DropDownItems.Add(cat1);
-                foreach (var ex in ObtenirExemplesIntegres())
-                {
-                    var item = new ToolStripMenuItem(ex.Key);
-                    string codeEx = ex.Value;
-                    item.Click += (s, e) =>
+        #endregion
+
+        #region Panneaux
+
+        private void panneauLateralToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            splitPrincipal.Panel1Collapsed = !splitPrincipal.Panel1Collapsed;
+            _lateralReplieAuto = false;   // choix de l'utilisateur : plus de repli / réouverture automatique
+            MettreAJourCochesPanneaux();
+        }
+
+        private void panneauTraductionToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            AfficherPanneauTraduction(splitEditeur.Panel2Collapsed);
+        }
+
+        private void AfficherPanneauTraduction(bool afficher)
+        {
+            splitEditeur.Panel2Collapsed = !afficher;
+            _traductionReplieeAuto = false;
+            if (afficher) panneauTraduction.Traduire(editeur.Text);
+            MettreAJourCochesPanneaux();
+        }
+
+        private void panneauBasToolStripMenuItem_Click(object sender, EventArgs e) => AfficherPanneauBas(splitVertical.Panel2Collapsed);
+
+        private void AfficherPanneauBas(bool afficher)
+        {
+            splitVertical.Panel2Collapsed = !afficher;
+            MettreAJourCochesPanneaux();
+        }
+
+        private void MettreAJourCochesPanneaux()
+        {
+            panneauLateralToolStripMenuItem.Checked = !splitPrincipal.Panel1Collapsed;
+            panneauTraductionToolStripMenuItem.Checked = !splitEditeur.Panel2Collapsed;
+            panneauBasToolStripMenuItem.Checked = !splitVertical.Panel2Collapsed;
+            btnTraduction.Checked = !splitEditeur.Panel2Collapsed;
+        }
+
+        private void lblProblemes_Click(object sender, EventArgs e)
+        {
+            AfficherPanneauBas(true);
+            ongletsBas.Selectionner(_ongletProblemes);
+        }
+
+        private void annotationsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            annotationsToolStripMenuItem.Checked = !annotationsToolStripMenuItem.Checked;
+            editeur.AnnotationsErreurs = annotationsToolStripMenuItem.Checked;
+            if (!editeur.AnnotationsErreurs) editeur.AnnotationClearAll();
+        }
+
+        private void analyseDirectToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            _prefs.AnalyseEnDirect = analyseDirectToolStripMenuItem.Checked = !analyseDirectToolStripMenuItem.Checked;
+            if (_prefs.AnalyseEnDirect) DemanderAnalyse(0); else { editeur.EffacerDiagnostics(); panneauProblemes.Vider(); }
+        }
+
+        /// <summary>Message temporaire dans la barre d'état (remplace les boîtes « Fichier enregistré ! »).</summary>
+        private void Notifier(string message)
+        {
+            lblMessage.Text = message;
+            _minuterieMessage.Stop();
+            _minuterieMessage.Start();
+        }
+
+        private readonly Timer _minuterieMessage = new Timer { Interval = 6000 };
+
+        private void MettreAJourCompteurs()
+        {
+            var t = ThemeManager.Courant;
+            int erreurs = panneauProblemes.NbErreurs, avert = panneauProblemes.NbAvertissements;
+            lblProblemes.Text = $"{erreurs} {(erreurs > 1 ? L("etat.erreurs") : L("etat.erreur"))}   {avert} {(avert > 1 ? L("etat.avertissements") : L("etat.avertissement"))}";
+            lblProblemes.Image = Icones.Image(erreurs > 0 ? Icones.Erreur : avert > 0 ? Icones.Avertissement : Icones.Info,
+                _executionEnCours ? Color.White : erreurs > 0 ? t.Erreur : avert > 0 ? t.Avertissement : t.TexteSecondaire, 14);
+            if (_ongletProblemes != null)
+                ongletsBas.DefinirBadge(_ongletProblemes, erreurs + avert > 0 ? (erreurs + avert).ToString() : null,
+                    erreurs > 0 ? t.Erreur : avert > 0 ? (Color?)t.Avertissement : null);
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            switch (keyData)
+            {
+                case Keys.Escape when barreRecherche.Visible:
+                    barreRecherche.Fermer(); return true;
+                case Keys.Escape when EnPresentation:
+                    BasculerPresentation(); return true;
+                case Keys.Escape when _pageAccueil != null && _pageAccueil.Visible:
+                    AfficherAccueil(false); return true;
+                case Keys.Control | Keys.Oemplus:
+                case Keys.Control | Keys.Add:
+                    editeur.ZoomIn(); return true;
+                case Keys.Control | Keys.OemMinus:
+                case Keys.Control | Keys.Subtract:
+                    editeur.ZoomOut(); return true;
+                case Keys.Control | Keys.W:
+                    if (!string.IsNullOrEmpty(_fichierActif)) FermerFichier(_fichierActif, true);
+                    return true;
+                case Keys.Control | Keys.Tab:
+                    if (_fichiersProjet.Count > 1)
                     {
-                        if (string.IsNullOrWhiteSpace(rtbCode.Text) ||
-                            MessageBox.Show("Remplacer le code actuel par l'exemple ?", "Ouvrir un exemple",
-                                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-                        {
-                            rtbCode.Text = codeEx;
-                        }
-                    };
-                    mnuExemples.DropDownItems.Add(item);
-                }
-                // Insérer avant le séparateur qui précède "Quitter"
-                int sepIdx = -1;
-                for (int i = 0; i < fichierToolStripMenuItem.DropDownItems.Count; i++)
-                {
-                    if (fichierToolStripMenuItem.DropDownItems[i] is ToolStripSeparator)
-                    { sepIdx = i; break; }
-                }
-                if (sepIdx >= 0) fichierToolStripMenuItem.DropDownItems.Insert(sepIdx, mnuExemples);
-                else fichierToolStripMenuItem.DropDownItems.Add(mnuExemples);
-
-                // ── Menu "Fichier" : Exports LaTeX et HTML ───────────────────
-                var mnuLatex = new ToolStripMenuItem { Name = "exportLatexToolStripMenuItem", Text = "Exporter en LaTeX (.tex)" };
-                mnuLatex.Click += ExporterLatex_Click;
-                var mnuHtml = new ToolStripMenuItem { Name = "exportHtmlToolStripMenuItem", Text = "Exporter en HTML autonome (.html)" };
-                mnuHtml.Click += ExporterHtml_Click;
-
-                // Insérer après l'export PDF existant
-                int pdfIdx = -1;
-                for (int i = 0; i < fichierToolStripMenuItem.DropDownItems.Count; i++)
-                {
-                    if (fichierToolStripMenuItem.DropDownItems[i].Name == "exporterEnFichierPDFToolStripMenuItem")
-                    { pdfIdx = i; break; }
-                }
-                if (pdfIdx >= 0)
-                {
-                    fichierToolStripMenuItem.DropDownItems.Insert(pdfIdx + 1, mnuHtml);
-                    fichierToolStripMenuItem.DropDownItems.Insert(pdfIdx + 1, mnuLatex);
-                }
-                else
-                {
-                    fichierToolStripMenuItem.DropDownItems.Add(mnuLatex);
-                    fichierToolStripMenuItem.DropDownItems.Add(mnuHtml);
-                }
+                        var noms = _fichiersProjet.Keys.ToList();
+                        ChargerFichier(noms[(noms.IndexOf(_fichierActif) + 1) % noms.Count]);
+                    }
+                    return true;
             }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[MainForm] AjouterMenusComplementaires: {ex.Message}");
-            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
-        private void AppliquerLangueImmediatement()
-        {
-            try
-            {
-                // 🔥 FORCER L'APPLICATION DE LA LANGUE SANS ATTENDRE LES ÉVÉNEMENTS
-                _estEnAnglais = false; // Français par défaut au démarrage
-                AppliquerLangue();
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Erreur application langue immédiate: {ex.Message}");
-            }
-        }
-        #region methode ajouter variables et structure
+        #endregion
+
+        #region Variables et structures déclarées (IAutoCompletionProvider)
+
+        public List<string> GetNomsVariables() => _variablesDeclarees;
+        public List<string> GetNomsStructures() => _structuresDeclarees;
+        public Dictionary<string, List<string>> GetChampsStructures() => _champsStructures;
+
         public void AjouterVariable(string nomVariable)
         {
-            if (!_variablesDeclarees.Contains(nomVariable))
-            {
-                _variablesDeclarees.Add(nomVariable);
-            }
+            if (!_variablesDeclarees.Contains(nomVariable)) _variablesDeclarees.Add(nomVariable);
         }
 
         public void AjouterStructure(string nomStructure, Dictionary<string, string> champs)
         {
-            if (!_structuresDeclarees.Contains(nomStructure))
-            {
-                _structuresDeclarees.Add(nomStructure);
-                _champsStructures[nomStructure] = champs.Keys.ToList();
-            }
+            if (_structuresDeclarees.Contains(nomStructure)) return;
+            _structuresDeclarees.Add(nomStructure);
+            _champsStructures[nomStructure] = champs.Keys.ToList();
         }
 
         public void ViderElementsDeclares()
@@ -732,2532 +1218,30 @@ namespace AlgoCraft_version_2._0
             _champsStructures.Clear();
         }
 
-        // Met en évidence une ligne avec une erreur et affiche la correction juste en dessous
-        private void MarkErrorLine(int lineIndex, string message)
-        {
-            if (lineIndex < 0) return;
-
-            try
-            {
-                // Si déjà marquée, mettre à jour le message
-                if (_labelsCorrections.ContainsKey(lineIndex))
-                {
-                    _labelsCorrections[lineIndex].Text = message;
-                    return;
-                }
-
-                int start = rtbCode.GetFirstCharIndexFromLine(lineIndex);
-                if (start < 0) return;
-
-                string[] lines = rtbCode.Lines;
-                if (lineIndex >= lines.Length) return;
-
-                int length = lines[lineIndex].Length;
-
-                // Sauvegarder sélection actuelle
-                int selStart = rtbCode.SelectionStart;
-                int selLength = rtbCode.SelectionLength;
-
-                // Appliquer le surlignage et la couleur
-                rtbCode.SelectionStart = start;
-                rtbCode.SelectionLength = length;
-                rtbCode.SelectionBackColor = Color.LightPink;
-                rtbCode.SelectionColor = Color.DarkRed;
-                rtbCode.SelectionFont = new Font(rtbCode.Font, FontStyle.Underline);
-
-                // Restaurer la sélection utilisateur
-                rtbCode.SelectionStart = selStart;
-                rtbCode.SelectionLength = selLength;
-
-                // Calculer la position pour placer la label de correction
-                var pos = rtbCode.GetPositionFromCharIndex(start);
-                int x = rtbCode.Left + pos.X;
-                int y = rtbCode.Top + pos.Y + (int)rtbCode.Font.GetHeight() + 2;
-
-                var lbl = new Label();
-                lbl.AutoSize = true;
-                lbl.Text = message;
-                lbl.BackColor = Color.FromArgb(255, 250, 210); // light golden
-                lbl.ForeColor = Color.DarkRed;
-                lbl.BorderStyle = BorderStyle.FixedSingle;
-                lbl.Font = new Font(rtbCode.Font.FontFamily, rtbCode.Font.Size - 1, FontStyle.Regular);
-                lbl.Location = new Point(x, y);
-                lbl.Padding = new Padding(3);
-
-                // Ajouter au même parent que rtbCode pour s'aligner correctement
-                rtbCode.Parent.Controls.Add(lbl);
-                lbl.BringToFront();
-
-                _labelsCorrections[lineIndex] = lbl;
-            }
-            catch
-            {
-                // Ne pas empêcher l'exécution en cas d'erreur d'affichage
-            }
-        }
-
-        // Supprime tous les surlignages et labels de correction
-        private void ClearErrorHighlights()
-        {
-            try
-            {
-                // Réinitialiser le format des lignes marquées
-                foreach (var kv in _labelsCorrections.ToList())
-                {
-                    int lineIndex = kv.Key;
-                    if (lineIndex < 0) continue;
-                    int start = rtbCode.GetFirstCharIndexFromLine(lineIndex);
-                    if (start < 0) continue;
-                    string[] lines = rtbCode.Lines;
-                    if (lineIndex >= lines.Length) continue;
-                    int length = lines[lineIndex].Length;
-
-                    int selStart = rtbCode.SelectionStart;
-                    int selLength = rtbCode.SelectionLength;
-
-                    rtbCode.SelectionStart = start;
-                    rtbCode.SelectionLength = length;
-                    rtbCode.SelectionBackColor = rtbCode.BackColor;
-                    rtbCode.SelectionColor = rtbCode.ForeColor;
-                    rtbCode.SelectionFont = rtbCode.Font;
-
-                    rtbCode.SelectionStart = selStart;
-                    rtbCode.SelectionLength = selLength;
-
-                    // Retirer le label
-                    var lbl = kv.Value;
-                    if (lbl != null && lbl.Parent != null)
-                    {
-                        lbl.Parent.Controls.Remove(lbl);
-                        lbl.Dispose();
-                    }
-                }
-
-                _labelsCorrections.Clear();
-            }
-            catch
-            {
-            }
-        }
-        #endregion
-
-        #region Gestion des Thèmes
-        private void AppliquerTheme(Color backColor, Color textColor)
-        {
-            Control[] allControls = { rtbConsole,  panelNomProjet, pnlBoucles, menuStrip_onglets_1, pnlProcedFonction, pnlFontionMath, gpbBoucles, gpbiteration, pnl_Boucle_Prod_Fonc, pnlAll1, pnlAll2 };
-
-            foreach (var ctrl in allControls)
-            {
-                ctrl.BackColor = backColor;
-                ctrl.ForeColor = textColor;
-            }
-
-            // MenuStrip DropDown
-            ToolStripMenuItem[] menus = { fichierToolStripMenuItem, editionToolStripMenuItem, traductionToolStripMenuItem, activerLeModeSombreToolStripMenuItem,
-                                 aideToolStripMenuItem,optionToolStripMenuItem,langueToolStripMenuItem };
-
-            foreach (var menu in menus)
-            {
-                menu.DropDown.BackColor = backColor;
-                menu.DropDown.ForeColor = textColor;
-            }
-
-            // Mettre à jour le fond du panel de numérotation
-            pnlNbLignes.BackColor = rtbCode.BackColor;
-        }
-
-        private void button(Color backColor, Color textColor)
-        {
-            Control[] allControls = { btnTester, btnEcrire, btnLire, btnAffectation, btnSi, btnSi_Sinon, btnCommentaire, btnTanque, btnRepeter, btnPour, btnAbsolu, btnCaree, btnCos, btnSin, btnTan, btnMAx, btnMin, btnFonction, btnProcedure, btnPow };
-
-            foreach (var ctrl in allControls)
-            {
-                ctrl.BackColor = backColor;
-                ctrl.ForeColor = textColor;
-            }
-        }
-
-        private void blueNightToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            rtbCode.ForeColor = Color.White;
-            AppliquerTheme(Color.FromArgb(3, 9, 39), Color.White);
-            button(Color.FromArgb(13, 19, 49), Color.White);
-
-            // 🔥 METTRE À JOUR LE THÈME GLOBAL
-            ThemeManager.AppliquerThemeBlueNight();
-        }
-
-        private void BlackToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            rtbCode.ForeColor = Color.White;
-            AppliquerTheme(Color.FromArgb(36, 41, 46), Color.White);
-            button(Color.FromArgb(46, 51, 56), Color.White);
-
-            // 🔥 METTRE À JOUR LE THÈME GLOBAL
-            ThemeManager.AppliquerThemeDark();
-        }
-
-        private void whiteToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            rtbCode.BackColor = Color.White;
-            rtbCode.ForeColor = Color.Black;
-
-            rtbConsole.BackColor = Color.White;
-            rtbConsole.ForeColor = Color.Black;
-
-            rtbErreur.BackColor = Color.White;
-            rtbErreur.ForeColor = Color.Red;
-
-            ThemeDefaut(Color.FromArgb(153, 180, 209), Color.Black);
-            button(Color.FromArgb(153, 180, 209), Color.Black);
-
-            // 🔥 METTRE À JOUR LE THÈME GLOBAL
-            ThemeManager.AppliquerThemeWhite();
-        }
-
-        private void AppliquerThemeWhite()
-        {
-            rtbCode.BackColor = Color.White;
-            rtbCode.ForeColor = Color.Black;
-
-            rtbConsole.BackColor = Color.White;
-            rtbConsole.ForeColor = Color.Black;
-
-            rtbErreur.BackColor = Color.White;
-            rtbErreur.ForeColor = Color.Red;
-
-            ThemeDefaut(Color.FromArgb(153, 180, 209), Color.Black);
-            button(Color.FromArgb(153, 180, 209), Color.Black);
-
-            // 🔥 METTRE À JOUR LE THÈME GLOBAL
-            ThemeManager.AppliquerThemeWhite();
-        }
-
-        private void ThemeDefaut(Color backColor, Color textColor)
-        {
-            rtbConsole.BackColor = Color.White;
-            panelNomProjet.BackColor = Color.White;
-            pnlProcedFonction.BackColor = Color.White;
-            pnlFontionMath.BackColor = Color.White;
-            gpbBoucles.BackColor = Color.White;
-            gpbiteration.BackColor = Color.White;
-            pnlBoucles.BackColor = Color.White;
-            pnl_Boucle_Prod_Fonc.BackColor = Color.White;
-            menuStrip_onglets_1.BackColor = Color.White;
-            menuStrip_onglets_1.ForeColor = Color.Black;
-            Control[] allControls = { pnlBoucles,  pnlAll1, pnlAll2 };
-
-            foreach (var ctrl in allControls)
-            {
-                ctrl.BackColor = backColor;
-                ctrl.ForeColor = textColor;
-            }
-
-            ToolStripMenuItem[] menus = { fichierToolStripMenuItem, editionToolStripMenuItem,
-                                 traductionToolStripMenuItem, activerLeModeSombreToolStripMenuItem,
-                                 aideToolStripMenuItem,optionToolStripMenuItem,langueToolStripMenuItem };
-
-            foreach (var menu in menus)
-            {
-                menu.DropDown.BackColor = backColor;
-                menu.DropDown.ForeColor = textColor;
-            }
-
-            pnlNbLignes.BackColor = rtbCode.BackColor;
-        }
-        #endregion
-
-        #region Barre de contrôle fenêtre
-        private void btnReduire_Click(object sender, EventArgs e) => this.WindowState = FormWindowState.Minimized;
-
-        private void btnAgrandir_Click(object sender, EventArgs e)
-        {
-            if (!estAgrandie)
-            {
-                this.Size = new Size(1920, 1200);
-                this.Location = Screen.PrimaryScreen.WorkingArea.Location;
-                this.CenterToScreen();
-                estAgrandie = true;
-            }
-            else
-            {
-                this.Size = new Size(1200, 705);
-                this.CenterToScreen();
-                estAgrandie = false;
-            }
-        }
-
-        private void btnFermer_Click(object sender, EventArgs e)
-        {
-            if (MessageBox.Show("Voulez-vous vraiment quitter l'application ?", "Quitter",
-                                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-            {
-                Application.Exit();
-            }
-        }
-        #endregion
-
-        #region Menu Fichier
-        private void ouvrirToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            OpenFileDialog ofd = new OpenFileDialog();
-            ofd.Filter = "Fichiers AlgoCraft (*.agc)|*.agc";
-            if (ofd.ShowDialog() == DialogResult.OK)
-            {
-                try
-                {
-                    string code = File.ReadAllText(ofd.FileName);
-                    string nomFichier = Path.GetFileName(ofd.FileName); // 🔥 RÉCUPÉRER LE NOM DU FICHIER
-
-                    // 🔥 AJOUTER LE FICHIER AU PROJET
-                    AjouterFichierProjet(nomFichier, code);
-
-                    // 🔥 METTRE À JOUR LE CHEMIN DU PROJET
-                    CurrentProjectPath = Path.GetDirectoryName(ofd.FileName);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Erreur lors du chargement du fichier : " + ex.Message);
-                }
-            }
-        }
-
-        private void enregistrerToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            if (!string.IsNullOrEmpty(_fichierActif))
-            {
-                // 🔥 SAUVEGARDER LE FICHIER ACTUEL
-                _fichiersProjet[_fichierActif] = rtbCode.Text;
-                SauvegarderFichier(_fichierActif, rtbCode.Text);
-                MessageBox.Show("Fichier enregistré !");
-            }
-            else
-            {
-                EnregistrerSous();
-            }
-        }
-
-        private void SauvegarderFichier(string nomFichier, string contenu)
-        {
-            try
-            {
-                if (!string.IsNullOrEmpty(CurrentProjectPath))
-                {
-                    string cheminComplet = Path.Combine(CurrentProjectPath, nomFichier);
-                    File.WriteAllText(cheminComplet, contenu, Encoding.UTF8);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Erreur lors de la sauvegarde du fichier {nomFichier} : {ex.Message}",
-                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-        }
-
-        private void enregistrerSousToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            EnregistrerSous();
-        }
-
-        private void quitterToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            if (MessageBox.Show("Voulez-vous vraiment quitter l'application ?", "Quitter",
-                              MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-            {
-                Application.Exit();
-            }
-        }
-
-        private void exporterEnFichierPDFToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-
-            try
-            {
-                if (string.IsNullOrWhiteSpace(rtbCode.Text))
-                {
-                    MessageBox.Show(
-                        _estEnAnglais ? "No code to export!" : "Aucun code à exporter !",
-                        _estEnAnglais ? "Export PDF" : "Export PDF",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
-                    return;
-                }
-
-                using (SaveFileDialog sfd = new SaveFileDialog())
-                {
-                    sfd.Filter = _estEnAnglais ? "PDF Files (*.pdf)|*.pdf" : "Fichiers PDF (*.pdf)|*.pdf";
-                    sfd.Title = _estEnAnglais ? "Export to PDF" : "Exporter en PDF";
-                    sfd.FileName = $"AlgoCraft_Export_{DateTime.Now:yyyyMMdd_HHmmss}.pdf";
-
-                    if (sfd.ShowDialog() == DialogResult.OK)
-                    {
-                        ExporterVersPDF(rtbCode.Text, sfd.FileName);
-
-                        MessageBox.Show(
-                            _estEnAnglais ? $"PDF successfully exported to:\n{sfd.FileName}" : $"PDF exporté avec succès vers :\n{sfd.FileName}",
-                            _estEnAnglais ? "Success" : "Succès",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Information
-                        );
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    _estEnAnglais ? $"Error exporting PDF: {ex.Message}" : $"Erreur lors de l'export PDF : {ex.Message}",
-                    _estEnAnglais ? "Error" : "Erreur",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
-            }
-        }
-
-        // ══════════════════════════════════════════════════════════════════════
-        // EXPORT PDF — implémentation réelle avec iTextSharp
-        // ══════════════════════════════════════════════════════════════════════
-        private void ExporterVersPDF(string code, string filePath)
-        {
-            using (var fs = new FileStream(filePath, FileMode.Create, FileAccess.Write))
-            {
-                var doc = new iTextSharp.text.Document(iTextSharp.text.PageSize.A4, 40f, 40f, 50f, 50f);
-                var writer = iTextSharp.text.pdf.PdfWriter.GetInstance(doc, fs);
-                doc.Open();
-
-                // ── En-tête ───────────────────────────────────────────────────
-                var fontTitre  = iTextSharp.text.FontFactory.GetFont(iTextSharp.text.FontFactory.HELVETICA_BOLD, 16f, iTextSharp.text.BaseColor.DARK_GRAY);
-                var fontMeta   = iTextSharp.text.FontFactory.GetFont(iTextSharp.text.FontFactory.HELVETICA, 9f,  iTextSharp.text.BaseColor.GRAY);
-                var fontCode   = iTextSharp.text.FontFactory.GetFont(iTextSharp.text.FontFactory.COURIER, 9.5f, iTextSharp.text.BaseColor.BLACK);
-                var fontNumero = iTextSharp.text.FontFactory.GetFont(iTextSharp.text.FontFactory.COURIER, 8f,   iTextSharp.text.BaseColor.GRAY);
-
-                doc.Add(new iTextSharp.text.Paragraph("AlgoCraft — Algorithme", fontTitre));
-                doc.Add(new iTextSharp.text.Paragraph(
-                    $"Exporté le {DateTime.Now:dddd dd MMMM yyyy à HH:mm}",
-                    fontMeta));
-                doc.Add(new iTextSharp.text.Chunk(iTextSharp.text.Chunk.NEWLINE));
-
-                // ── Table : numéros de ligne + code ───────────────────────────
-                var table = new iTextSharp.text.pdf.PdfPTable(2);
-                table.WidthPercentage = 100f;
-                table.SetWidths(new float[] { 5f, 95f });
-                table.DefaultCell.Border = iTextSharp.text.Rectangle.NO_BORDER;
-
-                string[] lignes = code.Replace("\r\n", "\n").Replace("\r", "\n").Split('\n');
-                for (int i = 0; i < lignes.Length; i++)
-                {
-                    var cellNum  = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase((i + 1).ToString(), fontNumero));
-                    cellNum.Border = iTextSharp.text.Rectangle.NO_BORDER;
-                    cellNum.HorizontalAlignment = iTextSharp.text.Element.ALIGN_RIGHT;
-                    cellNum.PaddingRight = 6f;
-                    cellNum.BackgroundColor = new iTextSharp.text.BaseColor(245, 245, 245);
-
-                    var cellCode = new iTextSharp.text.pdf.PdfPCell(new iTextSharp.text.Phrase(lignes[i], fontCode));
-                    cellCode.Border = iTextSharp.text.Rectangle.NO_BORDER;
-                    cellCode.BackgroundColor = (i % 2 == 0)
-                        ? iTextSharp.text.BaseColor.WHITE
-                        : new iTextSharp.text.BaseColor(250, 250, 255);
-
-                    table.AddCell(cellNum);
-                    table.AddCell(cellCode);
-                }
-                doc.Add(table);
-
-                // ── Résultats de la console (si disponibles) ──────────────────
-                string resultat = rtbConsole.Text.Trim();
-                if (!string.IsNullOrEmpty(resultat))
-                {
-                    doc.Add(new iTextSharp.text.Chunk(iTextSharp.text.Chunk.NEWLINE));
-                    var fontSec = iTextSharp.text.FontFactory.GetFont(iTextSharp.text.FontFactory.HELVETICA_BOLD, 11f, iTextSharp.text.BaseColor.DARK_GRAY);
-                    doc.Add(new iTextSharp.text.Paragraph("Résultats d'exécution :", fontSec));
-                    doc.Add(new iTextSharp.text.Paragraph(resultat, fontCode));
-                }
-
-                doc.Close();
-            }
-        }
-
-        // ══════════════════════════════════════════════════════════════════════
-        // EXPORT LaTeX
-        // ══════════════════════════════════════════════════════════════════════
-        private void ExporterLatex_Click(object sender, EventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(rtbCode.Text))
-            {
-                MessageBox.Show("Aucun code à exporter !", "Export LaTeX", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            using (var sfd = new SaveFileDialog())
-            {
-                sfd.Filter   = "Fichiers LaTeX (*.tex)|*.tex|Tous les fichiers (*.*)|*.*";
-                sfd.Title    = "Exporter en LaTeX";
-                sfd.FileName = $"AlgoCraft_{DateTime.Now:yyyyMMdd_HHmmss}.tex";
-                if (sfd.ShowDialog() != DialogResult.OK) return;
-                try
-                {
-                    File.WriteAllText(sfd.FileName, GenererLatex(rtbCode.Text), System.Text.Encoding.UTF8);
-                    MessageBox.Show($"LaTeX exporté avec succès :\n{sfd.FileName}", "Succès",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Erreur lors de l'export LaTeX : {ex.Message}", "Erreur",
-                        MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-        }
-
-        private string GenererLatex(string code)
-        {
-            var sb = new StringBuilder();
-            sb.AppendLine(@"\documentclass[a4paper,11pt]{article}");
-            sb.AppendLine(@"\usepackage[utf8]{inputenc}");
-            sb.AppendLine(@"\usepackage[T1]{fontenc}");
-            sb.AppendLine(@"\usepackage[french]{babel}");
-            sb.AppendLine(@"\usepackage{listings}");
-            sb.AppendLine(@"\usepackage{xcolor}");
-            sb.AppendLine(@"\usepackage{geometry}");
-            sb.AppendLine(@"\geometry{margin=2.5cm}");
-            sb.AppendLine();
-            sb.AppendLine(@"\lstdefinelanguage{AlgoCraft}{");
-            sb.AppendLine(@"  morekeywords={Algorithme,Variables,Debut,Fin,Si,Alors,Sinon,FinSi,");
-            sb.AppendLine(@"    TantQue,Faire,FinTantQue,Pour,Pas,FinPour,Repeter,Jusqua,");
-            sb.AppendLine(@"    Ecrire,Lire,Fonction,Procedure,Retourner,entier,reel,chaine,booleen,");
-            sb.AppendLine(@"    Vrai,Faux,et,ou,non,mod,div},");
-            sb.AppendLine(@"  sensitive=false,");
-            sb.AppendLine(@"  morecomment=[l]{//},");
-            sb.AppendLine(@"  morestring=[b]"",");
-            sb.AppendLine(@"}");
-            sb.AppendLine(@"\lstset{");
-            sb.AppendLine(@"  language=AlgoCraft,");
-            sb.AppendLine(@"  basicstyle=\ttfamily\small,");
-            sb.AppendLine(@"  keywordstyle=\bfseries\color{blue!70!black},");
-            sb.AppendLine(@"  commentstyle=\itshape\color{gray},");
-            sb.AppendLine(@"  stringstyle=\color{orange!80!black},");
-            sb.AppendLine(@"  numbers=left, numberstyle=\tiny\color{gray},");
-            sb.AppendLine(@"  frame=single, breaklines=true, showstringspaces=false,");
-            sb.AppendLine(@"  literate={é}{\'e}1 {è}{\`e}1 {ê}{\^e}1 {à}{\`a}1 {â}{\^a}1");
-            sb.AppendLine(@"           {ù}{\`u}1 {û}{\^u}1 {î}{\^i}1 {ô}{\^o}1 {ç}{\c{c}}1");
-            sb.AppendLine(@"           {É}{\'E}1 {È}{\`E}1 {À}{\`A}1,");
-            sb.AppendLine(@"}");
-            sb.AppendLine();
-            sb.AppendLine(@"\begin{document}");
-            sb.AppendLine(@"\begin{center}");
-            sb.AppendLine(@"  {\Large\bfseries AlgoCraft --- Algorithme}\\[0.5em]");
-            sb.AppendLine($@"  \textit{{Exporté le {DateTime.Now:dd/MM/yyyy à HH:mm}}}");
-            sb.AppendLine(@"\end{center}");
-            sb.AppendLine(@"\vspace{1em}");
-            sb.AppendLine(@"\begin{lstlisting}");
-            sb.AppendLine(code);
-            sb.AppendLine(@"\end{lstlisting}");
-
-            string resultat = rtbConsole.Text.Trim();
-            if (!string.IsNullOrEmpty(resultat))
-            {
-                sb.AppendLine();
-                sb.AppendLine(@"\subsection*{Résultats d'exécution}");
-                sb.AppendLine(@"\begin{lstlisting}[language={},basicstyle=\ttfamily\small,frame=single]");
-                sb.AppendLine(resultat);
-                sb.AppendLine(@"\end{lstlisting}");
-            }
-
-            sb.AppendLine(@"\end{document}");
-            return sb.ToString();
-        }
-
-        // ══════════════════════════════════════════════════════════════════════
-        // EXPORT HTML autonome
-        // ══════════════════════════════════════════════════════════════════════
-        private void ExporterHtml_Click(object sender, EventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(rtbCode.Text))
-            {
-                MessageBox.Show("Aucun code à exporter !", "Export HTML", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            using (var sfd = new SaveFileDialog())
-            {
-                sfd.Filter   = "Fichiers HTML (*.html)|*.html|Tous les fichiers (*.*)|*.*";
-                sfd.Title    = "Exporter en HTML autonome";
-                sfd.FileName = $"AlgoCraft_{DateTime.Now:yyyyMMdd_HHmmss}.html";
-                if (sfd.ShowDialog() != DialogResult.OK) return;
-                try
-                {
-                    File.WriteAllText(sfd.FileName, GenererHtml(rtbCode.Text), System.Text.Encoding.UTF8);
-                    MessageBox.Show($"HTML exporté avec succès :\n{sfd.FileName}", "Succès",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Erreur lors de l'export HTML : {ex.Message}", "Erreur",
-                        MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-        }
-
-        private string GenererHtml(string code)
-        {
-            string EscHtml(string s) => s
-                .Replace("&", "&amp;")
-                .Replace("<", "&lt;")
-                .Replace(">", "&gt;")
-                .Replace("\"", "&quot;");
-
-            // Coloration syntaxique simple côté HTML
-            string ColoreCode(string ligne)
-            {
-                var mots_cles = new[]
-                {
-                    "Algorithme","Variables","Debut","Fin","Si","Alors","Sinon","FinSi",
-                    "TantQue","Tant que","Faire","FinTantQue","Pour","Pas","FinPour",
-                    "Repeter","Jusqua","Ecrire","Lire","Fonction","Procedure","Retourner",
-                    "entier","reel","chaine","booleen","Vrai","Faux","et","ou","non","mod","div"
-                };
-                string result = EscHtml(ligne);
-                foreach (var mot in mots_cles)
-                {
-                    result = Regex.Replace(result,
-                        $@"\b{Regex.Escape(EscHtml(mot))}\b",
-                        $@"<span class=""kw"">{EscHtml(mot)}</span>",
-                        RegexOptions.IgnoreCase);
-                }
-                // Commentaires //
-                int slashIdx = result.IndexOf("//");
-                if (slashIdx >= 0)
-                    result = result.Substring(0, slashIdx) +
-                             $@"<span class=""comment"">{result.Substring(slashIdx)}</span>";
-                return result;
-            }
-
-            string resultat = rtbConsole.Text.Trim();
-            var sbLines = new StringBuilder();
-            int lineNum = 1;
-            foreach (var ligne in code.Replace("\r\n", "\n").Replace("\r", "\n").Split('\n'))
-            {
-                sbLines.AppendLine(
-                    $@"<tr><td class=""ln"">{lineNum++}</td><td>{ColoreCode(ligne)}</td></tr>");
-            }
-
-            return $@"<!DOCTYPE html>
-<html lang=""fr"">
-<head>
-<meta charset=""UTF-8""/>
-<meta name=""viewport"" content=""width=device-width, initial-scale=1.0""/>
-<title>AlgoCraft — Algorithme</title>
-<style>
-  body {{ font-family: 'Segoe UI', sans-serif; background:#1e2030; color:#cdd6f4; margin:0; padding:20px; }}
-  h1   {{ color:#89b4fa; border-bottom:2px solid #313244; padding-bottom:8px; }}
-  .meta{{ color:#6c7086; font-size:.85em; margin-bottom:16px; }}
-  .code-block {{ background:#181825; border-radius:8px; overflow:auto; border:1px solid #313244; }}
-  table {{ border-collapse:collapse; width:100%; font-family:'Courier New',monospace; font-size:13px; }}
-  td   {{ padding:2px 8px; vertical-align:top; white-space:pre; }}
-  .ln  {{ color:#45475a; text-align:right; user-select:none; min-width:36px; border-right:1px solid #313244; }}
-  tr:hover td {{ background:#1e2030; }}
-  .kw  {{ color:#89b4fa; font-weight:bold; }}
-  .comment {{ color:#6c7086; font-style:italic; }}
-  .result-block {{ background:#181825; border-radius:8px; padding:12px 16px; margin-top:20px;
-                   border:1px solid #313244; font-family:'Courier New',monospace; white-space:pre-wrap; font-size:13px; }}
-  h2   {{ color:#a6e3a1; }}
-</style>
-</head>
-<body>
-<h1>&#x1F4CB; AlgoCraft — Algorithme</h1>
-<p class=""meta"">Exporté le {DateTime.Now:dddd dd MMMM yyyy à HH:mm}</p>
-<div class=""code-block"">
-<table>
-{sbLines}
-</table>
-</div>
-{(string.IsNullOrEmpty(resultat) ? "" : $@"<h2>Résultats d'exécution</h2><div class=""result-block"">{EscHtml(resultat)}</div>")}
-<p class=""meta"" style=""margin-top:32px"">Généré par <strong>AlgoCraft</strong> — éditeur pédagogique de pseudocode</p>
-</body>
-</html>";
-        }
-
-        // ══════════════════════════════════════════════════════════════════════
-        // AIDE CONTEXTUELLE PAR MOT-CLÉ
-        // ══════════════════════════════════════════════════════════════════════
-        private ToolTip _tooltipAide;
-        private string  _dernierMotSurvole = null;
-
-        private static readonly Dictionary<string, string> _aideContextuelle =
-            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-        {
-            ["Algorithme"]  = "Algorithme <nom>\nDéclare le début de l'algorithme et lui donne son nom.",
-            ["Variables"]   = "Variables\nBloc de déclaration des variables.\nSyntaxe : <nom> : <type>",
-            ["Debut"]       = "Debut\nMarque le début du corps exécutable de l'algorithme.",
-            ["Fin"]         = "Fin\nMarque la fin du corps de l'algorithme.",
-            ["Si"]          = "Si <condition> Alors\n  ...\nSinon\n  ...\nFinSi\n\nStructure conditionnelle. Sinon est facultatif.",
-            ["Alors"]       = "Mot-clé de la structure Si ... Alors ... FinSi.",
-            ["Sinon"]       = "Branche alternative de la structure Si ... Alors ... Sinon ... FinSi.",
-            ["FinSi"]       = "Ferme la structure conditionnelle Si ... Alors ... FinSi.",
-            ["TantQue"]     = "TantQue <condition> Faire\n  ...\nFinTantQue\n\nBoucle tant que la condition est vraie (peut ne pas s'exécuter).",
-            ["Faire"]       = "Mot-clé des boucles TantQue et Pour.",
-            ["FinTantQue"]  = "Ferme la boucle TantQue.",
-            ["Pour"]        = "Pour <var> allant de <début> à <fin> [Pas <pas>] Faire\n  ...\nFinPour\n\nBoucle à nombre d'itérations connu.",
-            ["FinPour"]     = "Ferme la boucle Pour.",
-            ["Repeter"]     = "Repeter\n  ...\nJusqua <condition>\n\nBoucle répétée jusqu'à ce que la condition soit vraie (s'exécute au moins une fois).",
-            ["Jusqua"]      = "Mot-clé final de la boucle Repeter ... Jusqua <condition>.",
-            ["Ecrire"]      = "Ecrire(<valeur>)\nAffiche une valeur à l'écran (sortie standard).",
-            ["Lire"]        = "Lire(<variable>)\nLit une valeur saisie par l'utilisateur et la stocke dans la variable.",
-            ["Fonction"]    = "Fonction <nom>(<param> : <type>) : <typeRetour>\nDébutFonction\n  ...\nFinFonction\n\nDéclare une fonction qui retourne une valeur.",
-            ["Procedure"]   = "Procedure <nom>(<param> : <type>)\nDebutProcedure\n  ...\nFinProcedure\n\nDéclare une procédure (pas de valeur de retour).",
-            ["Retourner"]   = "Retourner(<expression>)\nRetourne une valeur depuis une fonction.",
-            ["entier"]      = "Type entier — nombres entiers relatifs (ex : -3, 0, 42).",
-            ["reel"]        = "Type reel — nombres décimaux (ex : 3.14, -2.7).",
-            ["chaine"]      = "Type chaine — texte entre guillemets (ex : \"Bonjour\").",
-            ["booleen"]     = "Type booleen — valeur logique : Vrai ou Faux.",
-            ["tableau"]     = "tableau[<n>] de <type>\nDéclare un tableau de taille n et de type donné.",
-            ["Vrai"]        = "Constante booléenne — vrai (équivalent à true).",
-            ["Faux"]        = "Constante booléenne — faux (équivalent à false).",
-            ["et"]          = "Opérateur logique ET (les deux conditions doivent être vraies).",
-            ["ou"]          = "Opérateur logique OU (au moins une condition doit être vraie).",
-            ["non"]         = "Opérateur logique NON (négation d'une condition).",
-            ["mod"]         = "Opérateur modulo — reste de la division entière.\nEx : 10 mod 3 = 1",
-            ["div"]         = "Opérateur division entière.\nEx : 10 div 3 = 3",
-        };
-
-        private void InitialiserAideContextuelle()
-        {
-            _tooltipAide = new ToolTip
-            {
-                AutoPopDelay = 8000,
-                InitialDelay = 600,
-                ReshowDelay  = 300,
-                ShowAlways   = true,
-                ToolTipTitle = "Aide AlgoCraft",
-                ToolTipIcon  = ToolTipIcon.Info
-            };
-
-            rtbCode.MouseMove += (s, e) =>
-            {
-                try
-                {
-                    int charIdx = rtbCode.GetCharIndexFromPosition(e.Location);
-                    if (charIdx < 0 || charIdx >= rtbCode.Text.Length) return;
-
-                    // Extraire le mot sous le curseur
-                    string texte = rtbCode.Text;
-                    int debut = charIdx;
-                    while (debut > 0 && (char.IsLetterOrDigit(texte[debut - 1]) || texte[debut - 1] == '_'))
-                        debut--;
-                    int fin = charIdx;
-                    while (fin < texte.Length && (char.IsLetterOrDigit(texte[fin]) || texte[fin] == '_'))
-                        fin++;
-
-                    string mot = texte.Substring(debut, fin - debut);
-                    if (string.IsNullOrWhiteSpace(mot) || mot == _dernierMotSurvole) return;
-                    _dernierMotSurvole = mot;
-
-                    if (_aideContextuelle.TryGetValue(mot, out string aide))
-                        _tooltipAide.SetToolTip(rtbCode, aide);
-                    else
-                        _tooltipAide.SetToolTip(rtbCode, string.Empty);
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"[MainForm] Tooltip aide: {ex.Message}");
-                }
-            };
-        }
-
-        // ══════════════════════════════════════════════════════════════════════
-        // EXÉCUTION PAS-À-PAS
-        // ══════════════════════════════════════════════════════════════════════
-        private void PasAPasToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            string code = rtbCode.Text;
-            if (string.IsNullOrWhiteSpace(code))
-            {
-                MessageBox.Show(
-                    "Le code est vide. Écrivez un algorithme avant de lancer l'exécution pas-à-pas.",
-                    "Pas-à-pas", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            try
-            {
-                // FormPasAPas crée son propre interpréteur — pas de partage d'état
-                var frm = new FormPasAPas(_interpreteur.EstEnAnglais, code, rtbConsole);
-                frm.Show(this);
-                frm.DemarrerExecution();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Impossible d'ouvrir la fenêtre pas-à-pas :\n{ex.Message}",
-                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        // ══════════════════════════════════════════════════════════════════════
-        // EXEMPLES INTÉGRÉS
-        // ══════════════════════════════════════════════════════════════════════
-        private static Dictionary<string, string> ObtenirExemplesIntegres()
-        {
-            return new Dictionary<string, string>
-            {
-                ["eleve_01 — Hello World"] =
-@"Algorithme BonjourMonde
-Variables
-  message : chaine
-Debut
-  message <- ""Bonjour, monde !""
-  Ecrire(message)
-Fin",
-
-                ["eleve_02 — Calcul d'une moyenne"] =
-@"Algorithme MoyenneTroisNotes
-Variables
-  note1, note2, note3, moyenne : reel
-Debut
-  Ecrire(""Entrez la note 1 : "")
-  Lire(note1)
-  Ecrire(""Entrez la note 2 : "")
-  Lire(note2)
-  Ecrire(""Entrez la note 3 : "")
-  Lire(note3)
-  moyenne <- (note1 + note2 + note3) / 3
-  Ecrire(""Moyenne : "")
-  Ecrire(moyenne)
-Fin",
-
-                ["eleve_03 — Maximum de deux nombres"] =
-@"Algorithme MaxDeuxNombres
-Variables
-  a, b : entier
-Debut
-  Ecrire(""Entrez a : "")
-  Lire(a)
-  Ecrire(""Entrez b : "")
-  Lire(b)
-  Si a > b Alors
-    Ecrire(""Le maximum est a = "")
-    Ecrire(a)
-  Sinon
-    Ecrire(""Le maximum est b = "")
-    Ecrire(b)
-  FinSi
-Fin",
-
-                ["eleve_04 — Table de multiplication"] =
-@"Algorithme TableMultiplication
-Variables
-  n, i : entier
-Debut
-  Ecrire(""Entrez un entier n : "")
-  Lire(n)
-  Pour i allant de 1 à 10 Faire
-    Ecrire(n)
-    Ecrire("" x "")
-    Ecrire(i)
-    Ecrire("" = "")
-    Ecrire(n * i)
-  FinPour
-Fin",
-
-                ["eleve_05 — Somme avec TantQue"] =
-@"Algorithme SommeEntiers
-Variables
-  i, n, somme : entier
-Debut
-  Ecrire(""Entrez n : "")
-  Lire(n)
-  somme <- 0
-  i <- 1
-  TantQue i <= n Faire
-    somme <- somme + i
-    i <- i + 1
-  FinTantQue
-  Ecrire(""Somme de 1 à "")
-  Ecrire(n)
-  Ecrire("" = "")
-  Ecrire(somme)
-Fin",
-
-                ["eleve_06 — Factorielle (récursivité)"] =
-@"Algorithme FactorielleRecursive
-Variables
-  n : entier
-
-Fonction factorielle(x : entier) : entier
-DebutFonction
-  Si x <= 1 Alors
-    Retourner(1)
-  Sinon
-    Retourner(x * factorielle(x - 1))
-  FinSi
-FinFonction
-
-Debut
-  Ecrire(""Entrez n : "")
-  Lire(n)
-  Ecrire(""Factorielle("")
-  Ecrire(n)
-  Ecrire("") = "")
-  Ecrire(factorielle(n))
-Fin",
-
-                ["eleve_07 — Tri à bulles"] =
-@"Algorithme TriBulles
-Variables
-  t : tableau[10] d'entier
-  i, j, temp, n : entier
-Debut
-  n <- 10
-  Ecrire(""Entrez 10 entiers :"")
-  Pour i allant de 0 à n-1 Faire
-    Lire(t[i])
-  FinPour
-  Pour i allant de 0 à n-2 Faire
-    Pour j allant de 0 à n-i-2 Faire
-      Si t[j] > t[j+1] Alors
-        temp <- t[j]
-        t[j] <- t[j+1]
-        t[j+1] <- temp
-      FinSi
-    FinPour
-  FinPour
-  Ecrire(""Tableau trié :"")
-  Pour i allant de 0 à n-1 Faire
-    Ecrire(t[i])
-  FinPour
-Fin",
-
-                ["prof_01 — Dichotomie"] =
-@"Algorithme Dichotomie
-Variables
-  a, b, milieu : reel
-  precision : reel
-Debut
-  a <- 0
-  b <- 2
-  precision <- 0.0001
-  TantQue (b - a) > precision Faire
-    milieu <- (a + b) / 2
-    Si milieu * milieu < 2 Alors
-      a <- milieu
-    Sinon
-      b <- milieu
-    FinSi
-  FinTantQue
-  Ecrire(""Racine carrée de 2 ≈ "")
-  Ecrire((a + b) / 2)
-Fin",
-
-                ["prof_02 — Suite de Fibonacci"] =
-@"Algorithme Fibonacci
-Variables
-  n, i, a, b, c : entier
-Debut
-  Ecrire(""Nombre de termes : "")
-  Lire(n)
-  a <- 0
-  b <- 1
-  Ecrire(a)
-  Ecrire(b)
-  Pour i allant de 3 à n Faire
-    c <- a + b
-    Ecrire(c)
-    a <- b
-    b <- c
-  FinPour
-Fin",
-            };
-        }
-
-        private void exporterLeCodeVersUnFichierTexteToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(rtbCode.Text))
-                {
-                    MessageBox.Show(
-                        _estEnAnglais ? "No code to export!" : "Aucun code à exporter !",
-                        _estEnAnglais ? "Export Text" : "Export Texte",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
-                    return;
-                }
-
-                using (SaveFileDialog sfd = new SaveFileDialog())
-                {
-                    sfd.Filter = _estEnAnglais ? "Text Files (*.txt)|*.txt|All Files (*.*)|*.*" : "Fichiers texte (*.txt)|*.txt|Tous les fichiers (*.*)|*.*";
-                    sfd.Title = _estEnAnglais ? "Export to Text File" : "Exporter vers fichier texte";
-                    sfd.FileName = $"AlgoCraft_Code_{DateTime.Now:yyyyMMdd_HHmmss}.txt";
-
-                    if (sfd.ShowDialog() == DialogResult.OK)
-                    {
-                        ExporterVersFichierTexte(rtbCode.Text, sfd.FileName);
-
-                        MessageBox.Show(
-                            _estEnAnglais ? $"Code successfully exported to:\n{sfd.FileName}" : $"Code exporté avec succès vers :\n{sfd.FileName}",
-                            _estEnAnglais ? "Success" : "Succès",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Information
-                        );
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(
-                    _estEnAnglais ? $"Error exporting text file: {ex.Message}" : $"Erreur lors de l'export texte : {ex.Message}",
-                    _estEnAnglais ? "Error" : "Erreur",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
-            }
-        }
-
-        private void ExporterVersFichierTexte(string code, string filePath)
-        {
-            // En-tête du fichier
-            var contenu = new StringBuilder();
-
-            contenu.AppendLine("=".PadRight(60, '='));
-            contenu.AppendLine(_estEnAnglais ? "ALGOCRAFT CODE EXPORT" : "EXPORT CODE ALGOCRAFT");
-            contenu.AppendLine(_estEnAnglais ? $"Export Date: {DateTime.Now:yyyy-MM-dd HH:mm:ss}" : $"Date d'export : {DateTime.Now:yyyy-MM-dd HH:mm:ss}");
-            contenu.AppendLine("=".PadRight(60, '='));
-            contenu.AppendLine();
-
-            // Ajouter le code
-            contenu.AppendLine(_estEnAnglais ? "SOURCE CODE:" : "CODE SOURCE :");
-            contenu.AppendLine("-".PadRight(60, '-'));
-            contenu.AppendLine(code);
-            contenu.AppendLine("-".PadRight(60, '-'));
-            contenu.AppendLine();
-
-            // Informations supplémentaires
-            contenu.AppendLine(_estEnAnglais ? "FILE INFORMATION:" : "INFORMATIONS FICHIER :");
-            contenu.AppendLine(_estEnAnglais ? $"Lines: {rtbCode.Lines.Length}" : $"Lignes : {rtbCode.Lines.Length}");
-            contenu.AppendLine(_estEnAnglais ? $"Characters: {code.Length}" : $"Caractères : {code.Length}");
-            contenu.AppendLine(_estEnAnglais ? $"Language: {(_estEnAnglais ? "English" : "French")}" : $"Langue : {(_estEnAnglais ? "Anglais" : "Français")}");
-
-            File.WriteAllText(filePath, contenu.ToString(), Encoding.UTF8);
-        }
-
-
-        #endregion
-
-
-        #region Copier / Couper / Coller / selectll
-        // Dans MainForm.cs - Vérifiez que vous avez ces méthodes :
-        private void copierLigneCtrlCToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            // Votre code pour copier une ligne
-            int lineIndex = rtbCode.GetLineFromCharIndex(rtbCode.SelectionStart);
-            Clipboard.SetText(rtbCode.Lines[lineIndex]);
-        }
-
-        private void couperLigneCtrlXToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            // Votre code pour couper une ligne
-            int lineIndex = rtbCode.GetLineFromCharIndex(rtbCode.SelectionStart);
-            Clipboard.SetText(rtbCode.Lines[lineIndex]);
-            var lines = rtbCode.Lines.ToList();
-            lines.RemoveAt(lineIndex);
-            rtbCode.Lines = lines.ToArray();
-        }
-
-        private void collerLigneCtrlVToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            // Votre code pour coller une ligne
-            int lineIndex = rtbCode.GetLineFromCharIndex(rtbCode.SelectionStart);
-            var lines = rtbCode.Lines.ToList();
-            if (Clipboard.ContainsText())
-            {
-                string[] clipboardLines = Clipboard.GetText().Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
-                lines.InsertRange(lineIndex, clipboardLines);
-                rtbCode.Lines = lines.ToArray();
-            }
-        }
-
-        private void selctionnerToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            // Votre code pour sélectionner tout
-            rtbCode.SelectAll();
-        }
-        #endregion
-
-        #region Gestion des fichiers .agc
-        private void EnregistrerSous()
-        {
-            SaveFileDialog sfd = new SaveFileDialog();
-            sfd.Filter = "Fichiers AlgoCraft (*.agc)|*.agc";
-            sfd.DefaultExt = "agc";
-            sfd.AddExtension = true;
-
-            if (sfd.ShowDialog() == DialogResult.OK)
-            {
-                try
-                {
-                    string nomFichier = Path.GetFileName(sfd.FileName);
-                    string cheminComplet = sfd.FileName;
-
-                    // 🔥 ÉCRIRE LE FICHIER SUR LE DISQUE
-                    File.WriteAllText(cheminComplet, rtbCode.Text, Encoding.UTF8);
-
-                    // 🔥 AJOUTER LE FICHIER AU PROJET
-                    AjouterFichierProjet(nomFichier, rtbCode.Text);
-
-                    // 🔥 METTRE À JOUR LE CHEMIN DU PROJET
-                    CurrentProjectPath = Path.GetDirectoryName(cheminComplet);
-                    currentFilePath = cheminComplet;
-
-                    MessageBox.Show("Fichier enregistré sous : " + nomFichier, "Enregistrement réussi",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Erreur lors de l'enregistrement : " + ex.Message,
-                        "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                }
-            }
-        }
-
-        private string OpenAgc()
-        {
-            using (OpenFileDialog ofd = new OpenFileDialog()
-            {
-                Filter = "Fichiers AlgoCraft (*.agc)|*.agc|Tous les fichiers (*.*)|*.*"
-            })
-            {
-                if (ofd.ShowDialog() == DialogResult.OK)
-                    return File.ReadAllText(ofd.FileName);
-            }
-            return null;
-        }
-
-        public void OpenFile(string path) => rtbCode.Text = File.ReadAllText(path);
         #endregion
 
         #region Aide
-        private void aideToolStripMenuItem1_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                {
-                    FileName = "https://algo-craft-ten.vercel.app/",
-                    UseShellExecute = true
-                });
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Erreur : " + ex.Message);
-            }
-        }
-        #endregion
 
-        #region Panels dynamiques (Boucles / Procédures / Maths)
-        private void btnBoucles_Click(object sender, EventArgs e) => ActiverPanel(pnlBoucles, btnBoucles);
-        private void btnProcedFonction_Click(object sender, EventArgs e) => ActiverPanel(pnlProcedFonction, btnProcedFonction);
-        private void btnFontionMath_Click(object sender, EventArgs e) => ActiverPanel(pnlFontionMath, btnFontionMath);
-
-        private void ActiverPanel(Panel panelActif, Button boutonActif)
-        {
-            pnlBoucles.Visible = pnlProcedFonction.Visible = pnlFontionMath.Visible = false;
-            pnlBoucles.Visible = (panelActif == pnlBoucles);
-            pnlProcedFonction.Visible = (panelActif == pnlProcedFonction);
-            pnlFontionMath.Visible = (panelActif == pnlFontionMath);
-
-            btnBoucles.BackColor = btnProcedFonction.BackColor = btnFontionMath.BackColor = Color.LightGray;
-            boutonActif.BackColor = Color.White;
-        }
-        #endregion
+        /// <summary>Aide › Voir le site (Maj+F1) : ouvre le site d'AlgoCraft (sa copie locale si l'ordinateur est hors ligne).</summary>
+        private void aideToolStripMenuItem1_Click(object sender, EventArgs e) => Liens.OuvrirSite(this);
 
         private void aProposAlgoCraftToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            using (var form = new FormCredits())
-                form.ShowDialog(this);
+            using var form = new FormCredits();
+            form.ShowDialog(this);
         }
 
-        #region Methode Form_Load
-        private void Form1_Load(object sender, EventArgs e)
+        private void raccourcisToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            // thème par défaut
-            AppliquerThemeWhite();
-
-            // 🔥 RÉAPPLIQUER LA LANGUE AU CAS OÙ
-            AppliquerLangue();
-
-            // Squelette Algorithme
-            // Exemple d'algorithme démontrant Fonctions et Procédures
-            rtbCode.Text =
-        @"Algorithme ExempleFonctionsProcedures
-Variables
-    a : entier
-    b : entier
-    res : entier
-
-Debut
-    // Initialisation
-    a <- 2
-    b <- 3
-
-    // Appel d'une fonction (retourne une valeur)
-    res <- Somme(a, b)
-    Ecrire(""Somme = "", res)    // attend : Somme = 5
-
-    // Appel d'une procédure (modifie la variable passée)
-    Incrementer(a)
-    Ecrire(""a après Incrementer = "", a)   // attend : a après Incrementer = 3
-
-Fin
-
-Fonction Somme(x : entier, y : entier) : entier
-DebutFonction
-    c : entier
-    c <- x + y
-    Retour <- c
-FinFonction
-
-Procedure Incrementer(var1 : entier)
-DebutProcedure
-    var1 <- var1 + 1
-FinProcedure";
-
-            // Placer le curseur
-            int debutIndex = rtbCode.Text.IndexOf("Debut") + "Debut".Length + 1;
-            rtbCode.SelectionStart = debutIndex;
-            rtbCode.SelectionLength = 0;
-            rtbCode.Focus();
-        }
-        #endregion
-
-        #region Methode InsererTexte
-        private void InsererTexte(string texte)
-        {
-            if (string.IsNullOrEmpty(texte)) return;
-
-            // Normaliser les fins de ligne
-            string normalized = texte.Replace("\r\n", "\n");
-
-            // Cas 1: texte mono-ligne (pas de saut de ligne) -> ajouter ';' si manquant
-            if (!normalized.Contains('\n'))
-            {
-                string t = normalized.TrimEnd();
-                if (!t.EndsWith(";"))
-                    t += ";";
-                // ajouter un espace pour ne pas coller le curseur
-                texte = t + " ";
-            }
-            else
-            {
-                // Cas 2: texte se termine par un saut de ligne et ne contient qu'une seule ligne utile
-                // Exemple: "Ecrire(\"msg\")\n" -> on veut "Ecrire(\"msg\");\n"
-                // Detecter si le texte ne contient qu'un saut final (ou des espaces) après la ligne
-                int firstNewline = normalized.IndexOf('\n');
-                string firstLine = normalized.Substring(0, firstNewline).TrimEnd();
-
-                // S'il n'y a qu'un seul saut (la première occurence est la dernière non vide),
-                // et la partie après le saut ne contient pas d'autres instructions, on traite comme mono-ligne
-                string after = normalized.Substring(firstNewline + 1);
-                bool afterIsEmptyOrWhitespace = string.IsNullOrWhiteSpace(after.Replace("\n", "").Replace("\r", ""));
-
-                if (!firstLine.Contains("\n") && afterIsEmptyOrWhitespace)
-                {
-                    string t = firstLine;
-                    if (!t.EndsWith(";")) t += ";";
-                    // Reconstruire avec le même type de saut de ligne que l'éditeur
-                    texte = t + "\n";
-                }
-                // else: conserver tel quel (textes multi-lignes complexes)
-            }
-
-            int pos = rtbCode.SelectionStart;
-            rtbCode.Text = rtbCode.Text.Insert(pos, texte);
-            rtbCode.SelectionStart = pos + texte.Length;
-            rtbCode.Focus();
-        }
-        #endregion
-
-        #region tous les boutons
-        private void btnTester_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                string code = rtbCode.Text;
-
-                if (string.IsNullOrWhiteSpace(code))
-                {
-                    MessageBox.Show(
-                        _estEnAnglais ? "The code is empty!" : "Le code est vide !",
-                        _estEnAnglais ? "Warning" : "Attention",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
-                    return;
-                }
-
-                // 🔥 VIDER LES ANCIENNES DÉCLARATIONS AVANT CHAQUE EXÉCUTION
-                ViderElementsDeclares();
-
-                // L'interpréteur gère automatiquement la traduction
-                _interpreteur.Executer(code);
-            }
-            catch (OperationCanceledException)
-            {
-                rtbErreur.AppendText(GetTraduction("MessageLectureAnnulee") + "\n");
-            }
-            catch (Exception ex)
-            {
-                rtbErreur.AppendText(string.Format(GetTraduction("MessageErreurGenerale"), ex.Message) + "\n");
-            }
-        }
-        #endregion
-
-        #region boutons pour faciliter la saisie Ecrire/Lire...  
-        private void btnEcrire_Click(object sender, EventArgs e)
-        {
-            string texte = GetTraduction("EcrireText");
-            System.Diagnostics.Debug.WriteLine($"btnEcrire: '{texte}';"); // Debug
-            InsererTexte(texte);
+            MessageBox.Show(this, L("aide.raccourcis"), L("titre.raccourcis"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void btnLire_Click(object sender, EventArgs e)
+        private void grammaireToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            string texte = GetTraduction("LireText");
-            System.Diagnostics.Debug.WriteLine($"btnLire: '{texte}'"); // Debug
-            InsererTexte(texte);
-        }
-
-        private void btnAffectation_Click(object sender, EventArgs e)
-        {
-            string texte = GetTraduction("AffectationText");
-            System.Diagnostics.Debug.WriteLine($"btnAffectation: '{texte}'"); // Debug
-            InsererTexte(texte);
-        }
-
-        private void btnSi_Click(object sender, EventArgs e)
-        {
-            string texte = GetTraduction("SiText");
-            System.Diagnostics.Debug.WriteLine($"btnSi: '{texte}'"); // Debug
-            InsererTexte(texte);
-        }
-
-        private void btnSiSinon_Click(object sender, EventArgs e)
-        {
-            string texte = GetTraduction("SiSinonText");
-            System.Diagnostics.Debug.WriteLine($"btnSiSinon: '{texte}'"); // Debug
-            InsererTexte(texte);
-        }
-        //COMMENTER LES LIGNES
-        private void btnComment_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                int selStart = rtbCode.SelectionStart;
-                int selLength = rtbCode.SelectionLength;
-
-                int startLine = rtbCode.GetLineFromCharIndex(selStart);
-                int endCharIndex = selStart + Math.Max(0, selLength - 1);
-                int endLine = rtbCode.GetLineFromCharIndex(endCharIndex);
-
-                var lines = rtbCode.Lines.ToList();
-
-                // Définit si toutes les lignes sélectionnées sont déjà commentées
-                bool toutesCommentees = true;
-                for (int i = startLine; i <= endLine && i < lines.Count; i++)
-                {
-                    if (!lines[i].TrimStart().StartsWith("//"))
-                    {
-                        toutesCommentees = false;
-                        break;
-                    }
-                }
-
-                // Appliquer commentaire ou décommenter (toggle)
-                for (int i = startLine; i <= endLine && i < lines.Count; i++)
-                {
-                    if (toutesCommentees)
-                    {
-                        int idx = lines[i].IndexOf("//");
-                        if (idx >= 0)
-                            lines[i] = lines[i].Remove(idx, 2);
-                    }
-                    else
-                    {
-                        lines[i] = "//" + lines[i];
-                    }
-                }
-
-                rtbCode.Lines = lines.ToArray();
-
-                // Restaurer la sélection sur les mêmes lignes
-                int newSelStart = rtbCode.GetFirstCharIndexFromLine(startLine);
-                int lastLineFirstChar = rtbCode.GetFirstCharIndexFromLine(Math.Min(endLine, rtbCode.Lines.Length - 1));
-                int newSelLength = (lastLineFirstChar + rtbCode.Lines[Math.Min(endLine, rtbCode.Lines.Length - 1)].Length) - newSelStart;
-
-                rtbCode.SelectionStart = Math.Max(0, newSelStart);
-                rtbCode.SelectionLength = Math.Max(0, newSelLength);
-                rtbCode.Focus();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Erreur lors du commentaire de la ligne : " + ex.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void btnTantQue_Click(object sender, EventArgs e)
-        {
-            string texte = GetTraduction("TantQueText");
-            System.Diagnostics.Debug.WriteLine($"btnTantQue: '{texte}'"); // Debug
-            InsererTexte(texte);
-        }
-
-        private void btnRepeter_Click(object sender, EventArgs e)
-        {
-            string texte = GetTraduction("RepeterText");
-            System.Diagnostics.Debug.WriteLine($"btnRepeter: '{texte}'"); // Debug
-            InsererTexte(texte);
-        }
-
-        private void btnPour_Click(object sender, EventArgs e)
-        {
-            // Insérer un modèle de boucle "Pour" en utilisant la syntaxe "allant de"
-            string texte = GetTraduction("PourText");
-            if (string.IsNullOrWhiteSpace(texte))
-                texte = "Pour i allant de 1 à N Faire\n\nFinPour\n";
-
-            // Remplacer l'opérateur d'affectation "<-" par la forme "allant de" si présent
-            try
-            {
-                // remplacer les variantes "<-" ou "< -" par "allant de"
-                texte = Regex.Replace(texte, @"<\s*-\s*", "allant de ", RegexOptions.IgnoreCase);
-            }
-            catch
-            {
-                // en cas d'erreur de regex, conserver le texte d'origine
-            }
-
-            System.Diagnostics.Debug.WriteLine($"btnPour: '{texte}'"); // Debug
-            InsererTexte(texte);
-        }
-
-        private void btnAbsolu_Click(object sender, EventArgs e)
-        {
-            string texte = GetTraduction("AbsoluText");
-            System.Diagnostics.Debug.WriteLine($"btnAbsolu: '{texte}'"); // Debug
-            InsererTexte(texte);
-        }
-
-        private void btnRacine_Click(object sender, EventArgs e)
-        {
-            string texte = GetTraduction("RacineText");
-            System.Diagnostics.Debug.WriteLine($"btnRacine: '{texte}'"); // Debug
-            InsererTexte(texte);
-        }
-        private void btnCos_Click(object sender, EventArgs e) => InsererTexte("Cos()");
-        private void btnSin_Click(object sender, EventArgs e) => InsererTexte("Sin()");
-        private void btnTan_Click(object sender, EventArgs e) => InsererTexte("Tan()");
-        private void btnMaximum_Click(object sender, EventArgs e) => InsererTexte("Maximum(, )");
-        private void btnMinimum_Click(object sender, EventArgs e) => InsererTexte("Minimum(, )");
-        private void btnPuissance_Click(object sender, EventArgs e) => InsererTexte("Puissance(, )");
-        #endregion
-
-        #region coloration des mots clés
-        private bool isColoring = false;
-
-        private void rtbCode_TextChanged(object sender, EventArgs e)
-        {
-            if (isColoring) return;
-            isColoring = true;
-
-            if (!modificationAutomatique)
-            {
-                historiqueUndo.Push(rtbCode.Text);
-                historiqueRedo.Clear();
-            }
-
-            int selectionStart = rtbCode.SelectionStart;
-            int selectionLength = rtbCode.SelectionLength;
-
-            Point scrollPos = GetScrollPos(rtbCode);
-
-            rtbCode.Select(0, rtbCode.TextLength);
-            rtbCode.SelectionColor = Color.Black;
-            try
-            {
-                rtbCode.SelectionFont = new Font(rtbCode.Font, FontStyle.Regular);
-                rtbCode.SelectionBackColor = rtbCode.BackColor; // clear previous error highlights
-            }
-            catch (Exception exSel)
-            {
-                System.Diagnostics.Debug.WriteLine($"[MainForm] Réinitialisation style: {exSel.Message}");
-            }
-
-            ColoriserTexteComplet();
-
-            rtbCode.SelectionStart = selectionStart;
-            rtbCode.SelectionLength = selectionLength;
-            rtbCode.SelectionColor = rtbCode.ForeColor;
-
-            SetScrollPos(rtbCode, scrollPos);
-
-            isColoring = false;
-
-            //Appeler le service d'autocomplétion
-            _autoCompletionService.AfficherSuggestions();
-
-            // Réinitialiser marques d'erreur visuelles quand le texte change
-            _lignesErreurs.Clear();
-            pnlNbLignes.Invalidate();
-
-        }
-
-        private void ColoriserTexteComplet()
-        {
-            // Utilisez _estEnAnglais au lieu de estEnAnglais
-            if (_estEnAnglais)
-            {
-                ColoriserTexteAnglais();
-            }
-            else
-            {
-                ColoriserTexteFrancais();
-            }
-        }
-
-        private void ColoriserTexteFrancais()
-        {
-            // 1️⃣ Fonctions mathématiques (français)
-            ColoriserMotCle(@"(?<!\w)(Absolu|Racine|Cos|Sin|Tan|Maximum|Minimum|Puissance|Arrondi|Logarithme|Exponentielle|Alea|Modulo)(?!\w)", Color.DarkOrange);
-
-            // 2️⃣ Mots-clés standards (français)
-            ColoriserMotCle(@"(?<!\w)(Ecrire|Lire)(?!\w)", Color.Blue);
-            ColoriserMotCle(@"(?<!\w)(Si|Alors|Sinon|FinSi)(?!\w)", Color.DarkCyan);
-            ColoriserMotCle(@"(?<!\w)(Pour|FinPour|Tant|Faire|FinTantQue|Repeter|Jusqu'a)(?!\w)", Color.MediumVioletRed);
-            ColoriserMotCle(@"(?<!\w)(Algorithme|Variables|Debut|Fin)(?!\w)", Color.DarkBlue);
-
-            // 3️⃣ Procédures et Fonctions (français)
-            ColoriserMotCle(@"(?<!\w)(Procedure|DebutProcedure|FinProcedure|Fonction|DebutFonction|FinFonction|Retourne)(?!\w)", Color.MediumSlateBlue);
-
-            // 4️⃣ Déclaration de variable (français)
-            ColoriserMotCle(@"(?<!\w)(Variable)(?!\w)", Color.DodgerBlue);
-
-            // 5️⃣ Types de variables (français)
-            ColoriserMotCle(@"(?<!\w)(entier|reel|chaine|booleen)(?!\w)", Color.DarkOrange);
-
-            // 6️⃣ Chaînes de caractères
-            ColoriserMotCle("\"[^\"]*\"", Color.ForestGreen);
-
-            // 7️⃣ Commentaires
-            ColoriserMotCle("//.*$", Color.Gray);
-        }
-
-        private void ColoriserTexteAnglais()
-        {
-            // 1️⃣ Fonctions mathématiques (anglais)
-            ColoriserMotCle(@"(?<!\w)(Abs|Sqrt|Cos|Sin|Tan|Max|Min|Pow|Round|Log|Exp|Random|Mod)(?!\w)", Color.DarkOrange);
-
-            // 2️⃣ Mots-clés standards (anglais)
-            ColoriserMotCle(@"(?<!\w)(Print|Read)(?!\w)", Color.Blue);
-            ColoriserMotCle(@"(?<!\w)(If|Then|Else|EndIf)(?!\w)", Color.DarkCyan);
-            ColoriserMotCle(@"(?<!\w)(For|EndFor|While|Do|EndWhile|Repeat|Until)(?!\w)", Color.MediumVioletRed);
-            ColoriserMotCle(@"(?<!\w)(Algorithm|Variables|Begin|End)(?!\w)", Color.DarkBlue);
-
-            // 3️⃣ Procédures et Fonctions (anglais)
-            ColoriserMotCle(@"(?<!\w)(Procedure|BeginProcedure|EndProcedure|Function|BeginFunction|EndFunction|Return)(?!\w)", Color.MediumSlateBlue);
-
-            // 4️⃣ Déclaration de variable (anglais)
-            ColoriserMotCle(@"(?<!\w)(Variable)(?!\w)", Color.DodgerBlue);
-
-            // 5️⃣ Types de variables (anglais)
-            ColoriserMotCle(@"(?<!\w)(integer|real|string|boolean)(?!\w)", Color.DarkOrange);
-
-            // 6️⃣ Chaînes de caractères
-            ColoriserMotCle("\"[^\"]*\"", Color.ForestGreen);
-
-            // 7️⃣ Commentaires
-            ColoriserMotCle("//.*$", Color.Gray);
-        }
-
-
-        // Méthode de coloration
-        private void ColoriserMotCle(string motif, Color couleur)
-        {
-            try
-            {
-                var regex = new Regex(motif, RegexOptions.Multiline | RegexOptions.IgnoreCase);
-                foreach (Match match in regex.Matches(rtbCode.Text))
-                {
-                    // Vérifier que le match n'est pas déjà coloré (dans une chaîne ou commentaire)
-                    if (!EstDejaColore(match.Index, match.Length))
-                    {
-                        rtbCode.Select(match.Index, match.Length);
-                        rtbCode.SelectionColor = couleur;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Erreur coloration motif {motif}: {ex.Message}");
-            }
-        }
-
-        private bool EstDejaColore(int index, int longueur)
-        {
-            string texteAvant = rtbCode.Text.Substring(0, index);
-
-            // Compter les guillemets avant la position
-            int guillemetsAvant = texteAvant.Count(c => c == '"');
-            bool dansChaine = guillemetsAvant % 2 == 1;
-
-            // 🔥 CORRECTION : Vérifier les commentaires correctement
-            int dernierCommentaire = texteAvant.LastIndexOf("//");
-            bool dansCommentaire = dernierCommentaire != -1;
-
-            if (dansCommentaire)
-            {
-                // Vérifier s'il y a un saut de ligne après le commentaire
-                int dernierSautLigne = texteAvant.LastIndexOf('\n');
-                dansCommentaire = dernierCommentaire > dernierSautLigne;
-            }
-
-            return dansChaine || dansCommentaire;
-        }
-
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        private static extern int GetScrollPos(IntPtr hWnd, int nBar);
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        private static extern int SetScrollPos(IntPtr hWnd, int nBar, int nPos, bool bRedraw);
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        private static extern int SendMessage(IntPtr hWnd, int wMsg, int wParam, int lParam);
-
-        private const int SB_VERT = 1;
-        private const int WM_VSCROLL = 0x115;
-        private const int SB_THUMBPOSITION = 4;
-
-        private Point GetScrollPos(RichTextBox box) => new Point(0, GetScrollPos(box.Handle, SB_VERT));
-
-        private void SetScrollPos(RichTextBox box, Point pos)
-        {
-            SetScrollPos(box.Handle, SB_VERT, pos.Y, true);
-            SendMessage(box.Handle, WM_VSCROLL, SB_THUMBPOSITION + 0x10000 * pos.Y, 0);
-        }
-        #endregion
-
-        #region Numérotation des lignes
-        private void pnlNbLignes_Paint(object sender, PaintEventArgs e)
-        {
-            e.Graphics.Clear(rtbCode.BackColor);
-
-            using (SolidBrush brush = new SolidBrush(Color.DimGray))
-            using (StringFormat sf = new StringFormat())
-            {
-                sf.Alignment = StringAlignment.Far;
-
-                int firstCharIndex = rtbCode.GetCharIndexFromPosition(new Point(0, 0));
-                int firstLine = rtbCode.GetLineFromCharIndex(firstCharIndex);
-
-                for (int i = firstLine; i < rtbCode.Lines.Length; i++)
-                {
-                    Point p = rtbCode.GetPositionFromCharIndex(rtbCode.GetFirstCharIndexFromLine(i));
-                    int y = p.Y;
-
-                    if (y > pnlNbLignes.Height) break;
-
-                    // Si la ligne est en erreur, dessiner le numéro en rouge
-                    if (_lignesErreurs.Contains(i))
-                    {
-                        using (SolidBrush errBrush = new SolidBrush(Color.Red))
-                        {
-                            e.Graphics.DrawString((i + 1).ToString(), rtbCode.Font, errBrush,
-                                                  pnlNbLignes.Width - 5, y, sf);
-                        }
-                    }
-                    else
-                    {
-                        e.Graphics.DrawString((i + 1).ToString(), rtbCode.Font, brush,
-                                              pnlNbLignes.Width - 5, y, sf);
-                    }
-                }
-            }
-        }
-
-
-        private int GetFirstVisibleLineIndex()
-        {
-            int charIndex = rtbCode.GetCharIndexFromPosition(new Point(0, 0));
-            return rtbCode.GetLineFromCharIndex(charIndex);
-        }
-
-        private int GetVisibleLineCount()
-        {
-            int charIndex = rtbCode.GetCharIndexFromPosition(new Point(0, rtbCode.ClientRectangle.Height));
-            int lastVisibleLine = rtbCode.GetLineFromCharIndex(charIndex);
-            int firstVisibleLine = GetFirstVisibleLineIndex();
-            return Math.Max(1, lastVisibleLine - firstVisibleLine + 1);
-        }
-        #endregion
-
-        #region Evenement nouveauToolStripMenuItem
-        private void nouveauToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            FormNouveauProjet form = new FormNouveauProjet();
-            form.Owner = this; // 👈 important : permet d'accéder à rtbCode depuis CreateProjectForm
-            form.ShowDialog();
-
+            AjouterFichierProjet(L("aide.memoNom"), L("aide.memo"));
+            MarquerModifie(false);
         }
 
         #endregion
-
-        #region Evenement btnNouveau
-        private void btnNouveau_Click(object sender, EventArgs e)
-        {
-            FormNouveauProjet form = new FormNouveauProjet();
-            form.Owner = this; // 👈 important : permet d'accéder à rtbCode depuis CreateProjectForm
-            form.ShowDialog();
-        }
-        #endregion
-
-        #region Partager le code
-        private void partageToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            FormPartage frm = new FormPartage(rtbCode.Text); // 'this' comme parent MDI
-            frm.Show();
-        }
-        #endregion
-
-        #region bouton retour avancer et reculer
-        private Stack<string> historiqueUndo = new Stack<string>();
-        private Stack<string> historiqueRedo = new Stack<string>();
-        private bool modificationAutomatique = false;
-        private void Undo()
-        {
-            if (historiqueUndo.Count > 1)
-            {
-                modificationAutomatique = true;
-
-                string etatActuel = historiqueUndo.Pop();
-                historiqueRedo.Push(etatActuel);
-
-                rtbCode.Text = historiqueUndo.Peek();
-                rtbCode.SelectionStart = rtbCode.Text.Length;
-
-                modificationAutomatique = false;
-            }
-        }
-        private void Redo()
-        {
-            if (historiqueRedo.Count > 0)
-            {
-                modificationAutomatique = true;
-
-                string prochain = historiqueRedo.Pop();
-                historiqueUndo.Push(prochain);
-
-                rtbCode.Text = prochain;
-                rtbCode.SelectionStart = rtbCode.Text.Length;
-
-                modificationAutomatique = false;
-            }
-        }
-
-        private void btnUndo_Click(object sender, EventArgs e)
-        {
-            Undo();
-        }
-
-        private void btnRedo_Click(object sender, EventArgs e)
-        {
-            Redo();
-        }
-
-        #endregion
-
-        #region symbole button nouveau, ouvrir fichier ,enregistrer
-        private void btnEnregistrer_Click(object sender, EventArgs e)
-        {
-            if (!string.IsNullOrEmpty(_fichierActif))
-            {
-                // 🔥 SAUVEGARDER LE FICHIER ACTUEL DANS LE DICTIONNAIRE
-                _fichiersProjet[_fichierActif] = rtbCode.Text;
-
-                // 🔥 SAUVEGARDER SUR LE DISQUE
-                SauvegarderFichier(_fichierActif, rtbCode.Text);
-                MessageBox.Show("Fichier enregistré !");
-            }
-            else
-            {
-                EnregistrerSous();
-            }
-        }
-        private void btnOuvrirFichier_Click(object sender, EventArgs e)
-        {
-            OpenFileDialog ofd = new OpenFileDialog();
-            ofd.Filter = "Fichiers AlgoCraft (*.agc)|*.agc";
-            if (ofd.ShowDialog() == DialogResult.OK)
-            {
-                try
-                {
-                    string code = File.ReadAllText(ofd.FileName);
-                    string nomFichier = Path.GetFileName(ofd.FileName); // 🔥 RÉCUPÉRER LE NOM DU FICHIER
-
-                    // 🔥 AJOUTER LE FICHIER AU PROJET
-                    AjouterFichierProjet(nomFichier, code);
-
-                    // 🔥 METTRE À JOUR LE CHEMIN DU PROJET
-                    CurrentProjectPath = Path.GetDirectoryName(ofd.FileName);
-
-                    // Le chargement se fait automatiquement dans AjouterFichierProjet
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Erreur lors du chargement du fichier : " + ex.Message);
-                }
-            }
-        }
-        #endregion
-
-        private void btnProcedure_Click(object sender, EventArgs e)
-        {
-            InsererTexte(
-        @"Procedure Nom_Procedure(param1 : entier, param2 : chaine)
-DebutProcedure
-    
-FinProcedure
-
-");
-        }
-
-        private void btnFonction_Click(object sender, EventArgs e)
-        {
-            InsererTexte(
-        @"Fonction Nom_Fonction(param1 : entier, param2 : chaine) Retourne entier
-DebutFonction
-    
-FinFonction
-
-");
-        }
-
-        #region gestion du langage
-        private void ChangerLangue(string codeLangue)
-        {
-            //  CORRECTION : Déterminez _estEnAnglais basé sur le codeLangue
-            _estEnAnglais = (codeLangue == "en");
-
-            // 1. Mettre à jour l'interpréteur
-            _interpreteur.ChangerLangue(_estEnAnglais); //  Utilisez _estEnAnglais
-
-            // 2. Mettre à jour l'interface
-            AppliquerLangue();
-
-            // 3. Mettre à jour les suggestions d'auto-complétion
-            MettreAJourSuggestionsLangue();
-
-            //  4. FORCER LE RAFRAÎCHISSEMENT DE LA COLORATION
-            RafraichirColorationSyntaxique();
-
-            // 5. Demander la traduction du code existant
-            DemanderTraductionCode();
-
-            // 6. Afficher un message de confirmation
-            AfficherMessageConfirmation();
-        }
-
-        private void RafraichirColorationSyntaxique()
-        {
-            if (isColoring) return;
-
-            isColoring = true;
-            try
-            {
-                int selectionStart = rtbCode.SelectionStart;
-                int selectionLength = rtbCode.SelectionLength;
-
-                // Réinitialiser toute la coloration
-                rtbCode.Select(0, rtbCode.TextLength);
-                rtbCode.SelectionColor = Color.Black;
-
-                // Re-appliquer la coloration
-                ColoriserTexteComplet();
-
-                // Restaurer la sélection
-                rtbCode.SelectionStart = selectionStart;
-                rtbCode.SelectionLength = selectionLength;
-                rtbCode.SelectionColor = rtbCode.ForeColor;
-            }
-            finally
-            {
-                isColoring = false;
-            }
-        }
-
-        private void AppliquerTraduction(string codeLangue)
-        {
-            try
-            {
-
-                CultureInfo culture = new CultureInfo(codeLangue);
-
-                // Menu Fichier
-                fichierToolStripMenuItem.Text = rm.GetString("fichierToolStripMenuItem", culture);
-                nouveauToolStripMenuItem.Text = rm.GetString("nouveauToolStripMenuItem", culture);
-                ouvrirToolStripMenuItem.Text = rm.GetString("ouvrirToolStripMenuItem", culture);
-                enregistrerToolStripMenuItem.Text = rm.GetString("enregistrerToolStripMenuItem", culture);
-                enregistrerSousToolStripMenuItem.Text = rm.GetString("enregistrerSousToolStripMenuItem", culture);
-                exporterLeCodeVersUnFichierTexteToolStripMenuItem.Text = rm.GetString("exporterLeCodeVersUnFichierTexteToolStripMenuItem", culture);
-                exporterEnFichierPDFToolStripMenuItem.Text = rm.GetString("exporterEnFichierPDFToolStripMenuItem", culture);
-                quitterToolStripMenuItem.Text = rm.GetString("quitterToolStripMenuItem", culture);
-
-                //  Menu Edition
-                editionToolStripMenuItem.Text = rm.GetString("editionToolStripMenuItem", culture);
-                copierLigneCtrlCToolStripMenuItem.Text = rm.GetString("copierLigneCtrlCToolStripMenuItem", culture);
-                couperLigneCtrlXToolStripMenuItem.Text = rm.GetString("couperLigneCtrlXToolStripMenuItem", culture);
-                collerLigneCtrlVToolStripMenuItem.Text = rm.GetString("collerLigneCtrlVToolStripMenuItem", culture);
-                selctionnerToolStripMenuItem.Text = rm.GetString("selctionnerToolStripMenuItem", culture);
-
-                //// Menu Affichage
-                //affichageToolStripMenuItem.Text = rm.GetString("affichageToolStripMenuItem", culture);
-                //barreDoutilToolStripMenuItem.Text = rm.GetString("barreDoutilToolStripMenuItem", culture);
-                //cadreDePresentationToolStripMenuItem.Text = rm.GetString("cadreDePresentationToolStripMenuItem", culture);
-
-                ////  Menu Exécuter
-                //executerToolStripMenuItem.Text = rm.GetString("executerToolStripMenuItem", culture);
-                //compilerToolStripMenuItem.Text = rm.GetString("compilerToolStripMenuItem", culture);
-                //tToolStripMenuItem.Text = rm.GetString("tToolStripMenuItem", culture);
-
-                //  Menu Traduction
-                traductionToolStripMenuItem.Text = rm.GetString("traductionToolStripMenuItem", culture);
-                langageCToolStripMenuItem.Text = rm.GetString("langageCToolStripMenuItem", culture);
-                langageCCToolStripMenuItem1.Text = rm.GetString("langageCCToolStripMenuItem1", culture);
-                langagePythonToolStripMenuItem.Text = rm.GetString("langagePythonToolStripMenuItem", culture);
-
-                // 🧾 Menu Thème
-                activerLeModeSombreToolStripMenuItem.Text = rm.GetString("activerLeModeSombreToolStripMenuItem", culture);
-                BlackToolStripMenuItem.Text = rm.GetString("BlackToolStripMenuItem", culture);
-                whiteToolStripMenuItem.Text = rm.GetString("whiteToolStripMenuItem", culture);
-                blueNightToolStripMenuItem.Text = rm.GetString("blueNightToolStripMenuItem", culture);
-
-                // 🧾 Menu Aide
-                aideToolStripMenuItem.Text = rm.GetString("aideToolStripMenuItem", culture);
-                aideBToolStripMenuItem1.Text = rm.GetString("aideBToolStripMenuItem1", culture);
-                aProposAlgoCraftToolStripMenuItem.Text = rm.GetString("aProposAlgoCraftToolStripMenuItem", culture);
-
-                // 🧾 Menu Option
-                optionToolStripMenuItem.Text = rm.GetString("optionToolStripMenuItem", culture);
-                partageToolStripMenuItem.Text = rm.GetString("partageToolStripMenuItem", culture);
-
-                // 🔖 Autres contrôles du formulaire
-                lblApropos.Text = rm.GetString("lblApropos", culture);
-                btnProjets.Text = rm.GetString("btnProjets", culture);
-                btnBoucles.Text = rm.GetString("btnBoucles", culture);
-                gpbBoucles.Text = rm.GetString("gpbBoucles", culture);
-                btnEcrire.Text = rm.GetString("btnEcrire", culture);
-                btnLire.Text = rm.GetString("btnLire", culture);
-                btnAffectation.Text = rm.GetString("btnAffectation", culture);
-                btnSi.Text = rm.GetString("btnSi", culture);
-                btnSi_Sinon.Text = rm.GetString("btnSi_Sinon", culture);
-                btnCommentaire.Text = rm.GetString("btnCommentaire", culture);
-
-                // 🌀 Itérations
-                gpbiteration.Text = rm.GetString("gpbiteration", culture);
-                btnTanque.Text = rm.GetString("btnTanque", culture);
-                btnRepeter.Text = rm.GetString("btnRepeter", culture);
-                btnPour.Text = rm.GetString("btnPour", culture);
-
-                // 🧩 Procédures / Fonctions
-                btnProcedFonction.Text = rm.GetString("btnProcedFonction", culture);
-                btnProcedure.Text = rm.GetString("btnProcedure", culture);
-                btnFonction.Text = rm.GetString("btnFonction", culture);
-
-                // 🔢 Fonctions mathématiques
-                btnFontionMath.Text = rm.GetString("btnFontionMath", culture);
-                btnAbsolu.Text = rm.GetString("btnAbsolu", culture);
-                btnCaree.Text = rm.GetString("btnCaree", culture);
-                btnCos.Text = rm.GetString("btnCos", culture);
-                btnSin.Text = rm.GetString("btnSin", culture);
-                btnTan.Text = rm.GetString("btnTan", culture);
-                btnMAx.Text = rm.GetString("btnMAx", culture);
-                btnMin.Text = rm.GetString("btnMin", culture);
-                btnPow.Text = rm.GetString("btnPow", culture);
-                btnTester.Text = rm.GetString("btnTester", culture);
-
-                MessageBox.Show("Langue appliquée : " + codeLangue.ToUpper());
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Erreur lors du chargement des ressources : " + ex.Message);
-            }
-        }
-        private void françaisToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            ChangerLangue(false);
-        }
-
-        private void anglaisToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            ChangerLangue(true);
-        }
-
-        private void ChangerLangue(bool estEnAnglais)
-        {
-            _estEnAnglais = estEnAnglais;
-
-            // 1. Mettre à jour l'interpréteur
-            _interpreteur.ChangerLangue(estEnAnglais);
-
-            // 2. Mettre à jour l'interface
-            AppliquerLangue();
-
-            // 3. Mettre à jour les suggestions d'auto-complétion
-            MettreAJourSuggestionsLangue();
-
-            // 4. Demander la traduction du code existant
-            DemanderTraductionCode();
-
-            // 5. Afficher un message de confirmation
-            AfficherMessageConfirmation();
-        }
-
-        private void AppliquerLangue()
-        {
-            try
-            {
-                // 🔥 CORRECTION : Vérifier que les contrôles existent avant de les modifier
-                if (fichierToolStripMenuItem != null)
-                {
-                    // Menu Fichier
-                    fichierToolStripMenuItem.Text = GetTraduction("fichierToolStripMenuItem");
-                    nouveauToolStripMenuItem.Text = GetTraduction("nouveauToolStripMenuItem");
-                    ouvrirToolStripMenuItem.Text = GetTraduction("ouvrirToolStripMenuItem");
-                    enregistrerToolStripMenuItem.Text = GetTraduction("enregistrerToolStripMenuItem");
-                    enregistrerSousToolStripMenuItem.Text = GetTraduction("enregistrerSousToolStripMenuItem");
-                    exporterLeCodeVersUnFichierTexteToolStripMenuItem.Text = GetTraduction("exporterLeCodeVersUnFichierTexteToolStripMenuItem");
-                    exporterEnFichierPDFToolStripMenuItem.Text = GetTraduction("exporterEnFichierPDFToolStripMenuItem");
-                    quitterToolStripMenuItem.Text = GetTraduction("quitterToolStripMenuItem");
-                }
-
-                if (editionToolStripMenuItem != null)
-                {
-                    // Menu Edition
-                    editionToolStripMenuItem.Text = GetTraduction("editionToolStripMenuItem");
-                    copierLigneCtrlCToolStripMenuItem.Text = GetTraduction("copierLigneCtrlCToolStripMenuItem");
-                    couperLigneCtrlXToolStripMenuItem.Text = GetTraduction("couperLigneCtrlXToolStripMenuItem");
-                    collerLigneCtrlVToolStripMenuItem.Text = GetTraduction("collerLigneCtrlVToolStripMenuItem");
-                    selctionnerToolStripMenuItem.Text = GetTraduction("selctionnerToolStripMenuItem");
-                }
-
-                if (traductionToolStripMenuItem != null)
-                {
-                    // Menu Traduction
-                    traductionToolStripMenuItem.Text = GetTraduction("traductionToolStripMenuItem");
-                    langageCToolStripMenuItem.Text = GetTraduction("langageCToolStripMenuItem");
-                    langageCCToolStripMenuItem1.Text = GetTraduction("langageCCToolStripMenuItem1");
-                    langagePythonToolStripMenuItem.Text = GetTraduction("langagePythonToolStripMenuItem");
-                }
-                if (aideBToolStripMenuItem1 != null)
-                    aideBToolStripMenuItem1.Text = GetTraduction("aideBToolStripMenuItem1");
-
-                if (aProposAlgoCraftToolStripMenuItem != null)
-                    aProposAlgoCraftToolStripMenuItem.Text = GetTraduction("aProposAlgoCraftToolStripMenuItem");
-
-                if (partageToolStripMenuItem != null)
-                    partageToolStripMenuItem.Text = GetTraduction("partageToolStripMenuItem");
-
-                if (françaisToolStripMenuItem != null)
-                    françaisToolStripMenuItem.Text = GetTraduction("françaisToolStripMenuItem");
-
-                if (anglaisToolStripMenuItem != null)
-                    anglaisToolStripMenuItem.Text = GetTraduction("anglaisToolStripMenuItem");
-
-                // ... continuez avec les autres contrôles de la même manière
-
-                // Contrôles de l'interface
-                if (lblApropos != null) lblApropos.Text = GetTraduction("lblApropos");
-                if (btnProjets != null) btnProjets.Text = GetTraduction("btnProjets");
-                if (btnBoucles != null) btnBoucles.Text = GetTraduction("btnBoucles");
-                if (gpbBoucles != null) gpbBoucles.Text = GetTraduction("gpbBoucles");
-                if (btnEcrire != null) btnEcrire.Text = GetTraduction("btnEcrire");
-                if (btnLire != null) btnLire.Text = GetTraduction("btnLire");
-                if (btnAffectation != null) btnAffectation.Text = GetTraduction("btnAffectation");
-                if (btnSi != null) btnSi.Text = GetTraduction("btnSi");
-                if (btnSi_Sinon != null) btnSi_Sinon.Text = GetTraduction("btnSi_Sinon");
-                if (btnCommentaire != null) btnCommentaire.Text = GetTraduction("btnCommentaire");
-
-                // Itérations
-                if (gpbiteration != null) gpbiteration.Text = GetTraduction("gpbiteration");
-                if (btnTanque != null) btnTanque.Text = GetTraduction("btnTanque");
-                if (btnRepeter != null) btnRepeter.Text = GetTraduction("btnRepeter");
-                if (btnPour != null) btnPour.Text = GetTraduction("btnPour");
-
-                // Procédures/Fonctions
-                if (btnProcedFonction != null) btnProcedFonction.Text = GetTraduction("btnProcedFonction");
-                if (btnProcedure != null) btnProcedure.Text = GetTraduction("btnProcedure");
-                if (btnFonction != null) btnFonction.Text = GetTraduction("btnFonction");
-
-                // Fonctions mathématiques
-                if (btnFontionMath != null) btnFontionMath.Text = GetTraduction("btnFontionMath");
-                if (btnAbsolu != null) btnAbsolu.Text = GetTraduction("btnAbsolu");
-                if (btnCaree != null) btnCaree.Text = GetTraduction("btnCaree");
-                if (btnCos != null) btnCos.Text = GetTraduction("btnCos");
-                if (btnSin != null) btnSin.Text = GetTraduction("btnSin");
-                if (btnTan != null) btnTan.Text = GetTraduction("btnTan");
-                if (btnMAx != null) btnMAx.Text = GetTraduction("btnMAx");
-                if (btnMin != null) btnMin.Text = GetTraduction("btnMin");
-                if (btnPow != null) btnPow.Text = GetTraduction("btnPow");
-                if (btnTester != null) btnTester.Text = GetTraduction("btnTester");
-
-                exporterLeCodeVersUnFichierTexteToolStripMenuItem.Text = GetTraduction("exporterLeCodeVersUnFichierTexteToolStripMenuItem");
-                exporterEnFichierPDFToolStripMenuItem.Text = GetTraduction("exporterEnFichierPDFToolStripMenuItem");
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Erreur lors de l'application de la langue: {ex.Message}");
-            }
-        }
-
-        private string GetTraduction(string cle)
-        {
-            // 🔥 VERSION AVEC FALLBACK COMPLET POUR TOUS LES BOUTONS
-            try
-            {
-                CultureInfo culture = _estEnAnglais ? CultureInfo.GetCultureInfo("en") : CultureInfo.GetCultureInfo("fr");
-                string traduction = _rm.GetString(cle, culture);
-
-                if (!string.IsNullOrEmpty(traduction))
-                {
-                    return traduction;
-                }
-            }
-            catch
-            {
-                // Continuer avec le fallback
-            }
-
-            // 🔥 FALLBACK POUR TOUS LES BOUTONS PROBLÉMATIQUES
-            return GetFallbackPourBoutons(cle);
-        }
-
-        private string GetFallbackPourBoutons(string cle)
-        {
-            var fallbackTexts = new Dictionary<string, string>
-    {
-        // ========== LABELS ==========
-        { "lblApropos", _estEnAnglais ? "About the Algorithm" : "A propos de l'Algorithme" },
-        
-        // ========== BOUTONS PRINCIPAUX ==========
-        { "btnBoucles", _estEnAnglais ? "Loops" : "Boucles" },
-        { "btnProcedFonction", _estEnAnglais ? "Proc/Func" : "Proc/Fonc" },
-        { "btnFontionMath", _estEnAnglais ? "Functions" : "Fonctions" },
-        { "btnProjets", _estEnAnglais ? "Projects" : "Projets" },
-        { "btnTester", _estEnAnglais ? "Test" : "Tester" },
-        
-        // ========== INSTRUCTIONS ==========
-        { "btnEcrire", _estEnAnglais ? "Print" : "Ecrire" },
-        { "btnLire", _estEnAnglais ? "Read" : "Lire" },
-        { "btnAffectation", _estEnAnglais ? "Assignment" : "Affectation" },
-        { "btnSi", _estEnAnglais ? "If...EndIf" : "Si...FinSi" },
-        { "btnSi_Sinon", _estEnAnglais ? "If...Else...EndIf" : "Si...Sinon...FinSi" },
-        { "btnCommentaire", _estEnAnglais ? "Comment" : "Commentaire" },
-        
-        // ========== ITÉRATIONS ==========
-        { "btnTanque", _estEnAnglais ? "While...EndWhile" : "Tant que...Fin Tant que" },
-        { "btnRepeter", _estEnAnglais ? "Repeat...Until" : "Répéter...jusqu'à" },
-        { "btnPour", _estEnAnglais ? "For...EndFor" : "Pour...FinPour" },
-        
-        // ========== PROCÉDURES/FONCTIONS ==========
-        { "btnProcedure", _estEnAnglais ? "Procedure" : "Procedure" },
-        { "btnFonction", _estEnAnglais ? "Function" : "Fonction" },
-        
-        // ========== FONCTIONS MATHÉMATIQUES ==========
-        { "btnCaree", _estEnAnglais ? "Square Root" : "Racine carrée" },
-        { "btnAbsolu", _estEnAnglais ? "Abs" : "Absolu" },
-        { "btnCos", _estEnAnglais ? "Cos" : "Cos" },
-        { "btnSin", _estEnAnglais ? "Sin" : "Sin" },
-        { "btnTan", _estEnAnglais ? "Tan" : "Tan" },
-        { "btnMAx", _estEnAnglais ? "Maximum" : "Maximum" },
-        { "btnMin", _estEnAnglais ? "Minimum" : "Minimum" },
-        { "btnPow", _estEnAnglais ? "Power" : "Puissance" },
-        
-        // ========== MENUS PRINCIPAUX ==========
-        { "fichierToolStripMenuItem", _estEnAnglais ? "File" : "Fichier" },
-        { "editionToolStripMenuItem", _estEnAnglais ? "Edit" : "Édition" },
-        { "traductionToolStripMenuItem", _estEnAnglais ? "Translation" : "Traduction" },
-        { "activerLeModeSombreToolStripMenuItem", _estEnAnglais ? "Theme" : "Thème" },
-        { "aideToolStripMenuItem", _estEnAnglais ? "Help" : "Aide" },
-        { "optionToolStripMenuItem", _estEnAnglais ? "Option" : "Option" },
-        { "partageToolStripMenuItem", _estEnAnglais ? "Share" : "Partage" },
-        
-        // ========== SOUS-MENUS FICHIER ==========
-        { "nouveauToolStripMenuItem", _estEnAnglais ? "New" : "Nouveau" },
-        { "ouvrirToolStripMenuItem", _estEnAnglais ? "Open" : "Ouvrir" },
-        { "enregistrerToolStripMenuItem", _estEnAnglais ? "Save" : "Enregistrer" },
-        { "enregistrerSousToolStripMenuItem", _estEnAnglais ? "Save As" : "Enregistrer sous" },
-        { "exporterLeCodeVersUnFichierTexteToolStripMenuItem", _estEnAnglais ? "Export code to text file" : "Exporter le code vers un fichier texte" },
-        { "exporterEnFichierPDFToolStripMenuItem", _estEnAnglais ? "Export to PDF file" : "Exporter en fichier PDF" },
-        { "quitterToolStripMenuItem", _estEnAnglais ? "Exit" : "Quitter" },
-        
-        // ========== SOUS-MENUS ÉDITION AVEC RACCOURCIS ==========
-        { "copierLigneCtrlCToolStripMenuItem", _estEnAnglais ? "Copy line           Ctrl+C" : "Copier ligne           Ctrl+C" },
-        { "couperLigneCtrlXToolStripMenuItem", _estEnAnglais ? "Cut line           Ctrl+X" : "Couper ligne           Ctrl+X" },
-        { "collerLigneCtrlVToolStripMenuItem", _estEnAnglais ? "Paste line           Ctrl+V" : "Coller ligne           Ctrl+V" },
-        { "selctionnerToolStripMenuItem", _estEnAnglais ? "Select all     Ctrl+A" : "Sélectionner tout     Ctrl+A" },
-        
-        // ========== SOUS-MENUS TRADUCTION ==========
-        { "langageCToolStripMenuItem", _estEnAnglais ? "C Language" : "Langage C" },
-        { "langageCCToolStripMenuItem1", _estEnAnglais ? "C# Language" : "Langage C#" },
-        { "langagePythonToolStripMenuItem", _estEnAnglais ? "Python Language" : "Langage Python" },
-        
-        // ========== SOUS-MENUS THÈME ==========
-        { "BlackToolStripMenuItem", _estEnAnglais ? "Black" : "Black" },
-        { "whiteToolStripMenuItem", _estEnAnglais ? "White" : "White" },
-        { "blueNightToolStripMenuItem", _estEnAnglais ? "Blue Night" : "Blue Night" },
-        
-        // ========== SOUS-MENUS AIDE ==========
-        { "aideBToolStripMenuItem1", _estEnAnglais ? "Help" : "Aide" },
-        { "aProposAlgoCraftToolStripMenuItem", _estEnAnglais ? "About AlgoCraft" : "À propos d'AlgoCraft" },
-        { "françaisToolStripMenuItem", _estEnAnglais ? "French" : "Français" },
-        { "anglaisToolStripMenuItem", _estEnAnglais ? "English" : "Anglais" },
-
-        // ========== TEXTES DE BOUTONS ==========
-        { "AffectationText", _estEnAnglais ? "variable <- value\n" : "variable <- valeur\n" },
-        { "CommentaireText", _estEnAnglais ? "// comment\n" : "// commentaire\n" },
-        { "SiSinonText", _estEnAnglais ? "If condition Then\n    \nElse\n    \nEndIf\n" : "Si condition Alors\n    \nSinon\n    \nFinSi\n" },
-        { "LireText", _estEnAnglais ? "Read(variable)\n" : "Lire(variable)\n" },
-        { "EcrireText", _estEnAnglais ? "Print(\"message\")\n" : "Ecrire(\"message\")\n" },
-        { "SiText", _estEnAnglais ? "If condition Then\n    \nEndIf\n" : "Si condition Alors\n    \nFinSi\n" },
-        { "TantQueText", _estEnAnglais ? "While condition Do\n    \nEndWhile\n" : "Tant que condition Faire\n    \nFinTantQue\n" },
-        { "RepeterText", _estEnAnglais ? "Repeat\n    \nUntil condition\n" : "Repeter\n    \nJusqu'a condition\n" },
-        { "PourText", _estEnAnglais ? "For i from 1 to N Do\n    \nEndFor\n" : "Pour i allant de 1 à N Faire\n    \nFinPour\n" },
-        { "AbsoluText", _estEnAnglais ? "Abs()" : "Absolu()" },
-        { "RacineText", _estEnAnglais ? "Sqrt()" : "Racine()" }
-    };
-
-            return fallbackTexts.ContainsKey(cle) ? fallbackTexts[cle] : cle;
-        }
-
-        private void MettreAJourToolTips()
-        {
-            // Si vous n'avez pas de ToolTip, supprimez simplement cette méthode
-            // ou commentez ces lignes :
-
-            // toolTip1.SetToolTip(btnEcrire, GetTraduction("EcrireText"));
-            // toolTip1.SetToolTip(btnLire, GetTraduction("LireText"));
-            // toolTip1.SetToolTip(btnAffectation, GetTraduction("AffectationText"));
-
-            // Si vous voulez ajouter un ToolTip, dans le designer :
-            // 1. Glissez un "ToolTip" depuis la boîte à outils vers votre formulaire
-            // 2. Il s'appellera automatiquement "toolTip1"
-        }
-
-        private void MettreAJourSuggestionsLangue()
-        {
-            // Recharger les suggestions dans la bonne langue
-            _suggestionBLL.ChangerLangue(_estEnAnglais);
-        }
-
-        // Dans ta classe Interpreteur
-        // Dans ta classe Interpreteur (ou dans MainForm si tu préfères la garder ici)
-        public bool DetectorLangueCode(string code)
-        {
-            if (string.IsNullOrWhiteSpace(code))
-                return true; // Code vide, considéré comme valide
-
-            // Mots-clés français
-            var motsClesFrancais = new[] { "Algorithme", "Variables", "Debut", "Fin", "Ecrire", "Lire",
-                          "Si", "Alors", "Sinon", "FinSi", "Pour", "Faire", "FinPour",
-                          "Tant", "FinTantQue", "Repeter", "Jusqua", "Procedure",
-                          "Fonction", "Retourne", "Absolu", "Racine", "Cos", "Sin", "Tan" };
-
-            // Mots-clés anglais
-            var motsClesAnglais = new[] { "Algorithm", "Variables", "Begin", "End", "Print", "Read",
-                         "If", "Then", "Else", "EndIf", "For", "Do", "EndFor",
-                         "While", "EndWhile", "Repeat", "Until", "Procedure",
-                         "Function", "Return", "Abs", "Sqrt", "Cos", "Sin", "Tan" };
-
-            int scoreFrancais = 0;
-            int scoreAnglais = 0;
-
-            foreach (var mot in motsClesFrancais)
-            {
-                if (code.IndexOf(mot, StringComparison.OrdinalIgnoreCase) >= 0)
-                    scoreFrancais++;
-            }
-
-            foreach (var mot in motsClesAnglais)
-            {
-                if (code.IndexOf(mot, StringComparison.OrdinalIgnoreCase) >= 0)
-                    scoreAnglais++;
-            }
-
-            // Détection basée sur le score
-            if (scoreFrancais > scoreAnglais)
-                return !_estEnAnglais; // Code français, interpréteur devrait être en français
-            else if (scoreAnglais > scoreFrancais)
-                return _estEnAnglais; // Code anglais, interpréteur devrait être en anglais
-            else
-                return true; // Ambigu ou aucun mot-clé détecté
-        }
-        private void DemanderTraductionCode()
-        {
-            if (!string.IsNullOrWhiteSpace(rtbCode.Text))
-            {
-                var result = MessageBox.Show(
-                    GetTraduction("Voulez vous traduire le Code ?"),
-                    _estEnAnglais ? "Translation" : "Traduction",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question
-                );
-
-                if (result == DialogResult.Yes)
-                {
-                    string codeTraduit = _estEnAnglais ?
-                        _interpreteur.TraduireVersAnglais(rtbCode.Text) :
-                        _interpreteur.TraduireVersFrancais(rtbCode.Text);
-
-                    rtbCode.Text = codeTraduit;
-                }
-            }
-        }
-
-        private void AfficherMessageConfirmation()
-        {
-            MessageBox.Show(
-                GetTraduction("Langue Changé avec succes"),
-                _estEnAnglais ? "Language" : "Langue",
-                MessageBoxButtons.OK,
-                MessageBoxIcon.Information
-            );
-        }
-
-        private void ProposerTraductionAutomatique(string code)
-        {
-            var result = MessageBox.Show(
-       _estEnAnglais
-           ? "Do you want to automatically translate the code to English?"
-           : "Voulez-vous traduire automatiquement le code en français?",
-       _estEnAnglais ? "Automatic Translation" : "Traduction Automatique",
-       MessageBoxButtons.YesNo,
-       MessageBoxIcon.Question
-   );
-
-            if (result == DialogResult.Yes)
-            {
-                string codeTraduit = _estEnAnglais
-                    ? _interpreteur.TraduireVersAnglais(code)
-                    : _interpreteur.TraduireVersFrancais(code);
-
-                rtbCode.Text = codeTraduit;
-
-                // Afficher un message de confirmation
-                string messageConfirmation = _estEnAnglais
-                    ? " Code automatically translated to English. You can now test it."
-                    : " Code automatiquement traduit en français. Vous pouvez maintenant le tester.";
-
-                rtbErreur.AppendText(messageConfirmation + Environment.NewLine);
-            }
-            else
-            {
-                // Proposer de changer la langue
-                ProposerChangementLangue();
-            }
-        }
-
-        private void ProposerChangementLangue()
-        {
-            var result = MessageBox.Show(
-                _estEnAnglais
-                    ? "Do you want to switch to French language?"
-                    : "Voulez-vous passer en langue anglaise?",
-                _estEnAnglais ? "Change Language" : "Changer de Langue",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question
-            );
-
-            if (result == DialogResult.Yes)
-            {
-                // Changer la langue
-                _estEnAnglais = !_estEnAnglais;
-                _interpreteur.ChangerLangue(_estEnAnglais);
-                AppliquerLangue();
-
-                string messageConfirmation = _estEnAnglais
-                    ? "✅ Language switched to English."
-                    : "✅ Langue changée en français.";
-
-                rtbErreur.AppendText(messageConfirmation + Environment.NewLine);
-            }
-        }
-
-
-        #endregion
-
-        #region Traduction en d'autres langages
-
-        private void langageCToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            TraduireEtAfficher("C");
-        }
-        private void langageCCToolStripMenuItem1_Click(object sender, EventArgs e)
-        {
-            TraduireEtAfficher("C#");
-        }
-
-        private void langagePythonToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            TraduireEtAfficher("Python");
-        }
-
-        private void langageJavaToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            TraduireEtAfficher("Java");
-        }
-
-        #endregion
-
-        private void rtbCode_Click(object sender, EventArgs e)
-        {
-            lstSuggestion.Visible = false;
-        }
-
-        private void TestDirectCTraducteur()
-        {
-            try
-            {
-                // Algorithme de test SIMPLE
-                string algorithmeTest =
-                    "Algorithme Test\n" +
-                    "Variables\n" +
-                    "    i : entier\n" +
-                    "Debut\n" +
-                    "    Pour i <- 1 à 3 Faire\n" +
-                    "        Ecrire(\"Test\")\n" +
-                    "    FinPour\n" +
-                    "Fin";
-
-                MessageBox.Show("ALGORITHME ENVOYÉ:\n" + algorithmeTest, "TEST DIRECT - Entrée");
-
-                // Utiliser le traducteur C directement
-                var traducteurC = new Compilation.CTraducteur();
-                string resultat = traducteurC.Traduire(algorithmeTest);
-
-                MessageBox.Show("RÉSULTAT OBTENU:\n" + resultat, "TEST DIRECT - Résultat");
-
-                // Afficher dans une fenêtre
-                var formCode = new FormCodeTraduit("C", resultat);
-                formCode.Show();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("ERREUR TEST DIRECT: " + ex.Message, "ERREUR");
-            }
-        }
-
-        private void btnTesterDEbug_Click(object sender, EventArgs e)
-        {
-            TestDirectCTraducteur();
-        }
-
-        // Afficher l'algorigramme (flowchart) du code présent dans l'éditeur
-        private void btnAlgorigramme_Click(object sender, EventArgs e)
-        {
-            try
-            {
-                string code = rtbCode.Text;
-                if (string.IsNullOrWhiteSpace(code))
-                {
-                    MessageBox.Show("Aucun algorithme à afficher !", "Algorigramme", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                var frm = new FormAlgorigramme(code, 0.7f);
-                // Si le form principal est un conteneur MDI, ouvrir comme MDI child
-                if (this.IsMdiContainer)
-                {
-                    frm.MdiParent = this;
-                    frm.WindowState = FormWindowState.Maximized;
-                    frm.Show();
-                }
-                else
-                {
-                    frm.Show(this);
-                }
-
-                // Assurer que la fenêtre soit affichée et au premier plan
-                try
-                {
-                    frm.Visible = true;
-                    frm.BringToFront();
-                    frm.Activate();
-
-                    // Si la fenêtre n'est toujours pas visible (cas étrange), afficher en modal comme secours
-                    if (!frm.Visible)
-                    {
-                        frm.ShowDialog(this);
-                    }
-                }
-                catch
-                {
-                    try { if (!frm.Visible) frm.ShowDialog(this); } catch { }
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Erreur lors de l'affichage de l'algorigramme : " + ex.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        private void rtbCode_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.Control)
-            {
-                switch (e.KeyCode)
-                {
-                    case Keys.Z:
-                        Undo();
-                        e.Handled = true;
-                        e.SuppressKeyPress = true;
-                        break;
-                    case Keys.Y:
-                        Redo();
-                        e.Handled = true;
-                        e.SuppressKeyPress = true;
-                        break;
-                }
-            }
-        }
-
-        private void langageCToolStripMenuItem1_Click(object sender, EventArgs e)
-        {
-            TraduireEtAfficher("C++");
-        }
-
-        // Simple C-style reindenter: adjusts indentation based on braces
-        private void langageJavaScriptToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            TraduireEtAfficher("JavaScript"); // Commented out for future use
-        }
-
-        private void algorigrammeToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            // Ouvrir la fenêtre d'algorigramme depuis le menu Option -> Algorigramme
-            try
-            {
-                string code = rtbCode.Text;
-                if (string.IsNullOrWhiteSpace(code))
-                {
-                    MessageBox.Show("Aucun algorithme à afficher !", "Algorigramme", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                var frm = new FormAlgorigramme(code, 0.7f);
-                // Ouvrir en modal pour garantir l'affichage
-                frm.StartPosition = FormStartPosition.CenterParent;
-                frm.ShowDialog(this);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Erreur lors de l'affichage de l'algorigramme : " + ex.Message, "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-		private void aideToolStripMenuItem_Click(object sender, EventArgs e)
-		{
-
-		}
-	}
+    }
 }

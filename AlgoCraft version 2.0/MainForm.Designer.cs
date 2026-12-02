@@ -1,18 +1,11 @@
-﻿using System.Windows.Forms;
-
-namespace AlgoCraft_version_2._0
+﻿namespace AlgoCraft_version_2._0
 {
     partial class MainForm
     {
-        /// <summary>
-        /// Required designer variable.
-        /// </summary>
+        /// <summary>Variable nécessaire au concepteur.</summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary>
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        /// <summary>Nettoyage des ressources utilisées.</summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -22,1293 +15,1686 @@ namespace AlgoCraft_version_2._0
             base.Dispose(disposing);
         }
 
-        #region Windows Form Designer generated code
+        #region Code généré par le Concepteur Windows Form
 
         /// <summary>
-        /// Required method for Designer support - do not modify
-        /// the contents of this method with the code editor.
+        /// Disposition de la fenêtre principale (version 3). Méthode requise pour la prise en charge du concepteur :
+        /// ne pas modifier son contenu avec l'éditeur de code.
         /// </summary>
         private void InitializeComponent()
         {
-			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
-			this.pnlAll1 = new System.Windows.Forms.Panel();
-			this.btnUndo = new System.Windows.Forms.Button();
-			this.btnRedo = new System.Windows.Forms.Button();
-			this.button13 = new System.Windows.Forms.Button();
-			this.btnEnregistrer = new System.Windows.Forms.Button();
-			this.btnOuvrirFichier = new System.Windows.Forms.Button();
-			this.btnNouveau = new System.Windows.Forms.Button();
-			this.pnlAll2 = new System.Windows.Forms.Panel();
-			this.btnProjets = new System.Windows.Forms.Button();
-			this.label2 = new System.Windows.Forms.Label();
-			this.panelNomProjet = new System.Windows.Forms.RichTextBox();
-			this.pnlNbLignes = new System.Windows.Forms.Panel();
-			this.rtbConsole = new System.Windows.Forms.RichTextBox();
-			this.txtApropos = new System.Windows.Forms.TextBox();
-			this.lblApropos = new System.Windows.Forms.Label();
-			this.panel8 = new System.Windows.Forms.Panel();
-			this.descriptionLabel = new System.Windows.Forms.Label();
-			this.lstSuggestion = new System.Windows.Forms.ListBox();
-			this.rtbErreur = new System.Windows.Forms.RichTextBox();
-			this.btnTester = new System.Windows.Forms.Button();
-			this.rtbCode = new System.Windows.Forms.RichTextBox();
-			this.pnl_Boucle_Prod_Fonc = new System.Windows.Forms.Panel();
-			this.btnFontionMath = new System.Windows.Forms.Button();
-			this.btnBoucles = new System.Windows.Forms.Button();
-			this.btnProcedFonction = new System.Windows.Forms.Button();
-			this.panel1 = new System.Windows.Forms.Panel();
-			this.pnlBoucles = new System.Windows.Forms.Panel();
-			this.gpbiteration = new System.Windows.Forms.GroupBox();
-			this.btnPour = new System.Windows.Forms.Button();
-			this.btnTanque = new System.Windows.Forms.Button();
-			this.btnRepeter = new System.Windows.Forms.Button();
-			this.gpbBoucles = new System.Windows.Forms.GroupBox();
-			this.btnCommentaire = new System.Windows.Forms.Button();
-			this.btnSi_Sinon = new System.Windows.Forms.Button();
-			this.btnEcrire = new System.Windows.Forms.Button();
-			this.btnLire = new System.Windows.Forms.Button();
-			this.btnAffectation = new System.Windows.Forms.Button();
-			this.btnSi = new System.Windows.Forms.Button();
-			this.pnlProcedFonction = new System.Windows.Forms.Panel();
-			this.btnProcedure = new System.Windows.Forms.Button();
-			this.btnFonction = new System.Windows.Forms.Button();
-			this.pnlFontionMath = new System.Windows.Forms.Panel();
-			this.btnAbsolu = new System.Windows.Forms.Button();
-			this.btnMAx = new System.Windows.Forms.Button();
-			this.btnCos = new System.Windows.Forms.Button();
-			this.btnMin = new System.Windows.Forms.Button();
-			this.btnCaree = new System.Windows.Forms.Button();
-			this.btnPow = new System.Windows.Forms.Button();
-			this.btnSin = new System.Windows.Forms.Button();
-			this.btnTan = new System.Windows.Forms.Button();
-			this.menuStrip_onglets_1 = new System.Windows.Forms.MenuStrip();
-			this.fichierToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.nouveauToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.ouvrirToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.enregistrerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.enregistrerSousToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.toolStripSeparator1 = new System.Windows.Forms.ToolStripSeparator();
-			this.exporterLeCodeVersUnFichierTexteToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.exporterEnFichierPDFToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
-			this.quitterToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.editionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.copierLigneCtrlCToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.collerLigneCtrlVToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.couperLigneCtrlXToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.selctionnerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.traductionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.langageCToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.langageCCToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-			this.langagePythonToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.langageJavaToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.langageCToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-			this.langageJavaScriptToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.activerLeModeSombreToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.BlackToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.whiteToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.blueNightToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.aideToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.aideBToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
-			this.aProposAlgoCraftToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.optionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.partageToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.algorigrammeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.visualisationDesTableauxToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.langueToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.françaisToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.anglaisToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.visualiserTableauxToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-			this.pnlAll1.SuspendLayout();
-			this.pnlAll2.SuspendLayout();
-			this.panel8.SuspendLayout();
-			this.pnl_Boucle_Prod_Fonc.SuspendLayout();
-			this.panel1.SuspendLayout();
-			this.pnlBoucles.SuspendLayout();
-			this.gpbiteration.SuspendLayout();
-			this.gpbBoucles.SuspendLayout();
-			this.pnlProcedFonction.SuspendLayout();
-			this.pnlFontionMath.SuspendLayout();
-			this.menuStrip_onglets_1.SuspendLayout();
-			this.SuspendLayout();
-			// 
-			// pnlAll1
-			// 
-			this.pnlAll1.BackColor = System.Drawing.SystemColors.ActiveCaption;
-			this.pnlAll1.Controls.Add(this.btnUndo);
-			this.pnlAll1.Controls.Add(this.btnRedo);
-			this.pnlAll1.Controls.Add(this.button13);
-			this.pnlAll1.Controls.Add(this.btnEnregistrer);
-			this.pnlAll1.Controls.Add(this.btnOuvrirFichier);
-			this.pnlAll1.Controls.Add(this.btnNouveau);
-			this.pnlAll1.Controls.Add(this.pnlAll2);
-			this.pnlAll1.Controls.Add(this.menuStrip_onglets_1);
-			this.pnlAll1.Dock = System.Windows.Forms.DockStyle.Fill;
-			this.pnlAll1.Location = new System.Drawing.Point(0, 0);
-			this.pnlAll1.Name = "pnlAll1";
-			this.pnlAll1.Size = new System.Drawing.Size(1350, 771);
-			this.pnlAll1.TabIndex = 3;
-			// 
-			// btnUndo
-			// 
-			this.btnUndo.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-			this.btnUndo.Cursor = System.Windows.Forms.Cursors.Hand;
-			this.btnUndo.FlatStyle = System.Windows.Forms.FlatStyle.System;
-			this.btnUndo.Font = new System.Drawing.Font("Times New Roman", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnUndo.Location = new System.Drawing.Point(186, 38);
-			this.btnUndo.Name = "btnUndo";
-			this.btnUndo.Size = new System.Drawing.Size(31, 33);
-			this.btnUndo.TabIndex = 36;
-			this.btnUndo.Text = "←";
-			this.btnUndo.UseVisualStyleBackColor = true;
-			this.btnUndo.Click += new System.EventHandler(this.btnUndo_Click);
-			// 
-			// btnRedo
-			// 
-			this.btnRedo.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-			this.btnRedo.Cursor = System.Windows.Forms.Cursors.Hand;
-			this.btnRedo.FlatStyle = System.Windows.Forms.FlatStyle.System;
-			this.btnRedo.Font = new System.Drawing.Font("Times New Roman", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnRedo.Location = new System.Drawing.Point(230, 38);
-			this.btnRedo.Name = "btnRedo";
-			this.btnRedo.Size = new System.Drawing.Size(31, 33);
-			this.btnRedo.TabIndex = 35;
-			this.btnRedo.Text = "→";
-			this.btnRedo.UseVisualStyleBackColor = true;
-			this.btnRedo.Click += new System.EventHandler(this.btnRedo_Click);
-			// 
-			// button13
-			// 
-			this.button13.BackColor = System.Drawing.SystemColors.ActiveCaption;
-			this.button13.BackgroundImage = global::AlgoCraft_version_2._0.Properties.Resources.play1;
-			this.button13.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-			this.button13.Cursor = System.Windows.Forms.Cursors.Hand;
-			this.button13.FlatAppearance.BorderSize = 0;
-			this.button13.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.button13.Location = new System.Drawing.Point(145, 38);
-			this.button13.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-			this.button13.Name = "button13";
-			this.button13.Size = new System.Drawing.Size(31, 33);
-			this.button13.TabIndex = 34;
-			this.button13.TabStop = false;
-			this.button13.UseVisualStyleBackColor = false;
-			this.button13.Click += new System.EventHandler(this.btnTester_Click);
-			// 
-			// btnEnregistrer
-			// 
-			this.btnEnregistrer.BackgroundImage = global::AlgoCraft_version_2._0.Properties.Resources.save;
-			this.btnEnregistrer.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-			this.btnEnregistrer.Cursor = System.Windows.Forms.Cursors.Hand;
-			this.btnEnregistrer.FlatAppearance.BorderSize = 0;
-			this.btnEnregistrer.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnEnregistrer.Location = new System.Drawing.Point(104, 37);
-			this.btnEnregistrer.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-			this.btnEnregistrer.Name = "btnEnregistrer";
-			this.btnEnregistrer.Size = new System.Drawing.Size(31, 33);
-			this.btnEnregistrer.TabIndex = 33;
-			this.btnEnregistrer.TabStop = false;
-			this.btnEnregistrer.UseVisualStyleBackColor = true;
-			this.btnEnregistrer.Click += new System.EventHandler(this.btnEnregistrer_Click);
-			// 
-			// btnOuvrirFichier
-			// 
-			this.btnOuvrirFichier.BackgroundImage = global::AlgoCraft_version_2._0.Properties.Resources.ouvrir;
-			this.btnOuvrirFichier.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-			this.btnOuvrirFichier.Cursor = System.Windows.Forms.Cursors.Hand;
-			this.btnOuvrirFichier.FlatAppearance.BorderSize = 0;
-			this.btnOuvrirFichier.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnOuvrirFichier.Location = new System.Drawing.Point(57, 37);
-			this.btnOuvrirFichier.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-			this.btnOuvrirFichier.Name = "btnOuvrirFichier";
-			this.btnOuvrirFichier.Size = new System.Drawing.Size(31, 33);
-			this.btnOuvrirFichier.TabIndex = 32;
-			this.btnOuvrirFichier.TabStop = false;
-			this.btnOuvrirFichier.UseVisualStyleBackColor = true;
-			this.btnOuvrirFichier.Click += new System.EventHandler(this.btnOuvrirFichier_Click);
-			// 
-			// btnNouveau
-			// 
-			this.btnNouveau.BackgroundImage = global::AlgoCraft_version_2._0.Properties.Resources.nouv;
-			this.btnNouveau.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
-			this.btnNouveau.Cursor = System.Windows.Forms.Cursors.Hand;
-			this.btnNouveau.FlatAppearance.BorderSize = 0;
-			this.btnNouveau.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnNouveau.Location = new System.Drawing.Point(13, 38);
-			this.btnNouveau.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
-			this.btnNouveau.Name = "btnNouveau";
-			this.btnNouveau.Size = new System.Drawing.Size(31, 33);
-			this.btnNouveau.TabIndex = 31;
-			this.btnNouveau.TabStop = false;
-			this.btnNouveau.UseVisualStyleBackColor = true;
-			this.btnNouveau.Click += new System.EventHandler(this.btnNouveau_Click);
-			// 
-			// pnlAll2
-			// 
-			this.pnlAll2.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-			this.pnlAll2.BackColor = System.Drawing.SystemColors.ActiveCaption;
-			this.pnlAll2.Controls.Add(this.btnProjets);
-			this.pnlAll2.Controls.Add(this.label2);
-			this.pnlAll2.Controls.Add(this.panelNomProjet);
-			this.pnlAll2.Controls.Add(this.pnlNbLignes);
-			this.pnlAll2.Controls.Add(this.rtbConsole);
-			this.pnlAll2.Controls.Add(this.txtApropos);
-			this.pnlAll2.Controls.Add(this.lblApropos);
-			this.pnlAll2.Controls.Add(this.panel8);
-			this.pnlAll2.Controls.Add(this.pnl_Boucle_Prod_Fonc);
-			this.pnlAll2.Location = new System.Drawing.Point(0, 74);
-			this.pnlAll2.Name = "pnlAll2";
-			this.pnlAll2.Size = new System.Drawing.Size(1351, 693);
-			this.pnlAll2.TabIndex = 10;
-			// 
-			// btnProjets
-			// 
-			this.btnProjets.BackColor = System.Drawing.SystemColors.Control;
-			this.btnProjets.FlatAppearance.BorderSize = 0;
-			this.btnProjets.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnProjets.Font = new System.Drawing.Font("Palatino Linotype", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnProjets.ForeColor = System.Drawing.Color.Black;
-			this.btnProjets.Location = new System.Drawing.Point(3, 60);
-			this.btnProjets.Name = "btnProjets";
-			this.btnProjets.Size = new System.Drawing.Size(107, 37);
-			this.btnProjets.TabIndex = 42;
-			this.btnProjets.Text = "Projets";
-			this.btnProjets.UseVisualStyleBackColor = false;
-			// 
-			// label2
-			// 
-			this.label2.AutoSize = true;
-			this.label2.Location = new System.Drawing.Point(10, 104);
-			this.label2.Name = "label2";
-			this.label2.Size = new System.Drawing.Size(41, 15);
-			this.label2.TabIndex = 41;
-			this.label2.Text = "label2";
-			this.label2.Visible = false;
-			// 
-			// panelNomProjet
-			// 
-			this.panelNomProjet.Location = new System.Drawing.Point(3, 97);
-			this.panelNomProjet.Name = "panelNomProjet";
-			this.panelNomProjet.ReadOnly = true;
-			this.panelNomProjet.Size = new System.Drawing.Size(280, 312);
-			this.panelNomProjet.TabIndex = 40;
-			this.panelNomProjet.Text = "";
-			// 
-			// pnlNbLignes
-			// 
-			this.pnlNbLignes.BackColor = System.Drawing.SystemColors.ButtonHighlight;
-			this.pnlNbLignes.ForeColor = System.Drawing.Color.Black;
-			this.pnlNbLignes.Location = new System.Drawing.Point(287, 62);
-			this.pnlNbLignes.Name = "pnlNbLignes";
-			this.pnlNbLignes.Size = new System.Drawing.Size(36, 348);
-			this.pnlNbLignes.TabIndex = 22;
-			this.pnlNbLignes.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlNbLignes_Paint);
-			// 
-			// rtbConsole
-			// 
-			this.rtbConsole.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-			this.rtbConsole.BackColor = System.Drawing.SystemColors.HighlightText;
-			this.rtbConsole.EnableAutoDragDrop = true;
-			this.rtbConsole.Font = new System.Drawing.Font("Palatino Linotype", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.rtbConsole.ForeColor = System.Drawing.Color.Black;
-			this.rtbConsole.Location = new System.Drawing.Point(328, 417);
-			this.rtbConsole.Name = "rtbConsole";
-			this.rtbConsole.ReadOnly = true;
-			this.rtbConsole.Size = new System.Drawing.Size(1012, 274);
-			this.rtbConsole.TabIndex = 24;
-			this.rtbConsole.Text = "";
-			// 
-			// txtApropos
-			// 
-			this.txtApropos.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-			this.txtApropos.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.txtApropos.Location = new System.Drawing.Point(222, 14);
-			this.txtApropos.Multiline = true;
-			this.txtApropos.Name = "txtApropos";
-			this.txtApropos.Size = new System.Drawing.Size(1118, 42);
-			this.txtApropos.TabIndex = 18;
-			// 
-			// lblApropos
-			// 
-			this.lblApropos.AutoSize = true;
-			this.lblApropos.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.lblApropos.ForeColor = System.Drawing.Color.White;
-			this.lblApropos.Location = new System.Drawing.Point(17, 17);
-			this.lblApropos.Name = "lblApropos";
-			this.lblApropos.Size = new System.Drawing.Size(215, 23);
-			this.lblApropos.TabIndex = 17;
-			this.lblApropos.Text = "A propos de cet algorithme";
-			// 
-			// panel8
-			// 
-			this.panel8.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-			this.panel8.BackColor = System.Drawing.Color.Transparent;
-			this.panel8.Controls.Add(this.descriptionLabel);
-			this.panel8.Controls.Add(this.lstSuggestion);
-			this.panel8.Controls.Add(this.rtbErreur);
-			this.panel8.Controls.Add(this.btnTester);
-			this.panel8.Controls.Add(this.rtbCode);
-			this.panel8.Location = new System.Drawing.Point(328, 62);
-			this.panel8.Name = "panel8";
-			this.panel8.Size = new System.Drawing.Size(1012, 348);
-			this.panel8.TabIndex = 36;
-			// 
-			// descriptionLabel
-			// 
-			this.descriptionLabel.AutoSize = true;
-			this.descriptionLabel.Location = new System.Drawing.Point(218, 105);
-			this.descriptionLabel.Name = "descriptionLabel";
-			this.descriptionLabel.Size = new System.Drawing.Size(41, 15);
-			this.descriptionLabel.TabIndex = 32;
-			this.descriptionLabel.Text = "label3";
-			this.descriptionLabel.Visible = false;
-			// 
-			// lstSuggestion
-			// 
-			this.lstSuggestion.Font = new System.Drawing.Font("Microsoft Sans Serif", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.lstSuggestion.FormattingEnabled = true;
-			this.lstSuggestion.ItemHeight = 20;
-			this.lstSuggestion.Items.AddRange(new object[] {
-            "Made by AlgoTeach"});
-			this.lstSuggestion.Location = new System.Drawing.Point(23, 105);
-			this.lstSuggestion.Name = "lstSuggestion";
-			this.lstSuggestion.Size = new System.Drawing.Size(180, 64);
-			this.lstSuggestion.TabIndex = 31;
-			this.lstSuggestion.TabStop = false;
-			this.lstSuggestion.Visible = false;
-			// 
-			// rtbErreur
-			// 
-			this.rtbErreur.Anchor = System.Windows.Forms.AnchorStyles.Right;
-			this.rtbErreur.BackColor = System.Drawing.SystemColors.Info;
-			this.rtbErreur.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.rtbErreur.ForeColor = System.Drawing.Color.Black;
-			this.rtbErreur.Location = new System.Drawing.Point(767, 3);
-			this.rtbErreur.Name = "rtbErreur";
-			this.rtbErreur.ReadOnly = true;
-			this.rtbErreur.Size = new System.Drawing.Size(245, 291);
-			this.rtbErreur.TabIndex = 21;
-			this.rtbErreur.Text = "";
-			// 
-			// btnTester
-			// 
-			this.btnTester.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-			this.btnTester.BackColor = System.Drawing.SystemColors.HighlightText;
-			this.btnTester.Cursor = System.Windows.Forms.Cursors.Hand;
-			this.btnTester.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnTester.Font = new System.Drawing.Font("Palatino Linotype", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnTester.Location = new System.Drawing.Point(767, 299);
-			this.btnTester.Name = "btnTester";
-			this.btnTester.Size = new System.Drawing.Size(242, 47);
-			this.btnTester.TabIndex = 30;
-			this.btnTester.Text = "Tester";
-			this.btnTester.UseVisualStyleBackColor = false;
-			this.btnTester.Click += new System.EventHandler(this.btnTester_Click);
-			// 
-			// rtbCode
-			// 
-			this.rtbCode.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-			this.rtbCode.BackColor = System.Drawing.SystemColors.HighlightText;
-			this.rtbCode.EnableAutoDragDrop = true;
-			this.rtbCode.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.rtbCode.ForeColor = System.Drawing.Color.Black;
-			this.rtbCode.Location = new System.Drawing.Point(0, 3);
-			this.rtbCode.Name = "rtbCode";
-			this.rtbCode.Size = new System.Drawing.Size(763, 343);
-			this.rtbCode.TabIndex = 20;
-			this.rtbCode.Text = "";
-			this.rtbCode.Click += new System.EventHandler(this.rtbCode_Click);
-			this.rtbCode.TextChanged += new System.EventHandler(this.rtbCode_TextChanged);
-			this.rtbCode.KeyDown += new System.Windows.Forms.KeyEventHandler(this.rtbCode_KeyDown);
-			// 
-			// pnl_Boucle_Prod_Fonc
-			// 
-			this.pnl_Boucle_Prod_Fonc.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left)));
-			this.pnl_Boucle_Prod_Fonc.BackColor = System.Drawing.Color.Gray;
-			this.pnl_Boucle_Prod_Fonc.Controls.Add(this.btnFontionMath);
-			this.pnl_Boucle_Prod_Fonc.Controls.Add(this.btnBoucles);
-			this.pnl_Boucle_Prod_Fonc.Controls.Add(this.btnProcedFonction);
-			this.pnl_Boucle_Prod_Fonc.Controls.Add(this.panel1);
-			this.pnl_Boucle_Prod_Fonc.ForeColor = System.Drawing.Color.Honeydew;
-			this.pnl_Boucle_Prod_Fonc.Location = new System.Drawing.Point(3, 417);
-			this.pnl_Boucle_Prod_Fonc.Name = "pnl_Boucle_Prod_Fonc";
-			this.pnl_Boucle_Prod_Fonc.Size = new System.Drawing.Size(320, 273);
-			this.pnl_Boucle_Prod_Fonc.TabIndex = 24;
-			// 
-			// btnFontionMath
-			// 
-			this.btnFontionMath.BackColor = System.Drawing.SystemColors.AppWorkspace;
-			this.btnFontionMath.Cursor = System.Windows.Forms.Cursors.Hand;
-			this.btnFontionMath.FlatAppearance.BorderSize = 0;
-			this.btnFontionMath.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnFontionMath.Font = new System.Drawing.Font("Palatino Linotype", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnFontionMath.ForeColor = System.Drawing.Color.Black;
-			this.btnFontionMath.Location = new System.Drawing.Point(214, 0);
-			this.btnFontionMath.Name = "btnFontionMath";
-			this.btnFontionMath.Size = new System.Drawing.Size(105, 47);
-			this.btnFontionMath.TabIndex = 36;
-			this.btnFontionMath.Text = "Fonctions \r\nMaths";
-			this.btnFontionMath.UseVisualStyleBackColor = false;
-			this.btnFontionMath.Click += new System.EventHandler(this.btnFontionMath_Click);
-			// 
-			// btnBoucles
-			// 
-			this.btnBoucles.BackColor = System.Drawing.SystemColors.Control;
-			this.btnBoucles.Cursor = System.Windows.Forms.Cursors.Hand;
-			this.btnBoucles.FlatAppearance.BorderSize = 0;
-			this.btnBoucles.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnBoucles.Font = new System.Drawing.Font("Palatino Linotype", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnBoucles.ForeColor = System.Drawing.Color.Black;
-			this.btnBoucles.Location = new System.Drawing.Point(0, -1);
-			this.btnBoucles.Name = "btnBoucles";
-			this.btnBoucles.Size = new System.Drawing.Size(107, 48);
-			this.btnBoucles.TabIndex = 35;
-			this.btnBoucles.Text = "Boucles";
-			this.btnBoucles.UseVisualStyleBackColor = false;
-			this.btnBoucles.Click += new System.EventHandler(this.btnBoucles_Click);
-			// 
-			// btnProcedFonction
-			// 
-			this.btnProcedFonction.BackColor = System.Drawing.SystemColors.AppWorkspace;
-			this.btnProcedFonction.Cursor = System.Windows.Forms.Cursors.Hand;
-			this.btnProcedFonction.FlatAppearance.BorderSize = 0;
-			this.btnProcedFonction.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnProcedFonction.Font = new System.Drawing.Font("Palatino Linotype", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnProcedFonction.ForeColor = System.Drawing.Color.Black;
-			this.btnProcedFonction.Location = new System.Drawing.Point(108, -1);
-			this.btnProcedFonction.Name = "btnProcedFonction";
-			this.btnProcedFonction.Size = new System.Drawing.Size(107, 48);
-			this.btnProcedFonction.TabIndex = 36;
-			this.btnProcedFonction.Text = "Proc/Fonc";
-			this.btnProcedFonction.UseVisualStyleBackColor = false;
-			this.btnProcedFonction.Click += new System.EventHandler(this.btnProcedFonction_Click);
-			// 
-			// panel1
-			// 
-			this.panel1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left)));
-			this.panel1.Controls.Add(this.pnlBoucles);
-			this.panel1.Controls.Add(this.pnlProcedFonction);
-			this.panel1.Controls.Add(this.pnlFontionMath);
-			this.panel1.Location = new System.Drawing.Point(3, 48);
-			this.panel1.Name = "panel1";
-			this.panel1.Size = new System.Drawing.Size(318, 229);
-			this.panel1.TabIndex = 37;
-			// 
-			// pnlBoucles
-			// 
-			this.pnlBoucles.BackColor = System.Drawing.Color.White;
-			this.pnlBoucles.Controls.Add(this.gpbiteration);
-			this.pnlBoucles.Controls.Add(this.gpbBoucles);
-			this.pnlBoucles.Dock = System.Windows.Forms.DockStyle.Fill;
-			this.pnlBoucles.ForeColor = System.Drawing.Color.Honeydew;
-			this.pnlBoucles.Location = new System.Drawing.Point(0, 0);
-			this.pnlBoucles.Name = "pnlBoucles";
-			this.pnlBoucles.Size = new System.Drawing.Size(318, 229);
-			this.pnlBoucles.TabIndex = 37;
-			// 
-			// gpbiteration
-			// 
-			this.gpbiteration.BackColor = System.Drawing.Color.Transparent;
-			this.gpbiteration.Controls.Add(this.btnPour);
-			this.gpbiteration.Controls.Add(this.btnTanque);
-			this.gpbiteration.Controls.Add(this.btnRepeter);
-			this.gpbiteration.Location = new System.Drawing.Point(0, 102);
-			this.gpbiteration.Name = "gpbiteration";
-			this.gpbiteration.Size = new System.Drawing.Size(317, 99);
-			this.gpbiteration.TabIndex = 1;
-			this.gpbiteration.TabStop = false;
-			this.gpbiteration.Text = "iteration";
-			// 
-			// btnPour
-			// 
-			this.btnPour.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnPour.FlatAppearance.BorderSize = 0;
-			this.btnPour.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnPour.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnPour.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnPour.ForeColor = System.Drawing.Color.White;
-			this.btnPour.Location = new System.Drawing.Point(6, 53);
-			this.btnPour.Name = "btnPour";
-			this.btnPour.Size = new System.Drawing.Size(144, 34);
-			this.btnPour.TabIndex = 41;
-			this.btnPour.Text = "Pour...FinPour";
-			this.btnPour.UseVisualStyleBackColor = false;
-			this.btnPour.Click += new System.EventHandler(this.btnPour_Click);
-			// 
-			// btnTanque
-			// 
-			this.btnTanque.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnTanque.FlatAppearance.BorderSize = 0;
-			this.btnTanque.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnTanque.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnTanque.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnTanque.ForeColor = System.Drawing.Color.White;
-			this.btnTanque.Location = new System.Drawing.Point(6, 19);
-			this.btnTanque.Name = "btnTanque";
-			this.btnTanque.Size = new System.Drawing.Size(144, 31);
-			this.btnTanque.TabIndex = 42;
-			this.btnTanque.Text = "Tant que...Fin Tant que";
-			this.btnTanque.UseVisualStyleBackColor = false;
-			this.btnTanque.Click += new System.EventHandler(this.btnTantQue_Click);
-			// 
-			// btnRepeter
-			// 
-			this.btnRepeter.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnRepeter.FlatAppearance.BorderSize = 0;
-			this.btnRepeter.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnRepeter.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnRepeter.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnRepeter.ForeColor = System.Drawing.Color.White;
-			this.btnRepeter.Location = new System.Drawing.Point(155, 19);
-			this.btnRepeter.Name = "btnRepeter";
-			this.btnRepeter.Size = new System.Drawing.Size(144, 31);
-			this.btnRepeter.TabIndex = 40;
-			this.btnRepeter.Text = "Répeter...Jusqu\'à";
-			this.btnRepeter.UseVisualStyleBackColor = false;
-			this.btnRepeter.Click += new System.EventHandler(this.btnRepeter_Click);
-			// 
-			// gpbBoucles
-			// 
-			this.gpbBoucles.BackColor = System.Drawing.Color.Transparent;
-			this.gpbBoucles.Controls.Add(this.btnCommentaire);
-			this.gpbBoucles.Controls.Add(this.btnSi_Sinon);
-			this.gpbBoucles.Controls.Add(this.btnEcrire);
-			this.gpbBoucles.Controls.Add(this.btnLire);
-			this.gpbBoucles.Controls.Add(this.btnAffectation);
-			this.gpbBoucles.Controls.Add(this.btnSi);
-			this.gpbBoucles.Location = new System.Drawing.Point(0, 0);
-			this.gpbBoucles.Name = "gpbBoucles";
-			this.gpbBoucles.Size = new System.Drawing.Size(318, 98);
-			this.gpbBoucles.TabIndex = 0;
-			this.gpbBoucles.TabStop = false;
-			this.gpbBoucles.Text = "Instructions";
-			// 
-			// btnCommentaire
-			// 
-			this.btnCommentaire.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnCommentaire.FlatAppearance.BorderSize = 0;
-			this.btnCommentaire.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnCommentaire.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnCommentaire.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnCommentaire.ForeColor = System.Drawing.Color.White;
-			this.btnCommentaire.Location = new System.Drawing.Point(209, 58);
-			this.btnCommentaire.Name = "btnCommentaire";
-			this.btnCommentaire.Size = new System.Drawing.Size(98, 33);
-			this.btnCommentaire.TabIndex = 43;
-			this.btnCommentaire.Text = "Commentaire";
-			this.btnCommentaire.UseVisualStyleBackColor = false;
-			this.btnCommentaire.Click += new System.EventHandler(this.btnComment_Click);
-			// 
-			// btnSi_Sinon
-			// 
-			this.btnSi_Sinon.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnSi_Sinon.FlatAppearance.BorderSize = 0;
-			this.btnSi_Sinon.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnSi_Sinon.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnSi_Sinon.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnSi_Sinon.ForeColor = System.Drawing.Color.White;
-			this.btnSi_Sinon.Location = new System.Drawing.Point(106, 58);
-			this.btnSi_Sinon.Name = "btnSi_Sinon";
-			this.btnSi_Sinon.Size = new System.Drawing.Size(98, 33);
-			this.btnSi_Sinon.TabIndex = 43;
-			this.btnSi_Sinon.Text = "Si...Sinon...FinSi";
-			this.btnSi_Sinon.UseVisualStyleBackColor = false;
-			this.btnSi_Sinon.Click += new System.EventHandler(this.btnSiSinon_Click);
-			// 
-			// btnEcrire
-			// 
-			this.btnEcrire.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnEcrire.FlatAppearance.BorderSize = 0;
-			this.btnEcrire.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnEcrire.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnEcrire.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnEcrire.ForeColor = System.Drawing.Color.White;
-			this.btnEcrire.Location = new System.Drawing.Point(3, 19);
-			this.btnEcrire.Name = "btnEcrire";
-			this.btnEcrire.Size = new System.Drawing.Size(98, 33);
-			this.btnEcrire.TabIndex = 42;
-			this.btnEcrire.Text = "Ecrire";
-			this.btnEcrire.UseVisualStyleBackColor = false;
-			this.btnEcrire.Click += new System.EventHandler(this.btnEcrire_Click);
-			// 
-			// btnLire
-			// 
-			this.btnLire.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnLire.FlatAppearance.BorderSize = 0;
-			this.btnLire.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnLire.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnLire.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnLire.ForeColor = System.Drawing.Color.White;
-			this.btnLire.Location = new System.Drawing.Point(106, 19);
-			this.btnLire.Name = "btnLire";
-			this.btnLire.Size = new System.Drawing.Size(98, 33);
-			this.btnLire.TabIndex = 41;
-			this.btnLire.Text = "Lire";
-			this.btnLire.UseVisualStyleBackColor = false;
-			this.btnLire.Click += new System.EventHandler(this.btnLire_Click);
-			// 
-			// btnAffectation
-			// 
-			this.btnAffectation.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnAffectation.FlatAppearance.BorderSize = 0;
-			this.btnAffectation.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnAffectation.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnAffectation.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnAffectation.ForeColor = System.Drawing.Color.White;
-			this.btnAffectation.Location = new System.Drawing.Point(209, 19);
-			this.btnAffectation.Name = "btnAffectation";
-			this.btnAffectation.Size = new System.Drawing.Size(98, 33);
-			this.btnAffectation.TabIndex = 43;
-			this.btnAffectation.Text = "Affectation";
-			this.btnAffectation.UseVisualStyleBackColor = false;
-			this.btnAffectation.Click += new System.EventHandler(this.btnAffectation_Click);
-			// 
-			// btnSi
-			// 
-			this.btnSi.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnSi.FlatAppearance.BorderSize = 0;
-			this.btnSi.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnSi.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnSi.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnSi.ForeColor = System.Drawing.Color.White;
-			this.btnSi.Location = new System.Drawing.Point(4, 58);
-			this.btnSi.Name = "btnSi";
-			this.btnSi.Size = new System.Drawing.Size(98, 33);
-			this.btnSi.TabIndex = 40;
-			this.btnSi.Text = "Si...FinSi";
-			this.btnSi.UseVisualStyleBackColor = false;
-			this.btnSi.Click += new System.EventHandler(this.btnSi_Click);
-			// 
-			// pnlProcedFonction
-			// 
-			this.pnlProcedFonction.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left)));
-			this.pnlProcedFonction.BackColor = System.Drawing.Color.White;
-			this.pnlProcedFonction.Controls.Add(this.btnProcedure);
-			this.pnlProcedFonction.Controls.Add(this.btnFonction);
-			this.pnlProcedFonction.Location = new System.Drawing.Point(0, 0);
-			this.pnlProcedFonction.Name = "pnlProcedFonction";
-			this.pnlProcedFonction.Size = new System.Drawing.Size(318, 229);
-			this.pnlProcedFonction.TabIndex = 37;
-			// 
-			// btnProcedure
-			// 
-			this.btnProcedure.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnProcedure.FlatAppearance.BorderSize = 0;
-			this.btnProcedure.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnProcedure.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnProcedure.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnProcedure.ForeColor = System.Drawing.Color.White;
-			this.btnProcedure.Location = new System.Drawing.Point(0, 3);
-			this.btnProcedure.Name = "btnProcedure";
-			this.btnProcedure.Size = new System.Drawing.Size(158, 42);
-			this.btnProcedure.TabIndex = 41;
-			this.btnProcedure.Text = "Procedure";
-			this.btnProcedure.UseVisualStyleBackColor = false;
-			this.btnProcedure.Click += new System.EventHandler(this.btnProcedure_Click);
-			// 
-			// btnFonction
-			// 
-			this.btnFonction.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnFonction.FlatAppearance.BorderSize = 0;
-			this.btnFonction.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnFonction.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnFonction.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnFonction.ForeColor = System.Drawing.Color.White;
-			this.btnFonction.Location = new System.Drawing.Point(0, 49);
-			this.btnFonction.Name = "btnFonction";
-			this.btnFonction.Size = new System.Drawing.Size(158, 42);
-			this.btnFonction.TabIndex = 40;
-			this.btnFonction.Text = "fonction";
-			this.btnFonction.UseVisualStyleBackColor = false;
-			this.btnFonction.Click += new System.EventHandler(this.btnFonction_Click);
-			// 
-			// pnlFontionMath
-			// 
-			this.pnlFontionMath.BackColor = System.Drawing.Color.White;
-			this.pnlFontionMath.Controls.Add(this.btnAbsolu);
-			this.pnlFontionMath.Controls.Add(this.btnMAx);
-			this.pnlFontionMath.Controls.Add(this.btnCos);
-			this.pnlFontionMath.Controls.Add(this.btnMin);
-			this.pnlFontionMath.Controls.Add(this.btnCaree);
-			this.pnlFontionMath.Controls.Add(this.btnPow);
-			this.pnlFontionMath.Controls.Add(this.btnSin);
-			this.pnlFontionMath.Controls.Add(this.btnTan);
-			this.pnlFontionMath.Dock = System.Windows.Forms.DockStyle.Fill;
-			this.pnlFontionMath.Location = new System.Drawing.Point(0, 0);
-			this.pnlFontionMath.Name = "pnlFontionMath";
-			this.pnlFontionMath.Size = new System.Drawing.Size(318, 229);
-			this.pnlFontionMath.TabIndex = 42;
-			// 
-			// btnAbsolu
-			// 
-			this.btnAbsolu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnAbsolu.FlatAppearance.BorderSize = 0;
-			this.btnAbsolu.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnAbsolu.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnAbsolu.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnAbsolu.ForeColor = System.Drawing.Color.White;
-			this.btnAbsolu.Location = new System.Drawing.Point(3, 4);
-			this.btnAbsolu.Name = "btnAbsolu";
-			this.btnAbsolu.Size = new System.Drawing.Size(98, 33);
-			this.btnAbsolu.TabIndex = 43;
-			this.btnAbsolu.Text = "Absolu";
-			this.btnAbsolu.UseVisualStyleBackColor = false;
-			this.btnAbsolu.Click += new System.EventHandler(this.btnAbsolu_Click);
-			// 
-			// btnMAx
-			// 
-			this.btnMAx.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnMAx.FlatAppearance.BorderSize = 0;
-			this.btnMAx.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnMAx.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnMAx.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnMAx.ForeColor = System.Drawing.Color.White;
-			this.btnMAx.Location = new System.Drawing.Point(214, 43);
-			this.btnMAx.Name = "btnMAx";
-			this.btnMAx.Size = new System.Drawing.Size(98, 33);
-			this.btnMAx.TabIndex = 47;
-			this.btnMAx.Text = "Maximum";
-			this.btnMAx.UseVisualStyleBackColor = false;
-			this.btnMAx.Click += new System.EventHandler(this.btnMaximum_Click);
-			// 
-			// btnCos
-			// 
-			this.btnCos.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnCos.FlatAppearance.BorderSize = 0;
-			this.btnCos.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnCos.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnCos.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnCos.ForeColor = System.Drawing.Color.White;
-			this.btnCos.Location = new System.Drawing.Point(214, 4);
-			this.btnCos.Name = "btnCos";
-			this.btnCos.Size = new System.Drawing.Size(98, 33);
-			this.btnCos.TabIndex = 49;
-			this.btnCos.Text = "Cos";
-			this.btnCos.UseVisualStyleBackColor = false;
-			this.btnCos.Click += new System.EventHandler(this.btnCos_Click);
-			// 
-			// btnMin
-			// 
-			this.btnMin.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnMin.FlatAppearance.BorderSize = 0;
-			this.btnMin.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnMin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnMin.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnMin.ForeColor = System.Drawing.Color.White;
-			this.btnMin.Location = new System.Drawing.Point(3, 82);
-			this.btnMin.Name = "btnMin";
-			this.btnMin.Size = new System.Drawing.Size(98, 33);
-			this.btnMin.TabIndex = 46;
-			this.btnMin.Text = "Minimum";
-			this.btnMin.UseVisualStyleBackColor = false;
-			this.btnMin.Click += new System.EventHandler(this.btnMinimum_Click);
-			// 
-			// btnCaree
-			// 
-			this.btnCaree.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnCaree.FlatAppearance.BorderSize = 0;
-			this.btnCaree.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnCaree.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnCaree.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnCaree.ForeColor = System.Drawing.Color.White;
-			this.btnCaree.Location = new System.Drawing.Point(108, 4);
-			this.btnCaree.Name = "btnCaree";
-			this.btnCaree.Size = new System.Drawing.Size(98, 33);
-			this.btnCaree.TabIndex = 44;
-			this.btnCaree.Text = "Racine Carrée";
-			this.btnCaree.UseVisualStyleBackColor = false;
-			this.btnCaree.Click += new System.EventHandler(this.btnRacine_Click);
-			// 
-			// btnPow
-			// 
-			this.btnPow.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnPow.FlatAppearance.BorderSize = 0;
-			this.btnPow.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnPow.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnPow.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnPow.ForeColor = System.Drawing.Color.White;
-			this.btnPow.Location = new System.Drawing.Point(108, 82);
-			this.btnPow.Name = "btnPow";
-			this.btnPow.Size = new System.Drawing.Size(98, 33);
-			this.btnPow.TabIndex = 45;
-			this.btnPow.Text = "Puissance";
-			this.btnPow.UseVisualStyleBackColor = false;
-			this.btnPow.Click += new System.EventHandler(this.btnPuissance_Click);
-			// 
-			// btnSin
-			// 
-			this.btnSin.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnSin.FlatAppearance.BorderSize = 0;
-			this.btnSin.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnSin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnSin.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnSin.ForeColor = System.Drawing.Color.White;
-			this.btnSin.Location = new System.Drawing.Point(3, 43);
-			this.btnSin.Name = "btnSin";
-			this.btnSin.Size = new System.Drawing.Size(98, 33);
-			this.btnSin.TabIndex = 48;
-			this.btnSin.Text = "Sin";
-			this.btnSin.UseVisualStyleBackColor = false;
-			this.btnSin.Click += new System.EventHandler(this.btnSin_Click);
-			// 
-			// btnTan
-			// 
-			this.btnTan.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(3)))), ((int)(((byte)(9)))), ((int)(((byte)(39)))));
-			this.btnTan.FlatAppearance.BorderSize = 0;
-			this.btnTan.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Silver;
-			this.btnTan.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-			this.btnTan.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.btnTan.ForeColor = System.Drawing.Color.White;
-			this.btnTan.Location = new System.Drawing.Point(108, 43);
-			this.btnTan.Name = "btnTan";
-			this.btnTan.Size = new System.Drawing.Size(98, 33);
-			this.btnTan.TabIndex = 50;
-			this.btnTan.Text = "Tan";
-			this.btnTan.UseVisualStyleBackColor = false;
-			this.btnTan.Click += new System.EventHandler(this.btnTan_Click);
-			// 
-			// menuStrip_onglets_1
-			// 
-			this.menuStrip_onglets_1.ImageScalingSize = new System.Drawing.Size(20, 20);
-			this.menuStrip_onglets_1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.fichierToolStripMenuItem,
-            this.editionToolStripMenuItem,
-            this.traductionToolStripMenuItem,
-            this.activerLeModeSombreToolStripMenuItem,
-            this.aideToolStripMenuItem,
-            this.optionToolStripMenuItem,
-            this.langueToolStripMenuItem});
-			this.menuStrip_onglets_1.Location = new System.Drawing.Point(0, 0);
-			this.menuStrip_onglets_1.Name = "menuStrip_onglets_1";
-			this.menuStrip_onglets_1.Padding = new System.Windows.Forms.Padding(5, 2, 0, 2);
-			this.menuStrip_onglets_1.Size = new System.Drawing.Size(1350, 31);
-			this.menuStrip_onglets_1.TabIndex = 14;
-			this.menuStrip_onglets_1.Text = "menuStrip1";
-			// 
-			// fichierToolStripMenuItem
-			// 
-			this.fichierToolStripMenuItem.BackColor = System.Drawing.Color.Transparent;
-			this.fichierToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.nouveauToolStripMenuItem,
-            this.ouvrirToolStripMenuItem,
-            this.enregistrerToolStripMenuItem,
-            this.enregistrerSousToolStripMenuItem,
-            this.toolStripSeparator1,
-            this.exporterLeCodeVersUnFichierTexteToolStripMenuItem,
-            this.exporterEnFichierPDFToolStripMenuItem,
-            this.toolStripSeparator2,
-            this.quitterToolStripMenuItem});
-			this.fichierToolStripMenuItem.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.fichierToolStripMenuItem.Name = "fichierToolStripMenuItem";
-			this.fichierToolStripMenuItem.Size = new System.Drawing.Size(76, 27);
-			this.fichierToolStripMenuItem.Text = "Fichier";
-			// 
-			// nouveauToolStripMenuItem
-			// 
-			this.nouveauToolStripMenuItem.Image = ((System.Drawing.Image)(resources.GetObject("nouveauToolStripMenuItem.Image")));
-			this.nouveauToolStripMenuItem.Name = "nouveauToolStripMenuItem";
-			this.nouveauToolStripMenuItem.Size = new System.Drawing.Size(452, 28);
-			this.nouveauToolStripMenuItem.Text = "Nouveau                                                        Ctrl + N ";
-			this.nouveauToolStripMenuItem.Click += new System.EventHandler(this.nouveauToolStripMenuItem_Click);
-			// 
-			// ouvrirToolStripMenuItem
-			// 
-			this.ouvrirToolStripMenuItem.Name = "ouvrirToolStripMenuItem";
-			this.ouvrirToolStripMenuItem.Size = new System.Drawing.Size(452, 28);
-			this.ouvrirToolStripMenuItem.Text = "Ouvrir                                                             Ctrl + O";
-			this.ouvrirToolStripMenuItem.Click += new System.EventHandler(this.ouvrirToolStripMenuItem_Click);
-			// 
-			// enregistrerToolStripMenuItem
-			// 
-			this.enregistrerToolStripMenuItem.Name = "enregistrerToolStripMenuItem";
-			this.enregistrerToolStripMenuItem.Size = new System.Drawing.Size(452, 28);
-			this.enregistrerToolStripMenuItem.Text = "Enregistrer                                                     Ctrl + S";
-			this.enregistrerToolStripMenuItem.Click += new System.EventHandler(this.enregistrerToolStripMenuItem_Click);
-			// 
-			// enregistrerSousToolStripMenuItem
-			// 
-			this.enregistrerSousToolStripMenuItem.Name = "enregistrerSousToolStripMenuItem";
-			this.enregistrerSousToolStripMenuItem.Size = new System.Drawing.Size(452, 28);
-			this.enregistrerSousToolStripMenuItem.Text = "Enregistrer Sous";
-			this.enregistrerSousToolStripMenuItem.Click += new System.EventHandler(this.enregistrerSousToolStripMenuItem_Click);
-			// 
-			// toolStripSeparator1
-			// 
-			this.toolStripSeparator1.Name = "toolStripSeparator1";
-			this.toolStripSeparator1.Size = new System.Drawing.Size(449, 6);
-			// 
-			// exporterLeCodeVersUnFichierTexteToolStripMenuItem
-			// 
-			this.exporterLeCodeVersUnFichierTexteToolStripMenuItem.Name = "exporterLeCodeVersUnFichierTexteToolStripMenuItem";
-			this.exporterLeCodeVersUnFichierTexteToolStripMenuItem.Size = new System.Drawing.Size(452, 28);
-			this.exporterLeCodeVersUnFichierTexteToolStripMenuItem.Text = "Exporter le code vers un fichier texte";
-			this.exporterLeCodeVersUnFichierTexteToolStripMenuItem.Click += new System.EventHandler(this.exporterLeCodeVersUnFichierTexteToolStripMenuItem_Click);
-			// 
-			// exporterEnFichierPDFToolStripMenuItem
-			// 
-			this.exporterEnFichierPDFToolStripMenuItem.Name = "exporterEnFichierPDFToolStripMenuItem";
-			this.exporterEnFichierPDFToolStripMenuItem.Size = new System.Drawing.Size(452, 28);
-			this.exporterEnFichierPDFToolStripMenuItem.Text = "Exporter en fichier PDF";
-			this.exporterEnFichierPDFToolStripMenuItem.Click += new System.EventHandler(this.exporterEnFichierPDFToolStripMenuItem_Click);
-			// 
-			// toolStripSeparator2
-			// 
-			this.toolStripSeparator2.Name = "toolStripSeparator2";
-			this.toolStripSeparator2.Size = new System.Drawing.Size(449, 6);
-			// 
-			// quitterToolStripMenuItem
-			// 
-			this.quitterToolStripMenuItem.Name = "quitterToolStripMenuItem";
-			this.quitterToolStripMenuItem.Size = new System.Drawing.Size(452, 28);
-			this.quitterToolStripMenuItem.Text = "Quitter";
-			this.quitterToolStripMenuItem.Click += new System.EventHandler(this.quitterToolStripMenuItem_Click);
-			// 
-			// editionToolStripMenuItem
-			// 
-			this.editionToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.copierLigneCtrlCToolStripMenuItem,
-            this.collerLigneCtrlVToolStripMenuItem,
-            this.couperLigneCtrlXToolStripMenuItem,
-            this.selctionnerToolStripMenuItem});
-			this.editionToolStripMenuItem.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.editionToolStripMenuItem.Name = "editionToolStripMenuItem";
-			this.editionToolStripMenuItem.Size = new System.Drawing.Size(79, 27);
-			this.editionToolStripMenuItem.Text = "Edition";
-			// 
-			// copierLigneCtrlCToolStripMenuItem
-			// 
-			this.copierLigneCtrlCToolStripMenuItem.Name = "copierLigneCtrlCToolStripMenuItem";
-			this.copierLigneCtrlCToolStripMenuItem.Size = new System.Drawing.Size(294, 28);
-			this.copierLigneCtrlCToolStripMenuItem.Text = "Copier ligne           Ctrl + C";
-			this.copierLigneCtrlCToolStripMenuItem.Click += new System.EventHandler(this.copierLigneCtrlCToolStripMenuItem_Click);
-			// 
-			// collerLigneCtrlVToolStripMenuItem
-			// 
-			this.collerLigneCtrlVToolStripMenuItem.Name = "collerLigneCtrlVToolStripMenuItem";
-			this.collerLigneCtrlVToolStripMenuItem.Size = new System.Drawing.Size(294, 28);
-			this.collerLigneCtrlVToolStripMenuItem.Text = "Coller ligne            Ctrl + V";
-			this.collerLigneCtrlVToolStripMenuItem.Click += new System.EventHandler(this.collerLigneCtrlVToolStripMenuItem_Click);
-			// 
-			// couperLigneCtrlXToolStripMenuItem
-			// 
-			this.couperLigneCtrlXToolStripMenuItem.Name = "couperLigneCtrlXToolStripMenuItem";
-			this.couperLigneCtrlXToolStripMenuItem.Size = new System.Drawing.Size(294, 28);
-			this.couperLigneCtrlXToolStripMenuItem.Text = "Couper ligne          Ctrl + X";
-			this.couperLigneCtrlXToolStripMenuItem.Click += new System.EventHandler(this.couperLigneCtrlXToolStripMenuItem_Click);
-			// 
-			// selctionnerToolStripMenuItem
-			// 
-			this.selctionnerToolStripMenuItem.Name = "selctionnerToolStripMenuItem";
-			this.selctionnerToolStripMenuItem.Size = new System.Drawing.Size(294, 28);
-			this.selctionnerToolStripMenuItem.Text = "Selctionner tout     Ctrl + A";
-			this.selctionnerToolStripMenuItem.Click += new System.EventHandler(this.selctionnerToolStripMenuItem_Click);
-			// 
-			// traductionToolStripMenuItem
-			// 
-			this.traductionToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.langageCToolStripMenuItem,
-            this.langageCCToolStripMenuItem1,
-            this.langagePythonToolStripMenuItem,
-            this.langageJavaToolStripMenuItem,
-            this.langageCToolStripMenuItem1,
-            this.langageJavaScriptToolStripMenuItem});
-			this.traductionToolStripMenuItem.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.traductionToolStripMenuItem.Name = "traductionToolStripMenuItem";
-			this.traductionToolStripMenuItem.Size = new System.Drawing.Size(109, 27);
-			this.traductionToolStripMenuItem.Text = "Traduction";
-			// 
-			// langageCToolStripMenuItem
-			// 
-			this.langageCToolStripMenuItem.Name = "langageCToolStripMenuItem";
-			this.langageCToolStripMenuItem.Size = new System.Drawing.Size(240, 28);
-			this.langageCToolStripMenuItem.Text = "Langage C";
-			this.langageCToolStripMenuItem.Click += new System.EventHandler(this.langageCToolStripMenuItem_Click);
-			// 
-			// langageCCToolStripMenuItem1
-			// 
-			this.langageCCToolStripMenuItem1.Name = "langageCCToolStripMenuItem1";
-			this.langageCCToolStripMenuItem1.Size = new System.Drawing.Size(240, 28);
-			this.langageCCToolStripMenuItem1.Text = "Langage C#";
-			this.langageCCToolStripMenuItem1.Click += new System.EventHandler(this.langageCCToolStripMenuItem1_Click);
-			// 
-			// langagePythonToolStripMenuItem
-			// 
-			this.langagePythonToolStripMenuItem.Name = "langagePythonToolStripMenuItem";
-			this.langagePythonToolStripMenuItem.Size = new System.Drawing.Size(240, 28);
-			this.langagePythonToolStripMenuItem.Text = "Langage Python";
-			this.langagePythonToolStripMenuItem.Click += new System.EventHandler(this.langagePythonToolStripMenuItem_Click);
-			// 
-			// langageJavaToolStripMenuItem
-			// 
-			this.langageJavaToolStripMenuItem.Name = "langageJavaToolStripMenuItem";
-			this.langageJavaToolStripMenuItem.Size = new System.Drawing.Size(240, 28);
-			this.langageJavaToolStripMenuItem.Text = "Langage Java";
-			this.langageJavaToolStripMenuItem.Click += new System.EventHandler(this.langageJavaToolStripMenuItem_Click);
-			// 
-			// langageCToolStripMenuItem1
-			// 
-			this.langageCToolStripMenuItem1.Name = "langageCToolStripMenuItem1";
-			this.langageCToolStripMenuItem1.Size = new System.Drawing.Size(240, 28);
-			this.langageCToolStripMenuItem1.Text = "Langage C++";
-			this.langageCToolStripMenuItem1.Click += new System.EventHandler(this.langageCToolStripMenuItem1_Click);
-			// 
-			// langageJavaScriptToolStripMenuItem
-			// 
-			this.langageJavaScriptToolStripMenuItem.Name = "langageJavaScriptToolStripMenuItem";
-			this.langageJavaScriptToolStripMenuItem.Size = new System.Drawing.Size(240, 28);
-			this.langageJavaScriptToolStripMenuItem.Text = "Langage JavaScript";
-			this.langageJavaScriptToolStripMenuItem.Click += new System.EventHandler(this.langageJavaScriptToolStripMenuItem_Click);
-			// 
-			// activerLeModeSombreToolStripMenuItem
-			// 
-			this.activerLeModeSombreToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.BlackToolStripMenuItem,
-            this.whiteToolStripMenuItem,
-            this.blueNightToolStripMenuItem});
-			this.activerLeModeSombreToolStripMenuItem.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.activerLeModeSombreToolStripMenuItem.Name = "activerLeModeSombreToolStripMenuItem";
-			this.activerLeModeSombreToolStripMenuItem.Size = new System.Drawing.Size(76, 27);
-			this.activerLeModeSombreToolStripMenuItem.Text = "Thème";
-			// 
-			// BlackToolStripMenuItem
-			// 
-			this.BlackToolStripMenuItem.Name = "BlackToolStripMenuItem";
-			this.BlackToolStripMenuItem.Size = new System.Drawing.Size(175, 28);
-			this.BlackToolStripMenuItem.Text = "Black";
-			this.BlackToolStripMenuItem.Click += new System.EventHandler(this.BlackToolStripMenuItem_Click);
-			// 
-			// whiteToolStripMenuItem
-			// 
-			this.whiteToolStripMenuItem.Name = "whiteToolStripMenuItem";
-			this.whiteToolStripMenuItem.Size = new System.Drawing.Size(175, 28);
-			this.whiteToolStripMenuItem.Text = "White";
-			this.whiteToolStripMenuItem.Click += new System.EventHandler(this.whiteToolStripMenuItem_Click);
-			// 
-			// blueNightToolStripMenuItem
-			// 
-			this.blueNightToolStripMenuItem.Name = "blueNightToolStripMenuItem";
-			this.blueNightToolStripMenuItem.Size = new System.Drawing.Size(175, 28);
-			this.blueNightToolStripMenuItem.Text = "Blue Night";
-			this.blueNightToolStripMenuItem.Click += new System.EventHandler(this.blueNightToolStripMenuItem_Click);
-			// 
-			// aideToolStripMenuItem
-			// 
-			this.aideToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.aideBToolStripMenuItem1,
-            this.aProposAlgoCraftToolStripMenuItem});
-			this.aideToolStripMenuItem.Font = new System.Drawing.Font("Palatino Linotype", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.aideToolStripMenuItem.Name = "aideToolStripMenuItem";
-			this.aideToolStripMenuItem.Size = new System.Drawing.Size(60, 27);
-			this.aideToolStripMenuItem.Text = "Aide";
-			this.aideToolStripMenuItem.Click += new System.EventHandler(this.aideToolStripMenuItem_Click);
-			// 
-			// aideBToolStripMenuItem1
-			// 
-			this.aideBToolStripMenuItem1.Name = "aideBToolStripMenuItem1";
-			this.aideBToolStripMenuItem1.Size = new System.Drawing.Size(243, 28);
-			this.aideBToolStripMenuItem1.Text = "Aide";
-			this.aideBToolStripMenuItem1.Click += new System.EventHandler(this.aideToolStripMenuItem1_Click);
-			// 
-			// aProposAlgoCraftToolStripMenuItem
-			// 
-			this.aProposAlgoCraftToolStripMenuItem.Name = "aProposAlgoCraftToolStripMenuItem";
-			this.aProposAlgoCraftToolStripMenuItem.Size = new System.Drawing.Size(243, 28);
-			this.aProposAlgoCraftToolStripMenuItem.Text = "A propos AlgoCraft";
-			this.aProposAlgoCraftToolStripMenuItem.Click += new System.EventHandler(this.aProposAlgoCraftToolStripMenuItem_Click);
-			// 
-			// optionToolStripMenuItem
-			// 
-			this.optionToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.partageToolStripMenuItem,
-            this.algorigrammeToolStripMenuItem,
-            this.visualisationDesTableauxToolStripMenuItem});
-			this.optionToolStripMenuItem.Font = new System.Drawing.Font("Palatino Linotype", 10.2F);
-			this.optionToolStripMenuItem.Name = "optionToolStripMenuItem";
-			this.optionToolStripMenuItem.Size = new System.Drawing.Size(77, 27);
-			this.optionToolStripMenuItem.Text = "Option";
-			// 
-			// partageToolStripMenuItem
-			// 
-			this.partageToolStripMenuItem.Name = "partageToolStripMenuItem";
-			this.partageToolStripMenuItem.Size = new System.Drawing.Size(295, 28);
-			this.partageToolStripMenuItem.Text = "Partage";
-			this.partageToolStripMenuItem.Click += new System.EventHandler(this.partageToolStripMenuItem_Click);
-			// 
-			// algorigrammeToolStripMenuItem
-			// 
-			this.algorigrammeToolStripMenuItem.Name = "algorigrammeToolStripMenuItem";
-			this.algorigrammeToolStripMenuItem.Size = new System.Drawing.Size(295, 28);
-			this.algorigrammeToolStripMenuItem.Text = "Algorigramme";
-			this.algorigrammeToolStripMenuItem.Click += new System.EventHandler(this.algorigrammeToolStripMenuItem_Click);
-			// 
-			// visualisationDesTableauxToolStripMenuItem
-			// 
-			this.visualisationDesTableauxToolStripMenuItem.Name = "visualisationDesTableauxToolStripMenuItem";
-			this.visualisationDesTableauxToolStripMenuItem.Size = new System.Drawing.Size(295, 28);
-			this.visualisationDesTableauxToolStripMenuItem.Text = "Visualisation des tableaux";
-			this.visualisationDesTableauxToolStripMenuItem.Click += new System.EventHandler(this.visualisationDesTableauxToolStripMenuItem_Click);
-			// 
-			// langueToolStripMenuItem
-			// 
-			this.langueToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.françaisToolStripMenuItem,
-            this.anglaisToolStripMenuItem});
-			this.langueToolStripMenuItem.Font = new System.Drawing.Font("Palatino Linotype", 10.2F);
-			this.langueToolStripMenuItem.Name = "langueToolStripMenuItem";
-			this.langueToolStripMenuItem.Size = new System.Drawing.Size(80, 27);
-			this.langueToolStripMenuItem.Text = "Langue";
-			// 
-			// françaisToolStripMenuItem
-			// 
-			this.françaisToolStripMenuItem.Name = "françaisToolStripMenuItem";
-			this.françaisToolStripMenuItem.Size = new System.Drawing.Size(159, 28);
-			this.françaisToolStripMenuItem.Text = "Français";
-			this.françaisToolStripMenuItem.Click += new System.EventHandler(this.françaisToolStripMenuItem_Click);
-			// 
-			// anglaisToolStripMenuItem
-			// 
-			this.anglaisToolStripMenuItem.Name = "anglaisToolStripMenuItem";
-			this.anglaisToolStripMenuItem.Size = new System.Drawing.Size(159, 28);
-			this.anglaisToolStripMenuItem.Text = "Anglais";
-			this.anglaisToolStripMenuItem.Click += new System.EventHandler(this.anglaisToolStripMenuItem_Click);
-			// 
-			// visualiserTableauxToolStripMenuItem
-			// 
-			this.visualiserTableauxToolStripMenuItem.Name = "visualiserTableauxToolStripMenuItem";
-			this.visualiserTableauxToolStripMenuItem.Size = new System.Drawing.Size(32, 19);
-			// 
-			// MainForm
-			// 
-			this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-			this.BackColor = System.Drawing.SystemColors.ActiveCaption;
-			this.ClientSize = new System.Drawing.Size(1350, 771);
-			this.Controls.Add(this.pnlAll1);
-			this.Font = new System.Drawing.Font("Microsoft Sans Serif", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-			this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-			this.IsMdiContainer = true;
-			this.Name = "MainForm";
-			this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-			this.Text = "AlgoTeach 3.0.0";
-			this.Load += new System.EventHandler(this.Form1_Load);
-			this.pnlAll1.ResumeLayout(false);
-			this.pnlAll1.PerformLayout();
-			this.pnlAll2.ResumeLayout(false);
-			this.pnlAll2.PerformLayout();
-			this.panel8.ResumeLayout(false);
-			this.panel8.PerformLayout();
-			this.pnl_Boucle_Prod_Fonc.ResumeLayout(false);
-			this.panel1.ResumeLayout(false);
-			this.pnlBoucles.ResumeLayout(false);
-			this.gpbiteration.ResumeLayout(false);
-			this.gpbBoucles.ResumeLayout(false);
-			this.pnlProcedFonction.ResumeLayout(false);
-			this.pnlFontionMath.ResumeLayout(false);
-			this.menuStrip_onglets_1.ResumeLayout(false);
-			this.menuStrip_onglets_1.PerformLayout();
-			this.ResumeLayout(false);
-
+            this.components = new System.ComponentModel.Container();
+            this.fichierToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.nouveauFichierToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.nouveauToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.ouvrirToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.fichiersRecentsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.ouvrirUnExempleToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu1 = new System.Windows.Forms.ToolStripSeparator();
+            this.enregistrerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.enregistrerSousToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu2 = new System.Windows.Forms.ToolStripSeparator();
+            this.exporterToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.exporterLeCodeVersUnFichierTexteToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.exporterEnFichierPDFToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.exportLatexToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.exportHtmlToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu3 = new System.Windows.Forms.ToolStripSeparator();
+            this.quitterToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.editionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.annulerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.retablirToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu4 = new System.Windows.Forms.ToolStripSeparator();
+            this.couperToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.copierToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.collerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.selctionnerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu5 = new System.Windows.Forms.ToolStripSeparator();
+            this.copierLigneCtrlCToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.couperLigneCtrlXToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.collerLigneCtrlVToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.dupliquerLigneToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu6 = new System.Windows.Forms.ToolStripSeparator();
+            this.rechercherToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.remplacerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.allerALaLigneToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu7 = new System.Windows.Forms.ToolStripSeparator();
+            this.commenterToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.reindenterToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu8 = new System.Windows.Forms.ToolStripSeparator();
+            this.motsClesAnglaisToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.motsClesFrancaisToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.executionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.executerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.arreterToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.pasAPasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.verifierToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu9 = new System.Windows.Forms.ToolStripSeparator();
+            this.effacerConsoleToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.traductionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.langagePythonToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.langageCToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.langageCToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+            this.langageCCToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+            this.langageJavaToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.langageJavaScriptToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu10 = new System.Windows.Forms.ToolStripSeparator();
+            this.ouvrirTraductionFenetreToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.copierTraductionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.enregistrerTraductionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.affichageToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.activerLeModeSombreToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.whiteToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.BlackToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.blueNightToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu11 = new System.Windows.Forms.ToolStripSeparator();
+            this.panneauLateralToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.panneauTraductionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.panneauBasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu12 = new System.Windows.Forms.ToolStripSeparator();
+            this.zoomAvantToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.zoomArriereToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.zoomDefautToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu13 = new System.Windows.Forms.ToolStripSeparator();
+            this.annotationsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.analyseDirectToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.optionToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.algorigrammeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.visualisationDesTableauxToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu14 = new System.Windows.Forms.ToolStripSeparator();
+            this.partageToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.langueToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.françaisToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.anglaisToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.aideToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.manuelToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.grammaireToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.raccourcisToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu15 = new System.Windows.Forms.ToolStripSeparator();
+            this.aideBToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
+            this.telechargerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.contactToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.separateurMenu16 = new System.Windows.Forms.ToolStripSeparator();
+            this.aProposAlgoCraftToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.menuPrincipal = new System.Windows.Forms.MenuStrip();
+            this.btnNouveau = new System.Windows.Forms.ToolStripButton();
+            this.btnOuvrirFichier = new System.Windows.Forms.ToolStripButton();
+            this.btnEnregistrer = new System.Windows.Forms.ToolStripButton();
+            this.separateurOutils17 = new System.Windows.Forms.ToolStripSeparator();
+            this.btnUndo = new System.Windows.Forms.ToolStripButton();
+            this.btnRedo = new System.Windows.Forms.ToolStripButton();
+            this.separateurOutils18 = new System.Windows.Forms.ToolStripSeparator();
+            this.btnTester = new System.Windows.Forms.ToolStripButton();
+            this.btnArreter = new System.Windows.Forms.ToolStripButton();
+            this.btnPasAPas = new System.Windows.Forms.ToolStripButton();
+            this.btnVerifier = new System.Windows.Forms.ToolStripButton();
+            this.separateurOutils19 = new System.Windows.Forms.ToolStripSeparator();
+            this.lblTraduireVers = new System.Windows.Forms.ToolStripLabel();
+            this.cmbLangage = new System.Windows.Forms.ToolStripComboBox();
+            this.btnTraduction = new System.Windows.Forms.ToolStripButton();
+            this.separateurOutils20 = new System.Windows.Forms.ToolStripSeparator();
+            this.btnAlgorigramme = new System.Windows.Forms.ToolStripButton();
+            this.btnTableaux = new System.Windows.Forms.ToolStripButton();
+            this.btnLangue = new System.Windows.Forms.ToolStripButton();
+            this.btnTheme = new System.Windows.Forms.ToolStripButton();
+            this.barreOutils = new System.Windows.Forms.ToolStrip();
+            this.lblEtat = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblMessage = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblProblemes = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblPosition = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblLangue = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblZoom = new System.Windows.Forms.ToolStripStatusLabel();
+            this.lblEncodage = new System.Windows.Forms.ToolStripStatusLabel();
+            this.barreEtat = new System.Windows.Forms.StatusStrip();
+            this.lblSectionInstructions = new System.Windows.Forms.Label();
+            this.flowInstructions = new System.Windows.Forms.FlowLayoutPanel();
+            this.btnEcrire = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnLire = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnAffectation = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnSi = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnSi_Sinon = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnCommentaire = new AlgoCraft_version_2._0.BoutonModerne();
+            this.lblSectionBoucles = new System.Windows.Forms.Label();
+            this.flowBoucles = new System.Windows.Forms.FlowLayoutPanel();
+            this.btnPour = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnTanque = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnRepeter = new AlgoCraft_version_2._0.BoutonModerne();
+            this.lblSectionRoutines = new System.Windows.Forms.Label();
+            this.flowRoutines = new System.Windows.Forms.FlowLayoutPanel();
+            this.btnProcedure = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnFonction = new AlgoCraft_version_2._0.BoutonModerne();
+            this.lblSectionMaths = new System.Windows.Forms.Label();
+            this.flowMaths = new System.Windows.Forms.FlowLayoutPanel();
+            this.btnAbsolu = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnCaree = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnPow = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnMAx = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnMin = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnCos = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnSin = new AlgoCraft_version_2._0.BoutonModerne();
+            this.btnTan = new AlgoCraft_version_2._0.BoutonModerne();
+            this.pnlPalette = new System.Windows.Forms.Panel();
+            this.enTeteInsertion = new AlgoCraft_version_2._0.EnTetePanneau();
+            this.enTeteExplorateur = new AlgoCraft_version_2._0.EnTetePanneau();
+            this.lstFichiers = new System.Windows.Forms.ListBox();
+            this.pnlLateral = new AlgoCraft_version_2._0.PanneauBordure();
+            this.separateurLateral = new System.Windows.Forms.Panel();
+            this.editeur = new AlgoCraft_version_2._0.EditeurCode();
+            this.barreRecherche = new AlgoCraft_version_2._0.BarreRecherche();
+            this.ongletsFichiers = new AlgoCraft_version_2._0.BarreOnglets();
+            this.pnlEditeur = new System.Windows.Forms.Panel();
+            this.panneauTraduction = new AlgoCraft_version_2._0.PanneauTraduction();
+            this.consoleExecution = new AlgoCraft_version_2._0.ConsoleExecution();
+            this.panneauProblemes = new AlgoCraft_version_2._0.PanneauProblemes();
+            this.ongletsBas = new AlgoCraft_version_2._0.BarreOnglets();
+            this.pnlBas = new System.Windows.Forms.Panel();
+            this.splitEditeur = new System.Windows.Forms.SplitContainer();
+            this.splitVertical = new System.Windows.Forms.SplitContainer();
+            this.splitPrincipal = new System.Windows.Forms.SplitContainer();
+            this.bulles = new System.Windows.Forms.ToolTip(this.components);
+            ((System.ComponentModel.ISupportInitialize)(this.splitEditeur)).BeginInit();
+            this.splitEditeur.Panel1.SuspendLayout();
+            this.splitEditeur.Panel2.SuspendLayout();
+            this.splitEditeur.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.splitVertical)).BeginInit();
+            this.splitVertical.Panel1.SuspendLayout();
+            this.splitVertical.Panel2.SuspendLayout();
+            this.splitVertical.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.splitPrincipal)).BeginInit();
+            this.splitPrincipal.Panel1.SuspendLayout();
+            this.splitPrincipal.Panel2.SuspendLayout();
+            this.splitPrincipal.SuspendLayout();
+            this.menuPrincipal.SuspendLayout();
+            this.barreOutils.SuspendLayout();
+            this.barreEtat.SuspendLayout();
+            this.pnlLateral.SuspendLayout();
+            this.pnlPalette.SuspendLayout();
+            this.pnlEditeur.SuspendLayout();
+            this.pnlBas.SuspendLayout();
+            this.flowInstructions.SuspendLayout();
+            this.flowBoucles.SuspendLayout();
+            this.flowRoutines.SuspendLayout();
+            this.flowMaths.SuspendLayout();
+            this.SuspendLayout();
+            // 
+            // nouveauFichierToolStripMenuItem
+            // 
+            this.nouveauFichierToolStripMenuItem.Name = "nouveauFichierToolStripMenuItem";
+            this.nouveauFichierToolStripMenuItem.Text = "Nouveau fichier";
+            this.nouveauFichierToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.N));
+            this.nouveauFichierToolStripMenuItem.Click += new System.EventHandler(this.nouveauFichierToolStripMenuItem_Click);
+            // 
+            // nouveauToolStripMenuItem
+            // 
+            this.nouveauToolStripMenuItem.Name = "nouveauToolStripMenuItem";
+            this.nouveauToolStripMenuItem.Text = "Nouveau projet…";
+            this.nouveauToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.N));
+            this.nouveauToolStripMenuItem.Click += new System.EventHandler(this.nouveauToolStripMenuItem_Click);
+            // 
+            // ouvrirToolStripMenuItem
+            // 
+            this.ouvrirToolStripMenuItem.Name = "ouvrirToolStripMenuItem";
+            this.ouvrirToolStripMenuItem.Text = "Ouvrir…";
+            this.ouvrirToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.O));
+            this.ouvrirToolStripMenuItem.Click += new System.EventHandler(this.ouvrirToolStripMenuItem_Click);
+            // 
+            // fichiersRecentsToolStripMenuItem
+            // 
+            this.fichiersRecentsToolStripMenuItem.Name = "fichiersRecentsToolStripMenuItem";
+            this.fichiersRecentsToolStripMenuItem.Text = "Fichiers récents";
+            // 
+            // ouvrirUnExempleToolStripMenuItem
+            // 
+            this.ouvrirUnExempleToolStripMenuItem.Name = "ouvrirUnExempleToolStripMenuItem";
+            this.ouvrirUnExempleToolStripMenuItem.Text = "Ouvrir un exemple";
+            // 
+            // enregistrerToolStripMenuItem
+            // 
+            this.enregistrerToolStripMenuItem.Name = "enregistrerToolStripMenuItem";
+            this.enregistrerToolStripMenuItem.Text = "Enregistrer";
+            this.enregistrerToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.S));
+            this.enregistrerToolStripMenuItem.Click += new System.EventHandler(this.enregistrerToolStripMenuItem_Click);
+            // 
+            // enregistrerSousToolStripMenuItem
+            // 
+            this.enregistrerSousToolStripMenuItem.Name = "enregistrerSousToolStripMenuItem";
+            this.enregistrerSousToolStripMenuItem.Text = "Enregistrer sous…";
+            this.enregistrerSousToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.S));
+            this.enregistrerSousToolStripMenuItem.Click += new System.EventHandler(this.enregistrerSousToolStripMenuItem_Click);
+            // 
+            // exporterLeCodeVersUnFichierTexteToolStripMenuItem
+            // 
+            this.exporterLeCodeVersUnFichierTexteToolStripMenuItem.Name = "exporterLeCodeVersUnFichierTexteToolStripMenuItem";
+            this.exporterLeCodeVersUnFichierTexteToolStripMenuItem.Text = "Texte (.txt)…";
+            this.exporterLeCodeVersUnFichierTexteToolStripMenuItem.Click += new System.EventHandler(this.exporterLeCodeVersUnFichierTexteToolStripMenuItem_Click);
+            // 
+            // exporterEnFichierPDFToolStripMenuItem
+            // 
+            this.exporterEnFichierPDFToolStripMenuItem.Name = "exporterEnFichierPDFToolStripMenuItem";
+            this.exporterEnFichierPDFToolStripMenuItem.Text = "PDF (.pdf)…";
+            this.exporterEnFichierPDFToolStripMenuItem.Click += new System.EventHandler(this.exporterEnFichierPDFToolStripMenuItem_Click);
+            // 
+            // exportLatexToolStripMenuItem
+            // 
+            this.exportLatexToolStripMenuItem.Name = "exportLatexToolStripMenuItem";
+            this.exportLatexToolStripMenuItem.Text = "LaTeX (.tex)…";
+            this.exportLatexToolStripMenuItem.Click += new System.EventHandler(this.ExporterLatex_Click);
+            // 
+            // exportHtmlToolStripMenuItem
+            // 
+            this.exportHtmlToolStripMenuItem.Name = "exportHtmlToolStripMenuItem";
+            this.exportHtmlToolStripMenuItem.Text = "HTML autonome (.html)…";
+            this.exportHtmlToolStripMenuItem.Click += new System.EventHandler(this.ExporterHtml_Click);
+            // 
+            // exporterToolStripMenuItem
+            // 
+            this.exporterToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.exporterLeCodeVersUnFichierTexteToolStripMenuItem,
+                this.exporterEnFichierPDFToolStripMenuItem,
+                this.exportLatexToolStripMenuItem,
+                this.exportHtmlToolStripMenuItem});
+            this.exporterToolStripMenuItem.Name = "exporterToolStripMenuItem";
+            this.exporterToolStripMenuItem.Text = "Exporter";
+            // 
+            // quitterToolStripMenuItem
+            // 
+            this.quitterToolStripMenuItem.Name = "quitterToolStripMenuItem";
+            this.quitterToolStripMenuItem.Text = "Quitter";
+            this.quitterToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Alt | System.Windows.Forms.Keys.F4));
+            this.quitterToolStripMenuItem.Click += new System.EventHandler(this.quitterToolStripMenuItem_Click);
+            // 
+            // fichierToolStripMenuItem
+            // 
+            this.fichierToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.nouveauFichierToolStripMenuItem,
+                this.nouveauToolStripMenuItem,
+                this.ouvrirToolStripMenuItem,
+                this.fichiersRecentsToolStripMenuItem,
+                this.ouvrirUnExempleToolStripMenuItem,
+                this.separateurMenu1,
+                this.enregistrerToolStripMenuItem,
+                this.enregistrerSousToolStripMenuItem,
+                this.separateurMenu2,
+                this.exporterToolStripMenuItem,
+                this.separateurMenu3,
+                this.quitterToolStripMenuItem});
+            this.fichierToolStripMenuItem.Name = "fichierToolStripMenuItem";
+            this.fichierToolStripMenuItem.Text = "&Fichier";
+            // 
+            // annulerToolStripMenuItem
+            // 
+            this.annulerToolStripMenuItem.Name = "annulerToolStripMenuItem";
+            this.annulerToolStripMenuItem.Text = "Annuler";
+            this.annulerToolStripMenuItem.ShortcutKeyDisplayString = "Ctrl+Z";
+            this.annulerToolStripMenuItem.Click += new System.EventHandler(this.btnUndo_Click);
+            // 
+            // retablirToolStripMenuItem
+            // 
+            this.retablirToolStripMenuItem.Name = "retablirToolStripMenuItem";
+            this.retablirToolStripMenuItem.Text = "Rétablir";
+            this.retablirToolStripMenuItem.ShortcutKeyDisplayString = "Ctrl+Y";
+            this.retablirToolStripMenuItem.Click += new System.EventHandler(this.btnRedo_Click);
+            // 
+            // couperToolStripMenuItem
+            // 
+            this.couperToolStripMenuItem.Name = "couperToolStripMenuItem";
+            this.couperToolStripMenuItem.Text = "Couper";
+            this.couperToolStripMenuItem.ShortcutKeyDisplayString = "Ctrl+X";
+            this.couperToolStripMenuItem.Click += new System.EventHandler(this.couperToolStripMenuItem_Click);
+            // 
+            // copierToolStripMenuItem
+            // 
+            this.copierToolStripMenuItem.Name = "copierToolStripMenuItem";
+            this.copierToolStripMenuItem.Text = "Copier";
+            this.copierToolStripMenuItem.ShortcutKeyDisplayString = "Ctrl+C";
+            this.copierToolStripMenuItem.Click += new System.EventHandler(this.copierToolStripMenuItem_Click);
+            // 
+            // collerToolStripMenuItem
+            // 
+            this.collerToolStripMenuItem.Name = "collerToolStripMenuItem";
+            this.collerToolStripMenuItem.Text = "Coller";
+            this.collerToolStripMenuItem.ShortcutKeyDisplayString = "Ctrl+V";
+            this.collerToolStripMenuItem.Click += new System.EventHandler(this.collerToolStripMenuItem_Click);
+            // 
+            // selctionnerToolStripMenuItem
+            // 
+            this.selctionnerToolStripMenuItem.Name = "selctionnerToolStripMenuItem";
+            this.selctionnerToolStripMenuItem.Text = "Sélectionner tout";
+            this.selctionnerToolStripMenuItem.ShortcutKeyDisplayString = "Ctrl+A";
+            this.selctionnerToolStripMenuItem.Click += new System.EventHandler(this.selctionnerToolStripMenuItem_Click);
+            // 
+            // copierLigneCtrlCToolStripMenuItem
+            // 
+            this.copierLigneCtrlCToolStripMenuItem.Name = "copierLigneCtrlCToolStripMenuItem";
+            this.copierLigneCtrlCToolStripMenuItem.Text = "Copier la ligne";
+            this.copierLigneCtrlCToolStripMenuItem.Click += new System.EventHandler(this.copierLigneCtrlCToolStripMenuItem_Click);
+            // 
+            // couperLigneCtrlXToolStripMenuItem
+            // 
+            this.couperLigneCtrlXToolStripMenuItem.Name = "couperLigneCtrlXToolStripMenuItem";
+            this.couperLigneCtrlXToolStripMenuItem.Text = "Couper la ligne";
+            this.couperLigneCtrlXToolStripMenuItem.Click += new System.EventHandler(this.couperLigneCtrlXToolStripMenuItem_Click);
+            // 
+            // collerLigneCtrlVToolStripMenuItem
+            // 
+            this.collerLigneCtrlVToolStripMenuItem.Name = "collerLigneCtrlVToolStripMenuItem";
+            this.collerLigneCtrlVToolStripMenuItem.Text = "Coller au-dessus de la ligne";
+            this.collerLigneCtrlVToolStripMenuItem.Click += new System.EventHandler(this.collerLigneCtrlVToolStripMenuItem_Click);
+            // 
+            // dupliquerLigneToolStripMenuItem
+            // 
+            this.dupliquerLigneToolStripMenuItem.Name = "dupliquerLigneToolStripMenuItem";
+            this.dupliquerLigneToolStripMenuItem.Text = "Dupliquer la ligne";
+            this.dupliquerLigneToolStripMenuItem.ShortcutKeyDisplayString = "Ctrl+D";
+            this.dupliquerLigneToolStripMenuItem.Click += new System.EventHandler(this.dupliquerLigneToolStripMenuItem_Click);
+            // 
+            // rechercherToolStripMenuItem
+            // 
+            this.rechercherToolStripMenuItem.Name = "rechercherToolStripMenuItem";
+            this.rechercherToolStripMenuItem.Text = "Rechercher…";
+            this.rechercherToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.F));
+            this.rechercherToolStripMenuItem.Click += new System.EventHandler(this.rechercherToolStripMenuItem_Click);
+            // 
+            // remplacerToolStripMenuItem
+            // 
+            this.remplacerToolStripMenuItem.Name = "remplacerToolStripMenuItem";
+            this.remplacerToolStripMenuItem.Text = "Remplacer…";
+            this.remplacerToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.H));
+            this.remplacerToolStripMenuItem.Click += new System.EventHandler(this.remplacerToolStripMenuItem_Click);
+            // 
+            // allerALaLigneToolStripMenuItem
+            // 
+            this.allerALaLigneToolStripMenuItem.Name = "allerALaLigneToolStripMenuItem";
+            this.allerALaLigneToolStripMenuItem.Text = "Aller à la ligne…";
+            this.allerALaLigneToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.G));
+            this.allerALaLigneToolStripMenuItem.Click += new System.EventHandler(this.allerALaLigneToolStripMenuItem_Click);
+            // 
+            // commenterToolStripMenuItem
+            // 
+            this.commenterToolStripMenuItem.Name = "commenterToolStripMenuItem";
+            this.commenterToolStripMenuItem.Text = "Commenter / décommenter";
+            this.commenterToolStripMenuItem.ShortcutKeyDisplayString = "Ctrl+K";
+            this.commenterToolStripMenuItem.Click += new System.EventHandler(this.btnComment_Click);
+            // 
+            // reindenterToolStripMenuItem
+            // 
+            this.reindenterToolStripMenuItem.Name = "reindenterToolStripMenuItem";
+            this.reindenterToolStripMenuItem.Text = "Réindenter le code";
+            this.reindenterToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.F));
+            this.reindenterToolStripMenuItem.Click += new System.EventHandler(this.reindenterToolStripMenuItem_Click);
+            // 
+            // motsClesAnglaisToolStripMenuItem
+            // 
+            this.motsClesAnglaisToolStripMenuItem.Name = "motsClesAnglaisToolStripMenuItem";
+            this.motsClesAnglaisToolStripMenuItem.Text = "Mots-clés en anglais";
+            this.motsClesAnglaisToolStripMenuItem.Click += new System.EventHandler(this.motsClesAnglaisToolStripMenuItem_Click);
+            // 
+            // motsClesFrancaisToolStripMenuItem
+            // 
+            this.motsClesFrancaisToolStripMenuItem.Name = "motsClesFrancaisToolStripMenuItem";
+            this.motsClesFrancaisToolStripMenuItem.Text = "Mots-clés en français";
+            this.motsClesFrancaisToolStripMenuItem.Click += new System.EventHandler(this.motsClesFrancaisToolStripMenuItem_Click);
+            // 
+            // editionToolStripMenuItem
+            // 
+            this.editionToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.annulerToolStripMenuItem,
+                this.retablirToolStripMenuItem,
+                this.separateurMenu4,
+                this.couperToolStripMenuItem,
+                this.copierToolStripMenuItem,
+                this.collerToolStripMenuItem,
+                this.selctionnerToolStripMenuItem,
+                this.separateurMenu5,
+                this.copierLigneCtrlCToolStripMenuItem,
+                this.couperLigneCtrlXToolStripMenuItem,
+                this.collerLigneCtrlVToolStripMenuItem,
+                this.dupliquerLigneToolStripMenuItem,
+                this.separateurMenu6,
+                this.rechercherToolStripMenuItem,
+                this.remplacerToolStripMenuItem,
+                this.allerALaLigneToolStripMenuItem,
+                this.separateurMenu7,
+                this.commenterToolStripMenuItem,
+                this.reindenterToolStripMenuItem,
+                this.separateurMenu8,
+                this.motsClesAnglaisToolStripMenuItem,
+                this.motsClesFrancaisToolStripMenuItem});
+            this.editionToolStripMenuItem.Name = "editionToolStripMenuItem";
+            this.editionToolStripMenuItem.Text = "É&dition";
+            // 
+            // executerToolStripMenuItem
+            // 
+            this.executerToolStripMenuItem.Name = "executerToolStripMenuItem";
+            this.executerToolStripMenuItem.Text = "Exécuter";
+            this.executerToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.F5));
+            this.executerToolStripMenuItem.Click += new System.EventHandler(this.btnTester_Click);
+            // 
+            // arreterToolStripMenuItem
+            // 
+            this.arreterToolStripMenuItem.Name = "arreterToolStripMenuItem";
+            this.arreterToolStripMenuItem.Text = "Arrêter";
+            this.arreterToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.F5));
+            this.arreterToolStripMenuItem.Click += new System.EventHandler(this.arreterToolStripMenuItem_Click);
+            // 
+            // pasAPasToolStripMenuItem
+            // 
+            this.pasAPasToolStripMenuItem.Name = "pasAPasToolStripMenuItem";
+            this.pasAPasToolStripMenuItem.Text = "Exécution pas-à-pas";
+            this.pasAPasToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.F10));
+            this.pasAPasToolStripMenuItem.Click += new System.EventHandler(this.PasAPasToolStripMenuItem_Click);
+            // 
+            // verifierToolStripMenuItem
+            // 
+            this.verifierToolStripMenuItem.Name = "verifierToolStripMenuItem";
+            this.verifierToolStripMenuItem.Text = "Vérifier sans exécuter";
+            this.verifierToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.F7));
+            this.verifierToolStripMenuItem.Click += new System.EventHandler(this.verifierToolStripMenuItem_Click);
+            // 
+            // effacerConsoleToolStripMenuItem
+            // 
+            this.effacerConsoleToolStripMenuItem.Name = "effacerConsoleToolStripMenuItem";
+            this.effacerConsoleToolStripMenuItem.Text = "Effacer la console";
+            this.effacerConsoleToolStripMenuItem.Click += new System.EventHandler(this.effacerConsoleToolStripMenuItem_Click);
+            // 
+            // executionToolStripMenuItem
+            // 
+            this.executionToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.executerToolStripMenuItem,
+                this.arreterToolStripMenuItem,
+                this.pasAPasToolStripMenuItem,
+                this.verifierToolStripMenuItem,
+                this.separateurMenu9,
+                this.effacerConsoleToolStripMenuItem});
+            this.executionToolStripMenuItem.Name = "executionToolStripMenuItem";
+            this.executionToolStripMenuItem.Text = "E&xécution";
+            // 
+            // langagePythonToolStripMenuItem
+            // 
+            this.langagePythonToolStripMenuItem.Name = "langagePythonToolStripMenuItem";
+            this.langagePythonToolStripMenuItem.Text = "Python";
+            this.langagePythonToolStripMenuItem.Click += new System.EventHandler(this.langagePythonToolStripMenuItem_Click);
+            // 
+            // langageCToolStripMenuItem
+            // 
+            this.langageCToolStripMenuItem.Name = "langageCToolStripMenuItem";
+            this.langageCToolStripMenuItem.Text = "C";
+            this.langageCToolStripMenuItem.Click += new System.EventHandler(this.langageCToolStripMenuItem_Click);
+            // 
+            // langageCToolStripMenuItem1
+            // 
+            this.langageCToolStripMenuItem1.Name = "langageCToolStripMenuItem1";
+            this.langageCToolStripMenuItem1.Text = "C++";
+            this.langageCToolStripMenuItem1.Click += new System.EventHandler(this.langageCToolStripMenuItem1_Click);
+            // 
+            // langageCCToolStripMenuItem1
+            // 
+            this.langageCCToolStripMenuItem1.Name = "langageCCToolStripMenuItem1";
+            this.langageCCToolStripMenuItem1.Text = "C#";
+            this.langageCCToolStripMenuItem1.Click += new System.EventHandler(this.langageCCToolStripMenuItem1_Click);
+            // 
+            // langageJavaToolStripMenuItem
+            // 
+            this.langageJavaToolStripMenuItem.Name = "langageJavaToolStripMenuItem";
+            this.langageJavaToolStripMenuItem.Text = "Java";
+            this.langageJavaToolStripMenuItem.Click += new System.EventHandler(this.langageJavaToolStripMenuItem_Click);
+            // 
+            // langageJavaScriptToolStripMenuItem
+            // 
+            this.langageJavaScriptToolStripMenuItem.Name = "langageJavaScriptToolStripMenuItem";
+            this.langageJavaScriptToolStripMenuItem.Text = "JavaScript";
+            this.langageJavaScriptToolStripMenuItem.Click += new System.EventHandler(this.langageJavaScriptToolStripMenuItem_Click);
+            // 
+            // ouvrirTraductionFenetreToolStripMenuItem
+            // 
+            this.ouvrirTraductionFenetreToolStripMenuItem.Name = "ouvrirTraductionFenetreToolStripMenuItem";
+            this.ouvrirTraductionFenetreToolStripMenuItem.Text = "Ouvrir la traduction dans une fenêtre";
+            this.ouvrirTraductionFenetreToolStripMenuItem.Click += new System.EventHandler(this.ouvrirTraductionFenetreToolStripMenuItem_Click);
+            // 
+            // copierTraductionToolStripMenuItem
+            // 
+            this.copierTraductionToolStripMenuItem.Name = "copierTraductionToolStripMenuItem";
+            this.copierTraductionToolStripMenuItem.Text = "Copier le code traduit";
+            this.copierTraductionToolStripMenuItem.Click += new System.EventHandler(this.copierTraductionToolStripMenuItem_Click);
+            // 
+            // enregistrerTraductionToolStripMenuItem
+            // 
+            this.enregistrerTraductionToolStripMenuItem.Name = "enregistrerTraductionToolStripMenuItem";
+            this.enregistrerTraductionToolStripMenuItem.Text = "Enregistrer le code traduit…";
+            this.enregistrerTraductionToolStripMenuItem.Click += new System.EventHandler(this.enregistrerTraductionToolStripMenuItem_Click);
+            // 
+            // traductionToolStripMenuItem
+            // 
+            this.traductionToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.langagePythonToolStripMenuItem,
+                this.langageCToolStripMenuItem,
+                this.langageCToolStripMenuItem1,
+                this.langageCCToolStripMenuItem1,
+                this.langageJavaToolStripMenuItem,
+                this.langageJavaScriptToolStripMenuItem,
+                this.separateurMenu10,
+                this.ouvrirTraductionFenetreToolStripMenuItem,
+                this.copierTraductionToolStripMenuItem,
+                this.enregistrerTraductionToolStripMenuItem});
+            this.traductionToolStripMenuItem.Name = "traductionToolStripMenuItem";
+            this.traductionToolStripMenuItem.Text = "&Traduction";
+            // 
+            // whiteToolStripMenuItem
+            // 
+            this.whiteToolStripMenuItem.Name = "whiteToolStripMenuItem";
+            this.whiteToolStripMenuItem.Text = "Clair";
+            this.whiteToolStripMenuItem.Click += new System.EventHandler(this.whiteToolStripMenuItem_Click);
+            // 
+            // BlackToolStripMenuItem
+            // 
+            this.BlackToolStripMenuItem.Name = "BlackToolStripMenuItem";
+            this.BlackToolStripMenuItem.Text = "Sombre";
+            this.BlackToolStripMenuItem.Click += new System.EventHandler(this.BlackToolStripMenuItem_Click);
+            // 
+            // blueNightToolStripMenuItem
+            // 
+            this.blueNightToolStripMenuItem.Name = "blueNightToolStripMenuItem";
+            this.blueNightToolStripMenuItem.Text = "Nuit bleue";
+            this.blueNightToolStripMenuItem.Click += new System.EventHandler(this.blueNightToolStripMenuItem_Click);
+            // 
+            // activerLeModeSombreToolStripMenuItem
+            // 
+            this.activerLeModeSombreToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.whiteToolStripMenuItem,
+                this.BlackToolStripMenuItem,
+                this.blueNightToolStripMenuItem});
+            this.activerLeModeSombreToolStripMenuItem.Name = "activerLeModeSombreToolStripMenuItem";
+            this.activerLeModeSombreToolStripMenuItem.Text = "Thème";
+            // 
+            // panneauLateralToolStripMenuItem
+            // 
+            this.panneauLateralToolStripMenuItem.Name = "panneauLateralToolStripMenuItem";
+            this.panneauLateralToolStripMenuItem.Text = "Panneau latéral";
+            this.panneauLateralToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.B));
+            this.panneauLateralToolStripMenuItem.Click += new System.EventHandler(this.panneauLateralToolStripMenuItem_Click);
+            // 
+            // panneauTraductionToolStripMenuItem
+            // 
+            this.panneauTraductionToolStripMenuItem.Name = "panneauTraductionToolStripMenuItem";
+            this.panneauTraductionToolStripMenuItem.Text = "Panneau de traduction";
+            this.panneauTraductionToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.T));
+            this.panneauTraductionToolStripMenuItem.Click += new System.EventHandler(this.panneauTraductionToolStripMenuItem_Click);
+            // 
+            // panneauBasToolStripMenuItem
+            // 
+            this.panneauBasToolStripMenuItem.Name = "panneauBasToolStripMenuItem";
+            this.panneauBasToolStripMenuItem.Text = "Console et problèmes";
+            this.panneauBasToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.J));
+            this.panneauBasToolStripMenuItem.Click += new System.EventHandler(this.panneauBasToolStripMenuItem_Click);
+            // 
+            // zoomAvantToolStripMenuItem
+            // 
+            this.zoomAvantToolStripMenuItem.Name = "zoomAvantToolStripMenuItem";
+            this.zoomAvantToolStripMenuItem.Text = "Agrandir le texte";
+            this.zoomAvantToolStripMenuItem.ShortcutKeyDisplayString = "Ctrl+molette";
+            this.zoomAvantToolStripMenuItem.Click += new System.EventHandler(this.zoomAvantToolStripMenuItem_Click);
+            // 
+            // zoomArriereToolStripMenuItem
+            // 
+            this.zoomArriereToolStripMenuItem.Name = "zoomArriereToolStripMenuItem";
+            this.zoomArriereToolStripMenuItem.Text = "Réduire le texte";
+            this.zoomArriereToolStripMenuItem.Click += new System.EventHandler(this.zoomArriereToolStripMenuItem_Click);
+            // 
+            // zoomDefautToolStripMenuItem
+            // 
+            this.zoomDefautToolStripMenuItem.Name = "zoomDefautToolStripMenuItem";
+            this.zoomDefautToolStripMenuItem.Text = "Taille normale";
+            this.zoomDefautToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.D0));
+            this.zoomDefautToolStripMenuItem.Click += new System.EventHandler(this.zoomDefautToolStripMenuItem_Click);
+            // 
+            // annotationsToolStripMenuItem
+            // 
+            this.annotationsToolStripMenuItem.Name = "annotationsToolStripMenuItem";
+            this.annotationsToolStripMenuItem.Text = "Messages d'erreur sous les lignes";
+            this.annotationsToolStripMenuItem.Click += new System.EventHandler(this.annotationsToolStripMenuItem_Click);
+            // 
+            // analyseDirectToolStripMenuItem
+            // 
+            this.analyseDirectToolStripMenuItem.Name = "analyseDirectToolStripMenuItem";
+            this.analyseDirectToolStripMenuItem.Text = "Vérifier pendant la frappe";
+            this.analyseDirectToolStripMenuItem.Click += new System.EventHandler(this.analyseDirectToolStripMenuItem_Click);
+            // 
+            // affichageToolStripMenuItem
+            // 
+            this.affichageToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.activerLeModeSombreToolStripMenuItem,
+                this.separateurMenu11,
+                this.panneauLateralToolStripMenuItem,
+                this.panneauTraductionToolStripMenuItem,
+                this.panneauBasToolStripMenuItem,
+                this.separateurMenu12,
+                this.zoomAvantToolStripMenuItem,
+                this.zoomArriereToolStripMenuItem,
+                this.zoomDefautToolStripMenuItem,
+                this.separateurMenu13,
+                this.annotationsToolStripMenuItem,
+                this.analyseDirectToolStripMenuItem});
+            this.affichageToolStripMenuItem.Name = "affichageToolStripMenuItem";
+            this.affichageToolStripMenuItem.Text = "&Affichage";
+            // 
+            // algorigrammeToolStripMenuItem
+            // 
+            this.algorigrammeToolStripMenuItem.Name = "algorigrammeToolStripMenuItem";
+            this.algorigrammeToolStripMenuItem.Text = "Algorigramme";
+            this.algorigrammeToolStripMenuItem.Click += new System.EventHandler(this.algorigrammeToolStripMenuItem_Click);
+            // 
+            // visualisationDesTableauxToolStripMenuItem
+            // 
+            this.visualisationDesTableauxToolStripMenuItem.Name = "visualisationDesTableauxToolStripMenuItem";
+            this.visualisationDesTableauxToolStripMenuItem.Text = "Visualisation des tableaux";
+            this.visualisationDesTableauxToolStripMenuItem.Click += new System.EventHandler(this.visualisationDesTableauxToolStripMenuItem_Click);
+            // 
+            // partageToolStripMenuItem
+            // 
+            this.partageToolStripMenuItem.Name = "partageToolStripMenuItem";
+            this.partageToolStripMenuItem.Text = "Partager le code…";
+            this.partageToolStripMenuItem.Click += new System.EventHandler(this.partageToolStripMenuItem_Click);
+            // 
+            // optionToolStripMenuItem
+            // 
+            this.optionToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.algorigrammeToolStripMenuItem,
+                this.visualisationDesTableauxToolStripMenuItem,
+                this.separateurMenu14,
+                this.partageToolStripMenuItem});
+            this.optionToolStripMenuItem.Name = "optionToolStripMenuItem";
+            this.optionToolStripMenuItem.Text = "&Outils";
+            // 
+            // françaisToolStripMenuItem
+            // 
+            this.françaisToolStripMenuItem.Name = "françaisToolStripMenuItem";
+            this.françaisToolStripMenuItem.Text = "Français";
+            this.françaisToolStripMenuItem.Click += new System.EventHandler(this.françaisToolStripMenuItem_Click);
+            // 
+            // anglaisToolStripMenuItem
+            // 
+            this.anglaisToolStripMenuItem.Name = "anglaisToolStripMenuItem";
+            this.anglaisToolStripMenuItem.Text = "Anglais";
+            this.anglaisToolStripMenuItem.Click += new System.EventHandler(this.anglaisToolStripMenuItem_Click);
+            // 
+            // langueToolStripMenuItem
+            // 
+            this.langueToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.françaisToolStripMenuItem,
+                this.anglaisToolStripMenuItem});
+            this.langueToolStripMenuItem.Name = "langueToolStripMenuItem";
+            this.langueToolStripMenuItem.Text = "&Langue";
+            // 
+            // manuelToolStripMenuItem
+            // 
+            this.manuelToolStripMenuItem.Name = "manuelToolStripMenuItem";
+            this.manuelToolStripMenuItem.Text = "Manuel d'utilisation";
+            this.manuelToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.F1));
+            this.manuelToolStripMenuItem.Click += new System.EventHandler(this.manuelToolStripMenuItem_Click);
+            // 
+            // grammaireToolStripMenuItem
+            // 
+            this.grammaireToolStripMenuItem.Name = "grammaireToolStripMenuItem";
+            this.grammaireToolStripMenuItem.Text = "Mémo du langage";
+            this.grammaireToolStripMenuItem.Click += new System.EventHandler(this.grammaireToolStripMenuItem_Click);
+            // 
+            // raccourcisToolStripMenuItem
+            // 
+            this.raccourcisToolStripMenuItem.Name = "raccourcisToolStripMenuItem";
+            this.raccourcisToolStripMenuItem.Text = "Raccourcis clavier";
+            this.raccourcisToolStripMenuItem.Click += new System.EventHandler(this.raccourcisToolStripMenuItem_Click);
+            // 
+            // aideBToolStripMenuItem1
+            // 
+            this.aideBToolStripMenuItem1.Name = "aideBToolStripMenuItem1";
+            this.aideBToolStripMenuItem1.Text = "Voir le site";
+            this.aideBToolStripMenuItem1.ShortcutKeys = ((System.Windows.Forms.Keys)(System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.F1));
+            this.aideBToolStripMenuItem1.Click += new System.EventHandler(this.aideToolStripMenuItem1_Click);
+            // 
+            // telechargerToolStripMenuItem
+            // 
+            this.telechargerToolStripMenuItem.Name = "telechargerToolStripMenuItem";
+            this.telechargerToolStripMenuItem.Text = "Télécharger la dernière version";
+            this.telechargerToolStripMenuItem.Click += new System.EventHandler(this.telechargerToolStripMenuItem_Click);
+            // 
+            // contactToolStripMenuItem
+            // 
+            this.contactToolStripMenuItem.Name = "contactToolStripMenuItem";
+            this.contactToolStripMenuItem.Text = "Nous contacter";
+            this.contactToolStripMenuItem.Click += new System.EventHandler(this.contactToolStripMenuItem_Click);
+            // 
+            // aProposAlgoCraftToolStripMenuItem
+            // 
+            this.aProposAlgoCraftToolStripMenuItem.Name = "aProposAlgoCraftToolStripMenuItem";
+            this.aProposAlgoCraftToolStripMenuItem.Text = "À propos d'AlgoCraft";
+            this.aProposAlgoCraftToolStripMenuItem.Click += new System.EventHandler(this.aProposAlgoCraftToolStripMenuItem_Click);
+            // 
+            // aideToolStripMenuItem
+            // 
+            this.aideToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.manuelToolStripMenuItem,
+                this.grammaireToolStripMenuItem,
+                this.raccourcisToolStripMenuItem,
+                this.separateurMenu15,
+                this.aideBToolStripMenuItem1,
+                this.telechargerToolStripMenuItem,
+                this.contactToolStripMenuItem,
+                this.separateurMenu16,
+                this.aProposAlgoCraftToolStripMenuItem});
+            this.aideToolStripMenuItem.Name = "aideToolStripMenuItem";
+            this.aideToolStripMenuItem.Text = "&Aide";
+            // 
+            // menuPrincipal
+            // 
+            this.menuPrincipal.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.fichierToolStripMenuItem,
+                this.editionToolStripMenuItem,
+                this.executionToolStripMenuItem,
+                this.traductionToolStripMenuItem,
+                this.affichageToolStripMenuItem,
+                this.optionToolStripMenuItem,
+                this.langueToolStripMenuItem,
+                this.aideToolStripMenuItem});
+            this.menuPrincipal.Location = new System.Drawing.Point(0, 0);
+            this.menuPrincipal.Name = "menuPrincipal";
+            this.menuPrincipal.Padding = new System.Windows.Forms.Padding(6, 3, 0, 3);
+            this.menuPrincipal.Size = new System.Drawing.Size(1400, 28);
+            this.menuPrincipal.TabIndex = 0;
+            // 
+            // btnNouveau
+            // 
+            this.btnNouveau.Name = "btnNouveau";
+            this.btnNouveau.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnNouveau.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnNouveau.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnNouveau.ToolTipText = "Nouveau projet (Ctrl+Maj+N)";
+            this.btnNouveau.Click += new System.EventHandler(this.btnNouveau_Click);
+            // 
+            // btnOuvrirFichier
+            // 
+            this.btnOuvrirFichier.Name = "btnOuvrirFichier";
+            this.btnOuvrirFichier.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnOuvrirFichier.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnOuvrirFichier.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnOuvrirFichier.ToolTipText = "Ouvrir (Ctrl+O)";
+            this.btnOuvrirFichier.Click += new System.EventHandler(this.btnOuvrirFichier_Click);
+            // 
+            // btnEnregistrer
+            // 
+            this.btnEnregistrer.Name = "btnEnregistrer";
+            this.btnEnregistrer.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnEnregistrer.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnEnregistrer.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnEnregistrer.ToolTipText = "Enregistrer (Ctrl+S)";
+            this.btnEnregistrer.Click += new System.EventHandler(this.btnEnregistrer_Click);
+            // 
+            // btnUndo
+            // 
+            this.btnUndo.Name = "btnUndo";
+            this.btnUndo.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnUndo.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnUndo.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnUndo.ToolTipText = "Annuler (Ctrl+Z)";
+            this.btnUndo.Click += new System.EventHandler(this.btnUndo_Click);
+            // 
+            // btnRedo
+            // 
+            this.btnRedo.Name = "btnRedo";
+            this.btnRedo.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnRedo.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnRedo.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnRedo.ToolTipText = "Rétablir (Ctrl+Y)";
+            this.btnRedo.Click += new System.EventHandler(this.btnRedo_Click);
+            // 
+            // btnTester
+            // 
+            this.btnTester.Name = "btnTester";
+            this.btnTester.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            this.btnTester.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnTester.Padding = new System.Windows.Forms.Padding(6, 2, 8, 2);
+            this.btnTester.Text = "Exécuter";
+            this.btnTester.ToolTipText = "Exécuter l'algorithme (F5)";
+            this.btnTester.Click += new System.EventHandler(this.btnTester_Click);
+            // 
+            // btnArreter
+            // 
+            this.btnArreter.Name = "btnArreter";
+            this.btnArreter.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            this.btnArreter.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnArreter.Padding = new System.Windows.Forms.Padding(6, 2, 8, 2);
+            this.btnArreter.Text = "Arrêter";
+            this.btnArreter.ToolTipText = "Arrêter l'exécution (Maj+F5)";
+            this.btnArreter.Click += new System.EventHandler(this.arreterToolStripMenuItem_Click);
+            // 
+            // btnPasAPas
+            // 
+            this.btnPasAPas.Name = "btnPasAPas";
+            this.btnPasAPas.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            this.btnPasAPas.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnPasAPas.Padding = new System.Windows.Forms.Padding(6, 2, 8, 2);
+            this.btnPasAPas.Text = "Pas-à-pas";
+            this.btnPasAPas.ToolTipText = "Exécution pas-à-pas (F10)";
+            this.btnPasAPas.Click += new System.EventHandler(this.PasAPasToolStripMenuItem_Click);
+            // 
+            // btnVerifier
+            // 
+            this.btnVerifier.Name = "btnVerifier";
+            this.btnVerifier.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnVerifier.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnVerifier.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnVerifier.ToolTipText = "Vérifier sans exécuter (F7)";
+            this.btnVerifier.Click += new System.EventHandler(this.verifierToolStripMenuItem_Click);
+            // 
+            // lblTraduireVers
+            // 
+            this.lblTraduireVers.Name = "lblTraduireVers";
+            this.lblTraduireVers.Text = "Traduire en";
+            this.lblTraduireVers.Padding = new System.Windows.Forms.Padding(4, 0, 2, 0);
+            // 
+            // cmbLangage
+            // 
+            this.cmbLangage.Name = "cmbLangage";
+            this.cmbLangage.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbLangage.AutoSize = false;
+            this.cmbLangage.Size = new System.Drawing.Size(110, 28);
+            this.cmbLangage.ToolTipText = "Langage de la traduction";
+            this.cmbLangage.SelectedIndexChanged += new System.EventHandler(this.cmbLangage_SelectedIndexChanged);
+            // 
+            // btnTraduction
+            // 
+            this.btnTraduction.Name = "btnTraduction";
+            this.btnTraduction.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnTraduction.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnTraduction.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnTraduction.ToolTipText = "Afficher / masquer la traduction (Ctrl+T)";
+            this.btnTraduction.Click += new System.EventHandler(this.panneauTraductionToolStripMenuItem_Click);
+            // 
+            // btnAlgorigramme
+            // 
+            this.btnAlgorigramme.Name = "btnAlgorigramme";
+            this.btnAlgorigramme.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnAlgorigramme.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnAlgorigramme.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnAlgorigramme.ToolTipText = "Algorigramme";
+            this.btnAlgorigramme.Click += new System.EventHandler(this.algorigrammeToolStripMenuItem_Click);
+            // 
+            // btnTableaux
+            // 
+            this.btnTableaux.Name = "btnTableaux";
+            this.btnTableaux.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnTableaux.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnTableaux.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnTableaux.ToolTipText = "Visualisation des tableaux";
+            this.btnTableaux.Click += new System.EventHandler(this.visualisationDesTableauxToolStripMenuItem_Click);
+            // 
+            // btnLangue
+            // 
+            this.btnLangue.Name = "btnLangue";
+            this.btnLangue.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText;
+            this.btnLangue.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnLangue.Padding = new System.Windows.Forms.Padding(6, 2, 8, 2);
+            this.btnLangue.Text = "FR";
+            this.btnLangue.ToolTipText = "Langue des mots-clés et de l'interface";
+            this.btnLangue.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
+            this.btnLangue.Click += new System.EventHandler(this.btnLangue_Click);
+            // 
+            // btnTheme
+            // 
+            this.btnTheme.Name = "btnTheme";
+            this.btnTheme.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Image;
+            this.btnTheme.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.btnTheme.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
+            this.btnTheme.ToolTipText = "Changer de thème";
+            this.btnTheme.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
+            this.btnTheme.Click += new System.EventHandler(this.btnTheme_Click);
+            this.btnTester.Tag = "accent";
+            // 
+            // barreOutils
+            // 
+            this.barreOutils.GripStyle = System.Windows.Forms.ToolStripGripStyle.Hidden;
+            this.barreOutils.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.btnNouveau,
+                this.btnOuvrirFichier,
+                this.btnEnregistrer,
+                this.separateurOutils17,
+                this.btnUndo,
+                this.btnRedo,
+                this.separateurOutils18,
+                this.btnTester,
+                this.btnArreter,
+                this.btnPasAPas,
+                this.btnVerifier,
+                this.separateurOutils19,
+                this.lblTraduireVers,
+                this.cmbLangage,
+                this.btnTraduction,
+                this.separateurOutils20,
+                this.btnAlgorigramme,
+                this.btnTableaux,
+                this.btnLangue,
+                this.btnTheme});
+            this.barreOutils.Location = new System.Drawing.Point(0, 28);
+            this.barreOutils.Name = "barreOutils";
+            this.barreOutils.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
+            this.barreOutils.Size = new System.Drawing.Size(1400, 38);
+            this.barreOutils.TabIndex = 1;
+            // 
+            // lblEtat
+            // 
+            this.lblEtat.Name = "lblEtat";
+            this.lblEtat.Text = "Prêt";
+            this.lblEtat.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
+            // 
+            // lblMessage
+            // 
+            this.lblMessage.Name = "lblMessage";
+            this.lblMessage.Text = "";
+            this.lblMessage.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
+            this.lblMessage.Spring = true;
+            this.lblMessage.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // lblProblemes
+            // 
+            this.lblProblemes.Name = "lblProblemes";
+            this.lblProblemes.Text = "0 erreur";
+            this.lblProblemes.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
+            this.lblProblemes.IsLink = false;
+            this.lblProblemes.Click += new System.EventHandler(this.lblProblemes_Click);
+            // 
+            // lblPosition
+            // 
+            this.lblPosition.Name = "lblPosition";
+            this.lblPosition.Text = "Ln 1, Col 1";
+            this.lblPosition.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
+            // 
+            // lblLangue
+            // 
+            this.lblLangue.Name = "lblLangue";
+            this.lblLangue.Text = "Français";
+            this.lblLangue.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
+            this.lblLangue.IsLink = false;
+            this.lblLangue.Click += new System.EventHandler(this.btnLangue_Click);
+            // 
+            // lblZoom
+            // 
+            this.lblZoom.Name = "lblZoom";
+            this.lblZoom.Text = "100 %";
+            this.lblZoom.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
+            this.lblZoom.IsLink = false;
+            this.lblZoom.Click += new System.EventHandler(this.zoomDefautToolStripMenuItem_Click);
+            // 
+            // lblEncodage
+            // 
+            this.lblEncodage.Name = "lblEncodage";
+            this.lblEncodage.Text = "UTF-8";
+            this.lblEncodage.Padding = new System.Windows.Forms.Padding(6, 0, 6, 0);
+            // 
+            // barreEtat
+            // 
+            this.barreEtat.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+                this.lblEtat,
+                this.lblMessage,
+                this.lblProblemes,
+                this.lblPosition,
+                this.lblLangue,
+                this.lblZoom,
+                this.lblEncodage});
+            this.barreEtat.Location = new System.Drawing.Point(0, 836);
+            this.barreEtat.Name = "barreEtat";
+            this.barreEtat.SizingGrip = false;
+            this.barreEtat.Size = new System.Drawing.Size(1400, 24);
+            this.barreEtat.TabIndex = 3;
+            // 
+            // lblSectionInstructions
+            // 
+            this.lblSectionInstructions.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblSectionInstructions.Font = new System.Drawing.Font("Segoe UI Semibold", 8.25F);
+            this.lblSectionInstructions.Name = "lblSectionInstructions";
+            this.lblSectionInstructions.Padding = new System.Windows.Forms.Padding(12, 10, 0, 2);
+            this.lblSectionInstructions.Size = new System.Drawing.Size(250, 30);
+            this.lblSectionInstructions.Tag = "secondaire";
+            this.lblSectionInstructions.Text = "INSTRUCTIONS";
+            // 
+            // btnEcrire
+            // 
+            this.btnEcrire.FondVisible = true;
+            this.btnEcrire.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnEcrire.Name = "btnEcrire";
+            this.btnEcrire.Size = new System.Drawing.Size(100, 28);
+            this.btnEcrire.Text = "Ecrire";
+            this.btnEcrire.Click += new System.EventHandler(this.btnEcrire_Click);
+            // 
+            // btnLire
+            // 
+            this.btnLire.FondVisible = true;
+            this.btnLire.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnLire.Name = "btnLire";
+            this.btnLire.Size = new System.Drawing.Size(100, 28);
+            this.btnLire.Text = "Lire";
+            this.btnLire.Click += new System.EventHandler(this.btnLire_Click);
+            // 
+            // btnAffectation
+            // 
+            this.btnAffectation.FondVisible = true;
+            this.btnAffectation.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnAffectation.Name = "btnAffectation";
+            this.btnAffectation.Size = new System.Drawing.Size(100, 28);
+            this.btnAffectation.Text = "Affectation";
+            this.btnAffectation.Click += new System.EventHandler(this.btnAffectation_Click);
+            // 
+            // btnSi
+            // 
+            this.btnSi.FondVisible = true;
+            this.btnSi.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnSi.Name = "btnSi";
+            this.btnSi.Size = new System.Drawing.Size(100, 28);
+            this.btnSi.Text = "Si…FinSi";
+            this.btnSi.Click += new System.EventHandler(this.btnSi_Click);
+            // 
+            // btnSi_Sinon
+            // 
+            this.btnSi_Sinon.FondVisible = true;
+            this.btnSi_Sinon.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnSi_Sinon.Name = "btnSi_Sinon";
+            this.btnSi_Sinon.Size = new System.Drawing.Size(100, 28);
+            this.btnSi_Sinon.Text = "Si…Sinon…FinSi";
+            this.btnSi_Sinon.Click += new System.EventHandler(this.btnSiSinon_Click);
+            // 
+            // btnCommentaire
+            // 
+            this.btnCommentaire.FondVisible = true;
+            this.btnCommentaire.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnCommentaire.Name = "btnCommentaire";
+            this.btnCommentaire.Size = new System.Drawing.Size(100, 28);
+            this.btnCommentaire.Text = "Commentaire";
+            this.btnCommentaire.Click += new System.EventHandler(this.btnComment_Click);
+            // 
+            // flowInstructions
+            // 
+            this.flowInstructions.AutoSize = true;
+            this.flowInstructions.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.flowInstructions.Controls.Add(this.btnEcrire);
+            this.flowInstructions.Controls.Add(this.btnLire);
+            this.flowInstructions.Controls.Add(this.btnAffectation);
+            this.flowInstructions.Controls.Add(this.btnSi);
+            this.flowInstructions.Controls.Add(this.btnSi_Sinon);
+            this.flowInstructions.Controls.Add(this.btnCommentaire);
+            this.flowInstructions.Dock = System.Windows.Forms.DockStyle.Top;
+            this.flowInstructions.Name = "flowInstructions";
+            this.flowInstructions.Padding = new System.Windows.Forms.Padding(12, 2, 8, 4);
+            this.flowInstructions.Tag = "panneau";
+            // 
+            // lblSectionBoucles
+            // 
+            this.lblSectionBoucles.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblSectionBoucles.Font = new System.Drawing.Font("Segoe UI Semibold", 8.25F);
+            this.lblSectionBoucles.Name = "lblSectionBoucles";
+            this.lblSectionBoucles.Padding = new System.Windows.Forms.Padding(12, 10, 0, 2);
+            this.lblSectionBoucles.Size = new System.Drawing.Size(250, 30);
+            this.lblSectionBoucles.Tag = "secondaire";
+            this.lblSectionBoucles.Text = "BOUCLES";
+            // 
+            // btnPour
+            // 
+            this.btnPour.FondVisible = true;
+            this.btnPour.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnPour.Name = "btnPour";
+            this.btnPour.Size = new System.Drawing.Size(100, 28);
+            this.btnPour.Text = "Pour…FinPour";
+            this.btnPour.Click += new System.EventHandler(this.btnPour_Click);
+            // 
+            // btnTanque
+            // 
+            this.btnTanque.FondVisible = true;
+            this.btnTanque.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnTanque.Name = "btnTanque";
+            this.btnTanque.Size = new System.Drawing.Size(100, 28);
+            this.btnTanque.Text = "Tant que…";
+            this.btnTanque.Click += new System.EventHandler(this.btnTantQue_Click);
+            // 
+            // btnRepeter
+            // 
+            this.btnRepeter.FondVisible = true;
+            this.btnRepeter.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnRepeter.Name = "btnRepeter";
+            this.btnRepeter.Size = new System.Drawing.Size(100, 28);
+            this.btnRepeter.Text = "Répéter…jusqu'à";
+            this.btnRepeter.Click += new System.EventHandler(this.btnRepeter_Click);
+            // 
+            // flowBoucles
+            // 
+            this.flowBoucles.AutoSize = true;
+            this.flowBoucles.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.flowBoucles.Controls.Add(this.btnPour);
+            this.flowBoucles.Controls.Add(this.btnTanque);
+            this.flowBoucles.Controls.Add(this.btnRepeter);
+            this.flowBoucles.Dock = System.Windows.Forms.DockStyle.Top;
+            this.flowBoucles.Name = "flowBoucles";
+            this.flowBoucles.Padding = new System.Windows.Forms.Padding(12, 2, 8, 4);
+            this.flowBoucles.Tag = "panneau";
+            // 
+            // lblSectionRoutines
+            // 
+            this.lblSectionRoutines.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblSectionRoutines.Font = new System.Drawing.Font("Segoe UI Semibold", 8.25F);
+            this.lblSectionRoutines.Name = "lblSectionRoutines";
+            this.lblSectionRoutines.Padding = new System.Windows.Forms.Padding(12, 10, 0, 2);
+            this.lblSectionRoutines.Size = new System.Drawing.Size(250, 30);
+            this.lblSectionRoutines.Tag = "secondaire";
+            this.lblSectionRoutines.Text = "PROCÉDURES ET FONCTIONS";
+            // 
+            // btnProcedure
+            // 
+            this.btnProcedure.FondVisible = true;
+            this.btnProcedure.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnProcedure.Name = "btnProcedure";
+            this.btnProcedure.Size = new System.Drawing.Size(100, 28);
+            this.btnProcedure.Text = "Procédure";
+            this.btnProcedure.Click += new System.EventHandler(this.btnProcedure_Click);
+            // 
+            // btnFonction
+            // 
+            this.btnFonction.FondVisible = true;
+            this.btnFonction.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnFonction.Name = "btnFonction";
+            this.btnFonction.Size = new System.Drawing.Size(100, 28);
+            this.btnFonction.Text = "Fonction";
+            this.btnFonction.Click += new System.EventHandler(this.btnFonction_Click);
+            // 
+            // flowRoutines
+            // 
+            this.flowRoutines.AutoSize = true;
+            this.flowRoutines.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.flowRoutines.Controls.Add(this.btnProcedure);
+            this.flowRoutines.Controls.Add(this.btnFonction);
+            this.flowRoutines.Dock = System.Windows.Forms.DockStyle.Top;
+            this.flowRoutines.Name = "flowRoutines";
+            this.flowRoutines.Padding = new System.Windows.Forms.Padding(12, 2, 8, 4);
+            this.flowRoutines.Tag = "panneau";
+            // 
+            // lblSectionMaths
+            // 
+            this.lblSectionMaths.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblSectionMaths.Font = new System.Drawing.Font("Segoe UI Semibold", 8.25F);
+            this.lblSectionMaths.Name = "lblSectionMaths";
+            this.lblSectionMaths.Padding = new System.Windows.Forms.Padding(12, 10, 0, 2);
+            this.lblSectionMaths.Size = new System.Drawing.Size(250, 30);
+            this.lblSectionMaths.Tag = "secondaire";
+            this.lblSectionMaths.Text = "FONCTIONS MATHÉMATIQUES";
+            // 
+            // btnAbsolu
+            // 
+            this.btnAbsolu.FondVisible = true;
+            this.btnAbsolu.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnAbsolu.Name = "btnAbsolu";
+            this.btnAbsolu.Size = new System.Drawing.Size(100, 28);
+            this.btnAbsolu.Text = "Absolu";
+            this.btnAbsolu.Click += new System.EventHandler(this.btnAbsolu_Click);
+            // 
+            // btnCaree
+            // 
+            this.btnCaree.FondVisible = true;
+            this.btnCaree.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnCaree.Name = "btnCaree";
+            this.btnCaree.Size = new System.Drawing.Size(100, 28);
+            this.btnCaree.Text = "Racine";
+            this.btnCaree.Click += new System.EventHandler(this.btnRacine_Click);
+            // 
+            // btnPow
+            // 
+            this.btnPow.FondVisible = true;
+            this.btnPow.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnPow.Name = "btnPow";
+            this.btnPow.Size = new System.Drawing.Size(100, 28);
+            this.btnPow.Text = "Puissance";
+            this.btnPow.Click += new System.EventHandler(this.btnPuissance_Click);
+            // 
+            // btnMAx
+            // 
+            this.btnMAx.FondVisible = true;
+            this.btnMAx.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnMAx.Name = "btnMAx";
+            this.btnMAx.Size = new System.Drawing.Size(100, 28);
+            this.btnMAx.Text = "Maximum";
+            this.btnMAx.Click += new System.EventHandler(this.btnMaximum_Click);
+            // 
+            // btnMin
+            // 
+            this.btnMin.FondVisible = true;
+            this.btnMin.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnMin.Name = "btnMin";
+            this.btnMin.Size = new System.Drawing.Size(100, 28);
+            this.btnMin.Text = "Minimum";
+            this.btnMin.Click += new System.EventHandler(this.btnMinimum_Click);
+            // 
+            // btnCos
+            // 
+            this.btnCos.FondVisible = true;
+            this.btnCos.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnCos.Name = "btnCos";
+            this.btnCos.Size = new System.Drawing.Size(100, 28);
+            this.btnCos.Text = "Cos";
+            this.btnCos.Click += new System.EventHandler(this.btnCos_Click);
+            // 
+            // btnSin
+            // 
+            this.btnSin.FondVisible = true;
+            this.btnSin.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnSin.Name = "btnSin";
+            this.btnSin.Size = new System.Drawing.Size(100, 28);
+            this.btnSin.Text = "Sin";
+            this.btnSin.Click += new System.EventHandler(this.btnSin_Click);
+            // 
+            // btnTan
+            // 
+            this.btnTan.FondVisible = true;
+            this.btnTan.Margin = new System.Windows.Forms.Padding(0, 0, 6, 6);
+            this.btnTan.Name = "btnTan";
+            this.btnTan.Size = new System.Drawing.Size(100, 28);
+            this.btnTan.Text = "Tan";
+            this.btnTan.Click += new System.EventHandler(this.btnTan_Click);
+            // 
+            // flowMaths
+            // 
+            this.flowMaths.AutoSize = true;
+            this.flowMaths.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
+            this.flowMaths.Controls.Add(this.btnAbsolu);
+            this.flowMaths.Controls.Add(this.btnCaree);
+            this.flowMaths.Controls.Add(this.btnPow);
+            this.flowMaths.Controls.Add(this.btnMAx);
+            this.flowMaths.Controls.Add(this.btnMin);
+            this.flowMaths.Controls.Add(this.btnCos);
+            this.flowMaths.Controls.Add(this.btnSin);
+            this.flowMaths.Controls.Add(this.btnTan);
+            this.flowMaths.Dock = System.Windows.Forms.DockStyle.Top;
+            this.flowMaths.Name = "flowMaths";
+            this.flowMaths.Padding = new System.Windows.Forms.Padding(12, 2, 8, 4);
+            this.flowMaths.Tag = "panneau";
+            // 
+            // pnlPalette
+            // 
+            this.pnlPalette.AutoScroll = true;
+            this.pnlPalette.Controls.Add(this.flowMaths);
+            this.pnlPalette.Controls.Add(this.lblSectionMaths);
+            this.pnlPalette.Controls.Add(this.flowRoutines);
+            this.pnlPalette.Controls.Add(this.lblSectionRoutines);
+            this.pnlPalette.Controls.Add(this.flowBoucles);
+            this.pnlPalette.Controls.Add(this.lblSectionBoucles);
+            this.pnlPalette.Controls.Add(this.flowInstructions);
+            this.pnlPalette.Controls.Add(this.lblSectionInstructions);
+            this.pnlPalette.Controls.Add(this.enTeteInsertion);
+            this.pnlPalette.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlPalette.Name = "pnlPalette";
+            this.pnlPalette.Tag = "panneau";
+            // 
+            // enTeteInsertion
+            // 
+            this.enTeteInsertion.Dock = System.Windows.Forms.DockStyle.Top;
+            this.enTeteInsertion.Name = "enTeteInsertion";
+            this.enTeteInsertion.Size = new System.Drawing.Size(250, 32);
+            this.enTeteInsertion.Titre = "Insertion rapide";
+            // 
+            // enTeteExplorateur
+            // 
+            this.enTeteExplorateur.Dock = System.Windows.Forms.DockStyle.Top;
+            this.enTeteExplorateur.Name = "enTeteExplorateur";
+            this.enTeteExplorateur.Size = new System.Drawing.Size(250, 32);
+            this.enTeteExplorateur.Titre = "Projet";
+            // 
+            // lstFichiers
+            // 
+            this.lstFichiers.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.lstFichiers.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lstFichiers.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.lstFichiers.IntegralHeight = false;
+            this.lstFichiers.ItemHeight = 28;
+            this.lstFichiers.Name = "lstFichiers";
+            this.lstFichiers.Size = new System.Drawing.Size(250, 120);
+            this.lstFichiers.TabIndex = 1;
+            this.lstFichiers.DrawItem += new System.Windows.Forms.DrawItemEventHandler(this.lstFichiers_DrawItem);
+            this.lstFichiers.SelectedIndexChanged += new System.EventHandler(this.lstFichiers_SelectedIndexChanged);
+            // 
+            // pnlLateral
+            // 
+            this.pnlLateral.Bordures = System.Windows.Forms.AnchorStyles.Right;
+            this.pnlLateral.Controls.Add(this.pnlPalette);
+            this.pnlLateral.Controls.Add(this.separateurLateral);
+            this.pnlLateral.Controls.Add(this.lstFichiers);
+            this.pnlLateral.Controls.Add(this.enTeteExplorateur);
+            this.pnlLateral.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlLateral.Name = "pnlLateral";
+            this.pnlLateral.Tag = "panneau";
+            // 
+            // separateurLateral
+            // 
+            this.separateurLateral.Dock = System.Windows.Forms.DockStyle.Top;
+            this.separateurLateral.Name = "separateurLateral";
+            this.separateurLateral.Size = new System.Drawing.Size(250, 1);
+            this.separateurLateral.Tag = "theme:ignorer";
+            // 
+            // editeur
+            // 
+            this.editeur.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.editeur.Name = "editeur";
+            this.editeur.TabIndex = 0;
+            // 
+            // barreRecherche
+            // 
+            this.barreRecherche.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.barreRecherche.Name = "barreRecherche";
+            this.barreRecherche.Size = new System.Drawing.Size(800, 36);
+            this.barreRecherche.Visible = false;
+            // 
+            // ongletsFichiers
+            // 
+            this.ongletsFichiers.Dock = System.Windows.Forms.DockStyle.Top;
+            this.ongletsFichiers.Name = "ongletsFichiers";
+            this.ongletsFichiers.Size = new System.Drawing.Size(800, 34);
+            this.ongletsFichiers.OngletChange += new System.EventHandler(this.ongletsFichiers_OngletChange);
+            // 
+            // pnlEditeur
+            // 
+            this.pnlEditeur.Controls.Add(this.editeur);
+            this.pnlEditeur.Controls.Add(this.barreRecherche);
+            this.pnlEditeur.Controls.Add(this.ongletsFichiers);
+            this.pnlEditeur.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlEditeur.Name = "pnlEditeur";
+            // 
+            // panneauTraduction
+            // 
+            this.panneauTraduction.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panneauTraduction.Name = "panneauTraduction";
+            // 
+            // consoleExecution
+            // 
+            this.consoleExecution.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.consoleExecution.Name = "consoleExecution";
+            // 
+            // panneauProblemes
+            // 
+            this.panneauProblemes.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panneauProblemes.Name = "panneauProblemes";
+            // 
+            // ongletsBas
+            // 
+            this.ongletsBas.Dock = System.Windows.Forms.DockStyle.Top;
+            this.ongletsBas.Name = "ongletsBas";
+            this.ongletsBas.Size = new System.Drawing.Size(800, 34);
+            // 
+            // pnlBas
+            // 
+            this.pnlBas.Controls.Add(this.consoleExecution);
+            this.pnlBas.Controls.Add(this.panneauProblemes);
+            this.pnlBas.Controls.Add(this.ongletsBas);
+            this.pnlBas.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBas.Name = "pnlBas";
+            // 
+            // splitEditeur
+            // 
+            this.splitEditeur.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.splitEditeur.FixedPanel = System.Windows.Forms.FixedPanel.Panel2;
+            this.splitEditeur.Name = "splitEditeur";
+            this.splitEditeur.Orientation = System.Windows.Forms.Orientation.Vertical;
+            this.splitEditeur.Panel1.Controls.Add(this.pnlEditeur);
+            this.splitEditeur.Panel1MinSize = 300;
+            this.splitEditeur.Panel2.Controls.Add(this.panneauTraduction);
+            this.splitEditeur.Panel2MinSize = 220;
+            this.splitEditeur.Size = new System.Drawing.Size(1400, 770);
+            this.splitEditeur.SplitterDistance = 700;
+            this.splitEditeur.SplitterWidth = 4;
+            this.splitEditeur.TabStop = false;
+            // 
+            // splitVertical
+            // 
+            this.splitVertical.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.splitVertical.FixedPanel = System.Windows.Forms.FixedPanel.Panel2;
+            this.splitVertical.Name = "splitVertical";
+            this.splitVertical.Orientation = System.Windows.Forms.Orientation.Horizontal;
+            this.splitVertical.Panel1.Controls.Add(this.splitEditeur);
+            this.splitVertical.Panel1MinSize = 200;
+            this.splitVertical.Panel2.Controls.Add(this.pnlBas);
+            this.splitVertical.Panel2MinSize = 90;
+            this.splitVertical.Size = new System.Drawing.Size(1400, 770);
+            this.splitVertical.SplitterDistance = 520;
+            this.splitVertical.SplitterWidth = 4;
+            this.splitVertical.TabStop = false;
+            // 
+            // splitPrincipal
+            // 
+            this.splitPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.splitPrincipal.FixedPanel = System.Windows.Forms.FixedPanel.Panel1;
+            this.splitPrincipal.Name = "splitPrincipal";
+            this.splitPrincipal.Orientation = System.Windows.Forms.Orientation.Vertical;
+            this.splitPrincipal.Panel1.Controls.Add(this.pnlLateral);
+            this.splitPrincipal.Panel1MinSize = 180;
+            this.splitPrincipal.Panel2.Controls.Add(this.splitVertical);
+            this.splitPrincipal.Panel2MinSize = 500;
+            this.splitPrincipal.Size = new System.Drawing.Size(1400, 770);
+            this.splitPrincipal.SplitterDistance = 250;
+            this.splitPrincipal.SplitterWidth = 4;
+            this.splitPrincipal.TabStop = false;
+            // 
+            // MainForm
+            // 
+            this.AllowDrop = true;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            this.ClientSize = new System.Drawing.Size(1400, 860);
+            this.Controls.Add(this.splitPrincipal);
+            this.Controls.Add(this.barreEtat);
+            this.Controls.Add(this.barreOutils);
+            this.Controls.Add(this.menuPrincipal);
+            this.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.KeyPreview = true;
+            this.MainMenuStrip = this.menuPrincipal;
+            this.MinimumSize = new System.Drawing.Size(1000, 640);
+            this.Name = "MainForm";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            this.Text = "AlgoCraft";
+            this.Load += new System.EventHandler(this.Form1_Load);
+            this.DragDrop += new System.Windows.Forms.DragEventHandler(this.MainForm_DragDrop);
+            this.DragEnter += new System.Windows.Forms.DragEventHandler(this.MainForm_DragEnter);
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainForm_FormClosing);
+            this.menuPrincipal.ResumeLayout(false);
+            this.menuPrincipal.PerformLayout();
+            this.barreOutils.ResumeLayout(false);
+            this.barreOutils.PerformLayout();
+            this.barreEtat.ResumeLayout(false);
+            this.barreEtat.PerformLayout();
+            this.flowInstructions.ResumeLayout(false);
+            this.flowBoucles.ResumeLayout(false);
+            this.flowRoutines.ResumeLayout(false);
+            this.flowMaths.ResumeLayout(false);
+            this.pnlPalette.ResumeLayout(false);
+            this.pnlPalette.PerformLayout();
+            this.pnlLateral.ResumeLayout(false);
+            this.pnlEditeur.ResumeLayout(false);
+            this.pnlBas.ResumeLayout(false);
+            this.splitPrincipal.Panel1.ResumeLayout(false);
+            this.splitPrincipal.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.splitPrincipal)).EndInit();
+            this.splitPrincipal.ResumeLayout(false);
+            this.splitVertical.Panel1.ResumeLayout(false);
+            this.splitVertical.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.splitVertical)).EndInit();
+            this.splitVertical.ResumeLayout(false);
+            this.splitEditeur.Panel1.ResumeLayout(false);
+            this.splitEditeur.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.splitEditeur)).EndInit();
+            this.splitEditeur.ResumeLayout(false);
+            this.ResumeLayout(false);
+            this.PerformLayout();
         }
 
         #endregion
 
-        private System.Windows.Forms.Panel pnlAll1;
-        private System.Windows.Forms.Panel pnlAll2;
-        private System.Windows.Forms.Panel pnl_Boucle_Prod_Fonc;
-        private System.Windows.Forms.Button btnTester;
-        private System.Windows.Forms.Button btnBoucles;
-        private System.Windows.Forms.RichTextBox rtbConsole;
-        private System.Windows.Forms.Panel pnlNbLignes;
-        public System.Windows.Forms.RichTextBox rtbCode;
-        private System.Windows.Forms.TextBox txtApropos;
-        private System.Windows.Forms.Label lblApropos;
-        private System.Windows.Forms.MenuStrip menuStrip_onglets_1;
         private System.Windows.Forms.ToolStripMenuItem fichierToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem editionToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem copierLigneCtrlCToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem collerLigneCtrlVToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem couperLigneCtrlXToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem selctionnerToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem traductionToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem langageCToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem langageCCToolStripMenuItem1;
-        private System.Windows.Forms.ToolStripMenuItem langagePythonToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem activerLeModeSombreToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem BlackToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem aideToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem aideBToolStripMenuItem1;
-        private System.Windows.Forms.ToolStripMenuItem aProposAlgoCraftToolStripMenuItem;
-        private System.Windows.Forms.Button btnFontionMath;
-        private System.Windows.Forms.Button btnProcedFonction;
-        private System.Windows.Forms.RichTextBox rtbErreur;
-        private System.Windows.Forms.Panel panel8;
-        private System.Windows.Forms.Panel pnlBoucles;
-        private System.Windows.Forms.Button btnNouveau;
-        private System.Windows.Forms.Button btnUndo;
-        private System.Windows.Forms.Button btnRedo;
-        private System.Windows.Forms.Button button13;
-        private System.Windows.Forms.Button btnEnregistrer;
-        private System.Windows.Forms.Button btnOuvrirFichier;
-        private System.Windows.Forms.ToolStripMenuItem whiteToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem blueNightToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem nouveauFichierToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem nouveauToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem ouvrirToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem fichiersRecentsToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem ouvrirUnExempleToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu1;
         private System.Windows.Forms.ToolStripMenuItem enregistrerToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem enregistrerSousToolStripMenuItem;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu2;
+        private System.Windows.Forms.ToolStripMenuItem exporterToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem exporterLeCodeVersUnFichierTexteToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem exporterEnFichierPDFToolStripMenuItem;
-        private System.Windows.Forms.ToolStripSeparator toolStripSeparator2;
+        private System.Windows.Forms.ToolStripMenuItem exportLatexToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem exportHtmlToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu3;
         private System.Windows.Forms.ToolStripMenuItem quitterToolStripMenuItem;
-        private System.Windows.Forms.Button btnSi_Sinon;
-        private System.Windows.Forms.Button btnAffectation;
-        private System.Windows.Forms.Button btnEcrire;
-        private System.Windows.Forms.Button btnSi;
-        private System.Windows.Forms.Button btnLire;
-        private System.Windows.Forms.Button btnCommentaire;
-        private System.Windows.Forms.GroupBox gpbiteration;
-        private System.Windows.Forms.Button btnPour;
-        private System.Windows.Forms.Button btnTanque;
-        private System.Windows.Forms.Button btnRepeter;
-        private System.Windows.Forms.GroupBox gpbBoucles;
-        private System.Windows.Forms.Panel pnlProcedFonction;
-        private System.Windows.Forms.Button btnProcedure;
-        private System.Windows.Forms.Button btnFonction;
-        private System.Windows.Forms.Button btnCos;
-        private System.Windows.Forms.Button btnSin;
-        private System.Windows.Forms.Button btnMAx;
-        private System.Windows.Forms.Button btnMin;
-        private System.Windows.Forms.Button btnPow;
-        private System.Windows.Forms.Button btnCaree;
-        private System.Windows.Forms.Button btnAbsolu;
-        private System.Windows.Forms.Panel pnlFontionMath;
-        private System.Windows.Forms.Panel panel1;
-        private System.Windows.Forms.Button btnTan;
-        public System.Windows.Forms.RichTextBox panelNomProjet;
-        public System.Windows.Forms.Label label2;
+        private System.Windows.Forms.ToolStripMenuItem editionToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem annulerToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem retablirToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu4;
+        private System.Windows.Forms.ToolStripMenuItem couperToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem copierToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem collerToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem selctionnerToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu5;
+        private System.Windows.Forms.ToolStripMenuItem copierLigneCtrlCToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem couperLigneCtrlXToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem collerLigneCtrlVToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem dupliquerLigneToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu6;
+        private System.Windows.Forms.ToolStripMenuItem rechercherToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem remplacerToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem allerALaLigneToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu7;
+        private System.Windows.Forms.ToolStripMenuItem commenterToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem reindenterToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu8;
+        private System.Windows.Forms.ToolStripMenuItem motsClesAnglaisToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem motsClesFrancaisToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem executionToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem executerToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem arreterToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem pasAPasToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem verifierToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu9;
+        private System.Windows.Forms.ToolStripMenuItem effacerConsoleToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem traductionToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem langagePythonToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem langageCToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem langageCToolStripMenuItem1;
+        private System.Windows.Forms.ToolStripMenuItem langageCCToolStripMenuItem1;
+        private System.Windows.Forms.ToolStripMenuItem langageJavaToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem langageJavaScriptToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu10;
+        private System.Windows.Forms.ToolStripMenuItem ouvrirTraductionFenetreToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem copierTraductionToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem enregistrerTraductionToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem affichageToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem activerLeModeSombreToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem whiteToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem BlackToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem blueNightToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu11;
+        private System.Windows.Forms.ToolStripMenuItem panneauLateralToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem panneauTraductionToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem panneauBasToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu12;
+        private System.Windows.Forms.ToolStripMenuItem zoomAvantToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem zoomArriereToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem zoomDefautToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu13;
+        private System.Windows.Forms.ToolStripMenuItem annotationsToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem analyseDirectToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem optionToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem algorigrammeToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem visualisationDesTableauxToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu14;
         private System.Windows.Forms.ToolStripMenuItem partageToolStripMenuItem;
-        private ToolStripMenuItem visualiserTableauxToolStripMenuItem;
-        private System.Windows.Forms.Label descriptionLabel;
-        private System.Windows.Forms.Button btnProjets;
         private System.Windows.Forms.ToolStripMenuItem langueToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem françaisToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem anglaisToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem langageJavaToolStripMenuItem;
-        private System.Windows.Forms.ListBox lstSuggestion;
-        private System.Windows.Forms.ToolStripMenuItem langageCToolStripMenuItem1;
-        private System.Windows.Forms.ToolStripMenuItem langageJavaScriptToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem algorigrammeToolStripMenuItem;
-        private ToolStripMenuItem visualisationDesTableauxToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem aideToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem manuelToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem grammaireToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem raccourcisToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu15;
+        private System.Windows.Forms.ToolStripMenuItem aideBToolStripMenuItem1;
+        private System.Windows.Forms.ToolStripMenuItem telechargerToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem contactToolStripMenuItem;
+        private System.Windows.Forms.ToolStripSeparator separateurMenu16;
+        private System.Windows.Forms.ToolStripMenuItem aProposAlgoCraftToolStripMenuItem;
+        private System.Windows.Forms.MenuStrip menuPrincipal;
+        private System.Windows.Forms.ToolStripButton btnNouveau;
+        private System.Windows.Forms.ToolStripButton btnOuvrirFichier;
+        private System.Windows.Forms.ToolStripButton btnEnregistrer;
+        private System.Windows.Forms.ToolStripSeparator separateurOutils17;
+        private System.Windows.Forms.ToolStripButton btnUndo;
+        private System.Windows.Forms.ToolStripButton btnRedo;
+        private System.Windows.Forms.ToolStripSeparator separateurOutils18;
+        private System.Windows.Forms.ToolStripButton btnTester;
+        private System.Windows.Forms.ToolStripButton btnArreter;
+        private System.Windows.Forms.ToolStripButton btnPasAPas;
+        private System.Windows.Forms.ToolStripButton btnVerifier;
+        private System.Windows.Forms.ToolStripSeparator separateurOutils19;
+        private System.Windows.Forms.ToolStripLabel lblTraduireVers;
+        private System.Windows.Forms.ToolStripComboBox cmbLangage;
+        private System.Windows.Forms.ToolStripButton btnTraduction;
+        private System.Windows.Forms.ToolStripSeparator separateurOutils20;
+        private System.Windows.Forms.ToolStripButton btnAlgorigramme;
+        private System.Windows.Forms.ToolStripButton btnTableaux;
+        private System.Windows.Forms.ToolStripButton btnLangue;
+        private System.Windows.Forms.ToolStripButton btnTheme;
+        private System.Windows.Forms.ToolStrip barreOutils;
+        private System.Windows.Forms.ToolStripStatusLabel lblEtat;
+        private System.Windows.Forms.ToolStripStatusLabel lblMessage;
+        private System.Windows.Forms.ToolStripStatusLabel lblProblemes;
+        private System.Windows.Forms.ToolStripStatusLabel lblPosition;
+        private System.Windows.Forms.ToolStripStatusLabel lblLangue;
+        private System.Windows.Forms.ToolStripStatusLabel lblZoom;
+        private System.Windows.Forms.ToolStripStatusLabel lblEncodage;
+        private System.Windows.Forms.StatusStrip barreEtat;
+        private System.Windows.Forms.Label lblSectionInstructions;
+        private System.Windows.Forms.FlowLayoutPanel flowInstructions;
+        private AlgoCraft_version_2._0.BoutonModerne btnEcrire;
+        private AlgoCraft_version_2._0.BoutonModerne btnLire;
+        private AlgoCraft_version_2._0.BoutonModerne btnAffectation;
+        private AlgoCraft_version_2._0.BoutonModerne btnSi;
+        private AlgoCraft_version_2._0.BoutonModerne btnSi_Sinon;
+        private AlgoCraft_version_2._0.BoutonModerne btnCommentaire;
+        private System.Windows.Forms.Label lblSectionBoucles;
+        private System.Windows.Forms.FlowLayoutPanel flowBoucles;
+        private AlgoCraft_version_2._0.BoutonModerne btnPour;
+        private AlgoCraft_version_2._0.BoutonModerne btnTanque;
+        private AlgoCraft_version_2._0.BoutonModerne btnRepeter;
+        private System.Windows.Forms.Label lblSectionRoutines;
+        private System.Windows.Forms.FlowLayoutPanel flowRoutines;
+        private AlgoCraft_version_2._0.BoutonModerne btnProcedure;
+        private AlgoCraft_version_2._0.BoutonModerne btnFonction;
+        private System.Windows.Forms.Label lblSectionMaths;
+        private System.Windows.Forms.FlowLayoutPanel flowMaths;
+        private AlgoCraft_version_2._0.BoutonModerne btnAbsolu;
+        private AlgoCraft_version_2._0.BoutonModerne btnCaree;
+        private AlgoCraft_version_2._0.BoutonModerne btnPow;
+        private AlgoCraft_version_2._0.BoutonModerne btnMAx;
+        private AlgoCraft_version_2._0.BoutonModerne btnMin;
+        private AlgoCraft_version_2._0.BoutonModerne btnCos;
+        private AlgoCraft_version_2._0.BoutonModerne btnSin;
+        private AlgoCraft_version_2._0.BoutonModerne btnTan;
+        private System.Windows.Forms.Panel pnlPalette;
+        private AlgoCraft_version_2._0.EnTetePanneau enTeteInsertion;
+        private AlgoCraft_version_2._0.EnTetePanneau enTeteExplorateur;
+        private System.Windows.Forms.ListBox lstFichiers;
+        private AlgoCraft_version_2._0.PanneauBordure pnlLateral;
+        private System.Windows.Forms.Panel separateurLateral;
+        private AlgoCraft_version_2._0.EditeurCode editeur;
+        private AlgoCraft_version_2._0.BarreRecherche barreRecherche;
+        private AlgoCraft_version_2._0.BarreOnglets ongletsFichiers;
+        private System.Windows.Forms.Panel pnlEditeur;
+        private AlgoCraft_version_2._0.PanneauTraduction panneauTraduction;
+        private AlgoCraft_version_2._0.ConsoleExecution consoleExecution;
+        private AlgoCraft_version_2._0.PanneauProblemes panneauProblemes;
+        private AlgoCraft_version_2._0.BarreOnglets ongletsBas;
+        private System.Windows.Forms.Panel pnlBas;
+        private System.Windows.Forms.SplitContainer splitEditeur;
+        private System.Windows.Forms.SplitContainer splitVertical;
+        private System.Windows.Forms.SplitContainer splitPrincipal;
+        private System.Windows.Forms.ToolTip bulles;
     }
 }
-

@@ -101,7 +101,7 @@
 			this.MaximizeBox = false;
 			this.Name = "FormCodeTraduit";
 			this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-			this.Text = "Code Traduit - AlgoTeach";
+			this.Text = "Code Traduit - AlgoCraft";
 			this.panelBoutons.ResumeLayout(false);
 			this.ResumeLayout(false);
 

@@ -1,0 +1,11 @@
+carrés : 1 4 9 16 (4 éléments)
+total : 30, toujours 4 éléments
+après insertion et suppression : 100 10 9 16
+position de 16 : 3, position de 5 : -1
+copie vidée : Vrai, originale : 4
+sommet : c
+inversé : cba
+en tête : tâche 1
+tâche 1 : 5 min
+tâche 2 : 10 min
+tâche 3 : 15 min

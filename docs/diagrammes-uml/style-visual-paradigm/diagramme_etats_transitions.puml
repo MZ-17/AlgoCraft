@@ -1,0 +1,36 @@
+@startuml
+!include vp.iuml
+hide empty description
+state "Édition" as Edition : entry / analyser pendant la frappe
+state "Analyse" as Analyse : do / analyses lexicale, syntaxique,\nsémantique
+state "Erreurs signalées" as Erreurs : entry / souligner les erreurs,\nremplir « Problèmes »
+state "En exécution" as Exec {
+  state "Calcul" as Calcul : do / exécuter l'instruction courante
+  state "Attente de saisie" as Saisie : entry / afficher la ligne de saisie
+  state "En pause" as Pause : entry / surligner la ligne,\nafficher les variables
+  [*] --> Calcul
+  Calcul --> Saisie : instruction Lire
+  Saisie --> Calcul : Entrée [valeur valide]
+  Saisie --> Saisie : Entrée [valeur invalide] / message en rouge
+  Calcul --> Pause : AvantInstruction [mode pas-à-pas]
+  Pause --> Calcul : Suivant / EtapeSuivante()
+  Pause --> Calcul : Continuer / ContinuerSansPause()
+}
+state "Terminée" as Fin : entry / afficher le bilan et la durée
+state "Interrompue" as Stop : entry / afficher « Exécution arrêtée »
+state "Erreur d'exécution" as ErrExec : entry / afficher le message,\nsurligner la ligne
+
+[*] --> Edition : ouverture d'un fichier
+Edition --> Analyse : Exécuter (F5) ou Pas-à-pas (F10)
+Analyse --> Erreurs : [Reussi = faux]
+Analyse --> Exec : [Reussi = vrai] / créer MoteurExecution
+Erreurs --> Edition : modification du code
+Exec --> Fin : fin du programme
+Exec --> Stop : Arrêter (Maj+F5)\nou [durée max dépassée]
+Saisie --> Stop : Échap
+Exec --> ErrExec : ErreurExecution\n(division par zéro, indice hors limites…)
+Fin --> Edition
+Stop --> Edition
+ErrExec --> Edition
+Edition --> [*] : fermeture de l'onglet
+@enduml

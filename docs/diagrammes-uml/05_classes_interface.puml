@@ -1,0 +1,107 @@
+@startuml
+!include skin_cls.iuml
+left to right direction
+hide empty members
+package "algocraft (WinForms .NET 8)" {
+class MainForm {
+  + CurrentProjectPath : string
+  + ChargerFichier(chemin : string)
+  + OpenFile(chemin : string)
+  + AjouterFichierProjet(chemin : string)
+  - Executer()
+  - ArreterExecution()
+  - AnalyserEnDirect() : ResultatAnalyse
+  - TraduireEtAfficher(langage : string)
+}
+class EditeurCode {
+  + Anglais : bool
+  + TaillePolice : float
+  + AppliquerTheme(t : Theme)
+  + AfficherDiagnostics(d : IEnumerable<Diagnostic>)
+  + MarquerLigneExecution(ligne : int)
+  + Reindenter()
+}
+class ConsoleExecution {
+  + SaisieEnCours : bool
+  + Ecrire(texte : string, genre : Genre)
+  + DemanderSaisie(invite : string, annulation) : string
+  + Clear()
+}
+class PanneauProblemes {
+  + NbErreurs : int
+  + NbAvertissements : int
+  + ProblemeActive : event
+}
+class PanneauTraduction {
+  + Langage : string
+  + CodeTraduit : string
+  + Traduire(pseudoCode : string)
+  + Copier()
+}
+class Interpreteur <<façade>> {
+  + LecteurEntree : Func<string,string>
+  + DureeMaxSecondes : double
+  + DerniersDiagnostics : List<Diagnostic>
+  + Executer(code : string)
+  + ActiverModePasAPas(actif : bool)
+  + EtapeSuivante()
+  + TraduireVersAnglais(code : string) : string
+}
+class FormPasAPas
+class FormAlgorigramme {
+  + ExporterPng()
+  + ExporterSvg()
+}
+class FormVisualisationTableaux
+class FormPartage
+class FormNouveauProjet
+class FormCodeTraduit
+class ThemeManager {
+  + {static} Courant : Theme
+  + {static} AppliquerTheme(theme : Theme)
+  + {static} Appliquer(racine : Control)
+}
+class Preferences {
+  + Theme : string
+  + Langue : string
+  + FichiersRecents : List<string>
+  + DureeMaxExecution : double
+}
+class ServiceExport <<static>> {
+  + {static} ExporterPdf(code, console, chemin)
+  + {static} GenererLatex(code, console) : string
+  + {static} GenererHtml(code, console) : string
+  + {static} GenererTexte(code, anglais) : string
+}
+class Journal <<static>> {
+  + {static} Info(message : string)
+  + {static} Erreur(contexte : string, ex : Exception)
+  + {static} Signaler(fenetre, action, ex)
+}
+}
+package "AlgoCraft.Core" as Core {
+class Compilateur <<static>>
+class MoteurExecution
+class Traducteur <<static>>
+}
+MainForm "1" *-- "1" EditeurCode
+MainForm "1" *-- "1" ConsoleExecution
+MainForm "1" *-- "1" PanneauProblemes
+MainForm "1" *-- "1" PanneauTraduction
+MainForm "1" --> "1" Interpreteur
+MainForm ..> FormPasAPas : ouvre
+MainForm ..> FormAlgorigramme : ouvre
+MainForm ..> FormVisualisationTableaux : ouvre
+MainForm ..> FormPartage : ouvre
+MainForm ..> FormNouveauProjet : ouvre
+PanneauTraduction ..> FormCodeTraduit : ouvre
+MainForm --> Preferences
+MainForm --> ThemeManager
+MainForm ..> ServiceExport
+MainForm ..> Journal
+FormPasAPas --> Interpreteur
+Interpreteur ..> Compilateur
+Interpreteur ..> MoteurExecution : <<create>>
+PanneauTraduction ..> Traducteur
+MainForm ..> Compilateur : analyse à la frappe
+@enduml

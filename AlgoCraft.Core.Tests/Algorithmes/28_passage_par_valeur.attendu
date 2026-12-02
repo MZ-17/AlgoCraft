@@ -1,0 +1,12 @@
+  dans DoublerCopie : n = 10
+par valeur : v = 5
+par référence : v = 10
+sorties : somme = 7, produit = 12
+  dans ViderCopie : t[0] = 0
+tableau par valeur : 1 2 3 4
+somme = 10, tableau intact : 1 2 3 4
+après échange : 4 2 3 1
+tableau par référence : 0 0 0 0
+structure par valeur : x = 1
+structure par référence : x = 101
+5! = 120 et k vaut toujours 5

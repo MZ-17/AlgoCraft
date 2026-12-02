@@ -1,0 +1,74 @@
+@startuml
+!include skin_cls.iuml
+hide empty members
+abstract class Noeud {
+  + Position : Position
+}
+abstract class Instruction
+abstract class Expression {
+  + Type : TypeAlgo
+}
+Instruction -up-|> Noeud
+Expression -up-|> Noeud
+class Bloc
+class Affectation
+class Ecriture
+class Lecture
+class Si
+class BrancheSi {
+  + Condition : Expression
+}
+class Pour {
+  + SensImplicite : int
+}
+class TantQue
+class Repeter
+class Retour
+class AppelInstruction
+Bloc -up-|> Instruction
+Affectation -up-|> Instruction
+Ecriture -up-|> Instruction
+Lecture -up-|> Instruction
+Si -up-|> Instruction
+Pour -up-|> Instruction
+TantQue -up-|> Instruction
+Repeter -up-|> Instruction
+Retour -up-|> Instruction
+AppelInstruction -up-|> Instruction
+Bloc "1" o-- "*" Instruction : instructions
+Si "1" *-- "1..*" BrancheSi : branches
+Si "1" *-- "0..1" Bloc : sinon
+BrancheSi "1" *-- "1" Bloc
+Pour "1" *-- "1" Bloc : corps
+class Litteral {
+  + Valeur : object
+  + Texte : string
+}
+class VariableExpr {
+  + Nom : string
+}
+class IndexExpr
+class ChampExpr {
+  + Champ : string
+  + IndexChamp : int
+}
+class AppelExpr {
+  + Nom : string
+}
+class UnaireExpr {
+  + Operateur : string
+}
+class BinaireExpr {
+  + Operateur : string
+}
+Litteral -up-|> Expression
+VariableExpr -up-|> Expression
+IndexExpr -up-|> Expression
+ChampExpr -up-|> Expression
+AppelExpr -up-|> Expression
+UnaireExpr -up-|> Expression
+BinaireExpr -up-|> Expression
+BinaireExpr "1" o-- "2" Expression : gauche, droite
+AppelExpr "1" o-- "*" Expression : arguments
+AppelInstruction "1" *-- "1" AppelExpr
+@enduml
