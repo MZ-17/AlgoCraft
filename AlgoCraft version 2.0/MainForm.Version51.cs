@@ -36,7 +36,7 @@ namespace AlgoCraft_version_2._0
         private Splitter _separateurEditeurs;
         private BoutonIcone _btnExecEditeur, _btnPasEditeur, _btnArretEditeur, _btnScinder, _btnAgrandirBas;
         private ToolStripMenuItem _menuBarreOutils, _menuFilAriane, _menuScinder, _menuZen, _menuParametres, _menuChoisirTheme,
-                                  _menuThemeAcClair, _menuThemeAcSombre, _menuOuvrirDossier;
+                                  _menuThemeAcClair, _menuThemeAcSombre, _menuOuvrirDossier, _menuEnseignant, _menuEditeurExercice, _menuTableauBord;
         private Label _aideConsole;
         private int _derniereLigneAriane = -1;
         private string _dernierFichierAriane;
@@ -86,6 +86,7 @@ namespace AlgoCraft_version_2._0
             _barreActivite.Ajouter("recherche", Icones.Rechercher);
             _barreActivite.Ajouter("insertion", Icones.Insertion);
             _barreActivite.Ajouter("exercices", Icones.Exercice, estVue: false);
+            _barreActivite.Ajouter("enseignant", Icones.Personnes, estVue: false);
             _barreActivite.Ajouter("theme", Icones.Palette, enBas: true, estVue: false);
             _barreActivite.Ajouter("parametres", Icones.Parametres, enBas: true, estVue: false);
             _barreActivite.ElementClique += el =>
@@ -93,6 +94,7 @@ namespace AlgoCraft_version_2._0
                 switch (el.Cle)
                 {
                     case "exercices": OuvrirExercice(null); return;
+                    case "enseignant": MenuEnseignant(el); return;
                     case "parametres": OuvrirParametres(); return;
                     case "theme": ChoisirTheme(); return;
                 }
@@ -635,6 +637,13 @@ namespace AlgoCraft_version_2._0
             // Fichier › Ouvrir un dossier…, Paramètres
             _menuOuvrirDossier = Item("ouvrirDossierToolStripMenuItem", Icones.Dossier, null, (s, e) => ChoisirDossier());
             Inserer(fichierToolStripMenuItem, fichiersRecentsToolStripMenuItem, _menuOuvrirDossier);
+            // Fichier › Enseignant : éditeur d'exercices et tableau de bord de la classe
+            _menuEnseignant = new ToolStripMenuItem { Name = "enseignantToolStripMenuItem", Tag = Icones.Personnes };
+            _menuEditeurExercice = Item("editeurExerciceToolStripMenuItem", Icones.Exercice, null, (s, e) => OuvrirEditeurExercice());
+            _menuTableauBord = Item("tableauBordToolStripMenuItem", Icones.Tableaux, null, (s, e) => OuvrirTableauDeBord());
+            _menuEnseignant.DropDownItems.Add(_menuEditeurExercice);
+            _menuEnseignant.DropDownItems.Add(_menuTableauBord);
+            Inserer(fichierToolStripMenuItem, _menuExercices, _menuEnseignant);
             _menuParametres = Item("parametresToolStripMenuItem", Icones.Parametres, "Ctrl+,", (s, e) => OuvrirParametres());
             Inserer(fichierToolStripMenuItem, _menuExercices, new ToolStripSeparator(), _menuParametres);
 
@@ -688,6 +697,34 @@ namespace AlgoCraft_version_2._0
             using var f = new FenetreParametres(liste.Where(p => p != null).ToList());
             f.ShowDialog(this);
             _prefs.Enregistrer();
+        }
+
+        // ── Version 5.1 : espace enseignant ────────────────────────────────
+        private void MenuEnseignant(BarreActivite.Element el)
+        {
+            var menu = new ContextMenuStrip();
+            menu.Items.Add(Libelles.Tr("Créer ou modifier un exercice…", "Create or edit an exercise…"), Icones.Image(Icones.Exercice, ThemeManager.Courant.Texte, 16), (s, e) => OuvrirEditeurExercice());
+            menu.Items.Add(Libelles.Tr("Tableau de bord de la classe…", "Class dashboard…"), Icones.Image(Icones.Tableaux, ThemeManager.Courant.Texte, 16), (s, e) => OuvrirTableauDeBord());
+            ThemeManager.Appliquer(menu);
+            menu.Closed += (s, e) => BeginInvoke(new Action(menu.Dispose));
+            menu.Show(_barreActivite, new Point(_barreActivite.Width, el.Zone.Y));
+        }
+
+        private void OuvrirEditeurExercice(string chemin = null)
+        {
+            try
+            {
+                var f = new FenetreEditeurExercice(_prefs, chemin);
+                f.EssaiDemande += c => OuvrirExercice(c);
+                f.Show(this);
+            }
+            catch (Exception ex) { Journal.Signaler(this, Libelles.Tr("Éditeur d'exercice", "Exercise editor"), ex); }
+        }
+
+        private void OuvrirTableauDeBord()
+        {
+            try { new FenetreTableauDeBord(_prefs).Show(this); }
+            catch (Exception ex) { Journal.Signaler(this, Libelles.Tr("Tableau de bord", "Dashboard"), ex); }
         }
 
         // ── Mode Zen : l'éditeur seul, centré ─────────────────────────────
@@ -794,7 +831,7 @@ namespace AlgoCraft_version_2._0
                 _menuThemeAcClair.Checked = t == Theme.AlgoCraftClair;
                 _menuThemeAcSombre.Checked = t == Theme.AlgoCraftSombre;
             }
-            foreach (var item in new[] { _menuChoisirTheme, _menuScinder, _menuZen, _menuOuvrirDossier, _menuParametres })
+            foreach (var item in new[] { _menuChoisirTheme, _menuScinder, _menuZen, _menuOuvrirDossier, _menuParametres, _menuEnseignant, _menuEditeurExercice, _menuTableauBord })
                 if (item?.Tag is string g) item.Image = Icones.ImageEchelle(g, t.Texte, 16, DeviceDpi);
         }
 
@@ -808,6 +845,7 @@ namespace AlgoCraft_version_2._0
                         "recherche" => Libelles.Tr("Rechercher dans les fichiers", "Search in files"),
                         "insertion" => Libelles.Tr("Insertion rapide", "Quick insert"),
                         "exercices" => Libelles.Tr("Exercices corrigés", "Auto-graded exercises"),
+                        "enseignant" => Libelles.Tr("Espace enseignant : créer un exercice, tableau de bord de la classe", "Teacher space: create an exercise, class dashboard"),
                         "theme" => Libelles.Tr("Choisir le thème", "Choose the theme"),
                         "parametres" => Libelles.Tr("Paramètres (Ctrl+,)", "Settings (Ctrl+,)"),
                         _ => el.InfoBulle
@@ -839,6 +877,9 @@ namespace AlgoCraft_version_2._0
             _menuZen.Text = Libelles.Tr("Mode Zen", "Zen mode");
             _menuOuvrirDossier.Text = Libelles.Tr("Ouvrir un dossier…", "Open folder…");
             _menuParametres.Text = Libelles.Tr("Paramètres…", "Settings…");
+            _menuEnseignant.Text = Libelles.Tr("Enseignant", "Teacher");
+            _menuEditeurExercice.Text = Libelles.Tr("Créer ou modifier un exercice…", "Create or edit an exercise…");
+            _menuTableauBord.Text = Libelles.Tr("Tableau de bord de la classe…", "Class dashboard…");
             ChargerArbre();
         }
     }

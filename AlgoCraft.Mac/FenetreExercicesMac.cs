@@ -32,10 +32,12 @@ namespace AlgoCraft.Mac
         private readonly StackPanel _indices = new StackPanel { Spacing = 4 };
         private readonly StackPanel _resultats = new StackPanel { Spacing = 4 };
         private readonly TextBlock _note = new TextBlock { FontSize = 18, FontWeight = FontWeight.SemiBold };
-        private readonly Button _btnIndice = new Button(), _btnCorriger = new Button(), _btnModele = new Button(), _btnRapport = new Button();
+        private readonly Button _btnIndice = new Button(), _btnCorriger = new Button(), _btnModele = new Button(), _btnRapport = new Button(), _btnRendre = new Button();
         private Exercice _courant;
         private int _indicesMontres;
         private ResultatCorrection _derniere;
+        private string _derniereCode;
+        private static string _nomEleve = "", _classeEleve = "";
         private string T(string fr, string en) => _anglais ? en : fr;
 
         public FenetreExercicesMac(bool anglais, Palette p, Func<(string, string)> codeCourant, Action<string, string> ouvrirModele)
@@ -64,12 +66,14 @@ namespace AlgoCraft.Mac
             _btnCorriger.Content = T("Corriger mon code  (F5)", "Check my code  (F5)");
             _btnCorriger.Classes.Add("accent");
             _btnRapport.Content = T("Compte rendu…", "Report…");
+            _btnRendre.Content = T("Rendre le travail…", "Hand in…");
+            _btnRendre.Click += async (s, e) => await Rendre();
             _btnModele.Click += (s, e) => { if (_courant != null) _ouvrirModele(_courant.Titre, _courant.Modele); };
             _btnIndice.Click += (s, e) => MontrerIndice();
             _btnCorriger.Click += async (s, e) => await Corriger();
             _btnRapport.Click += async (s, e) => await ExporterRapport();
             var boutons = new WrapPanel { Orientation = Orientation.Horizontal };
-            foreach (var b in new[] { _btnModele, _btnIndice, _btnCorriger, _btnRapport }) { b.Margin = new Thickness(0, 0, 8, 8); boutons.Children.Add(b); }
+            foreach (var b in new[] { _btnModele, _btnIndice, _btnCorriger, _btnRapport, _btnRendre }) { b.Margin = new Thickness(0, 0, 8, 8); boutons.Children.Add(b); }
 
             _exigences.Foreground = Palette.B(p.TexteSecondaire);
             var droite = new StackPanel { Spacing = 14, Margin = new Thickness(26, 20, 26, 26) };
@@ -159,6 +163,7 @@ namespace AlgoCraft.Mac
             bool present = ex != null;
             foreach (var b in new[] { _btnModele, _btnIndice, _btnCorriger, _btnRapport }) b.IsEnabled = present;
             _btnRapport.IsEnabled = false;
+            _btnRendre.IsEnabled = false;
             if (!present)
             {
                 _titre.Text = T("Aucun exercice", "No exercise");
@@ -209,7 +214,9 @@ namespace AlgoCraft.Mac
             _btnCorriger.IsEnabled = true;
             if (ex != _courant) return;
             _derniere = r;
+            _derniereCode = code;
             _btnRapport.IsEnabled = true;
+            _btnRendre.IsEnabled = r.Erreurs.Count == 0;
 
             Control Ligne(string texte, bool ok, string detail = null)
             {
@@ -240,6 +247,37 @@ namespace AlgoCraft.Mac
                 _resultats.Children.Add(Ligne(T("Exigence : ", "Requirement: ") + NomExigence(e.Nom, _anglais), e.Respectee, e.Respectee ? null : e.Explication));
             _note.Text = T($"Note : {r.Note:0.#} / 20   ({r.TestsReussis}/{r.Tests.Count} tests réussis)", $"Mark: {r.Note:0.#} / 20   ({r.TestsReussis}/{r.Tests.Count} tests passed)");
             _note.Foreground = Palette.B(r.Note >= 10 ? _p.Succes : _p.Erreur);
+        }
+
+        /// <summary>Version 5.1 : copie numérique (.agcrendu) pour le tableau de bord du professeur.</summary>
+        private async Task Rendre()
+        {
+            if (_derniere == null || _courant == null) return;
+            var nom = new TextBox { Text = _nomEleve, Watermark = T("Nom et prénom", "Full name") };
+            var classe = new TextBox { Text = _classeEleve, Watermark = T("Classe (facultatif)", "Class (optional)") };
+            bool ok = false;
+            var d = new Window { Title = T("Rendre le travail", "Hand in"), Width = 380, SizeToContent = SizeToContent.Height, CanResize = false, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = Palette.B(_p.Fond) };
+            var valider = new Button { Content = T("Continuer", "Continue"), HorizontalAlignment = HorizontalAlignment.Right };
+            valider.Classes.Add("accent");
+            valider.Click += (s, e) => { ok = !string.IsNullOrWhiteSpace(nom.Text); d.Close(); };
+            var sp = new StackPanel { Margin = new Thickness(20), Spacing = 10 };
+            sp.Children.Add(nom); sp.Children.Add(classe); sp.Children.Add(valider);
+            d.Content = sp;
+            await d.ShowDialog(this);
+            if (!ok) return;
+            _nomEleve = nom.Text.Trim(); _classeEleve = (classe.Text ?? "").Trim();
+            int i = _liste.SelectedIndex;
+            var copie = CopieRendue.Depuis(_derniere, _nomEleve, _classeEleve, _derniereCode, i >= 0 ? _exercices[i].chemin : null, _indicesMontres);
+            var f = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = T("Enregistrer la copie à rendre", "Save the submission"), SuggestedFileName = copie.NomFichier(),
+                FileTypeChoices = new[] { new FilePickerFileType(T("Copie AlgoCraft", "AlgoCraft submission")) { Patterns = new[] { "*.agcrendu" } } }
+            });
+            if (f == null) return;
+            await using var flux = await f.OpenWriteAsync();
+            await using var w = new StreamWriter(flux);
+            await w.WriteAsync(copie.EnJson());
+            await Dialogues.Demander(this, "AlgoCraft", T("Copie enregistrée : envoyez ce fichier .agcrendu à votre professeur.", "Submission saved: send this .agcrendu file to your teacher."), "OK");
         }
 
         private async Task ExporterRapport()

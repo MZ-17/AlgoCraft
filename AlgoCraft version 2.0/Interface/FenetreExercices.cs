@@ -27,7 +27,7 @@ namespace AlgoCraft_version_2._0
         private readonly Label _exigences = new Label();
         private readonly Panel _indices = new Panel();
         private readonly Button _btnModele = new Button(), _btnIndice = new Button(), _btnCorriger = new Button(),
-                                _btnPdf = new Button(), _btnOuvrir = new Button();
+                                _btnPdf = new Button(), _btnOuvrir = new Button(), _btnRendre = new Button();
         private readonly ListView _resultats = new ListView();
         private readonly Label _note = new Label();
 
@@ -89,7 +89,10 @@ namespace AlgoCraft_version_2._0
             Bouton(_btnPdf, T("Compte rendu PDF…", "PDF report…"), (s, e) => ExporterPdf());
             _btnCorriger.Font = new Font("Segoe UI Semibold", 9.5f);
             _btnPdf.Enabled = false;
-            actions.Controls.AddRange(new Control[] { _btnCorriger, _btnIndice, _btnModele, _btnPdf });
+            // Version 5.1 : copie numérique (.agcrendu) pour le tableau de bord du professeur
+            Bouton(_btnRendre, T("Rendre le travail…", "Hand in…"), (s, e) => Rendre());
+            _btnRendre.Enabled = false;
+            actions.Controls.AddRange(new Control[] { _btnCorriger, _btnIndice, _btnModele, _btnPdf, _btnRendre });
 
             var haut = new Panel { Dock = DockStyle.Fill, Padding = new Padding(12, 8, 12, 4) };
             haut.Controls.Add(_enonce);
@@ -165,7 +168,7 @@ namespace AlgoCraft_version_2._0
             _courant = ex;
             _indicesMontres = 0;
             _derniere = null;
-            _btnPdf.Enabled = false;
+            _btnPdf.Enabled = false; _btnRendre.Enabled = false;
             _titre.Text = ex.Titre;
             _enonce.Text = ex.Enonce + (ex.Problemes.Count > 0
                 ? "\n\n⚠ " + T("Problèmes dans le fichier de l'exercice :", "Problems in the exercise file:") + "\n" + string.Join("\n", ex.Problemes)
@@ -274,6 +277,37 @@ namespace AlgoCraft_version_2._0
             _note.ForeColor = r.Note >= 20 ? t.Succes : r.Note >= 10 ? t.Avertissement : t.Erreur;
             if (r.Note >= 20) _note.Text += "   🎉";
             _btnPdf.Enabled = true;
+            _btnRendre.Enabled = r.Erreurs.Count == 0;
+        }
+
+        // ── Version 5.1 : rendre le travail (copie .agcrendu pour le professeur) ──────
+        private void Rendre()
+        {
+            if (_derniere == null || _courant == null) return;
+            string nom = FenetreSaisie.Demander(this, T("Rendre le travail", "Hand in"), T("Votre nom et prénom :", "Your full name:"), _prefs.NomEleve ?? "");
+            if (string.IsNullOrWhiteSpace(nom)) return;
+            string classe = FenetreSaisie.Demander(this, T("Rendre le travail", "Hand in"), T("Votre classe (facultatif) :", "Your class (optional):"), _prefs.ClasseEleve ?? "");
+            if (classe == null) return;
+            _prefs.NomEleve = nom.Trim();
+            _prefs.ClasseEleve = classe.Trim();
+            string chemin = _liste.SelectedIndex >= 0 ? _exercices[_liste.SelectedIndex].chemin : null;
+            var copie = CopieRendue.Depuis(_derniere, _prefs.NomEleve, _prefs.ClasseEleve, _dernierCode, chemin, _indicesMontres);
+            string dossier = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "AlgoCraft", "Copies");
+            try { Directory.CreateDirectory(dossier); } catch (Exception) { dossier = null; }
+            using var sfd = new SaveFileDialog
+            {
+                Filter = T("Copie AlgoCraft (*.agcrendu)|*.agcrendu", "AlgoCraft submission (*.agcrendu)|*.agcrendu"), DefaultExt = "agcrendu", AddExtension = true,
+                FileName = copie.NomFichier(), InitialDirectory = dossier ?? "", Title = T("Enregistrer la copie à rendre", "Save the submission")
+            };
+            if (sfd.ShowDialog(this) != DialogResult.OK) return;
+            try
+            {
+                copie.Enregistrer(sfd.FileName);
+                _prefs.Enregistrer();
+                Notification.Afficher(this, T("Copie enregistrée : envoyez ce fichier .agcrendu à votre professeur (ENT, e-mail, clé USB).",
+                                              "Submission saved: send this .agcrendu file to your teacher (learning platform, e-mail, USB stick)."), Notification.Genre.Succes);
+            }
+            catch (Exception ex) { Journal.Signaler(this, T("Rendre le travail", "Hand in"), ex); }
         }
 
         // ── Compte rendu PDF ─────────────────────────────────────────────────

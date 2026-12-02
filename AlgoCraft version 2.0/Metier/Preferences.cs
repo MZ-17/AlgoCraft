@@ -58,6 +58,10 @@ namespace AlgoCraft_version_2._0
         public bool MinimapVisible { get; set; } = true;
         /// <summary>Version 5 : nom de l'élève inscrit sur le compte rendu PDF des exercices.</summary>
         public string NomEleve { get; set; }
+        /// <summary>Version 5.1 : classe de l'élève (copies rendues) et dossiers récents du professeur.</summary>
+        public string ClasseEleve { get; set; }
+        public string DossierCopies { get; set; }
+        public string DossierExercicesProf { get; set; }
 
         /// <summary>Version 5.1 : sections repliées de la barre latérale (comme l'explorateur de VS Code).</summary>
         public bool ProjetReplie { get; set; }

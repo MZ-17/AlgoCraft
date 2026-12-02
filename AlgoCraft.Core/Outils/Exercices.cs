@@ -259,6 +259,18 @@ namespace AlgoCraft.Core.Outils
             return res;
         }
 
+        /// <summary>
+        /// Version 5.1 (enseignant) : exécute un algorithme avec des saisies données, dans les mêmes conditions que la
+        /// correction (délai, hasard fixe). Sert à calculer les sorties attendues à partir d'une solution de référence.
+        /// </summary>
+        public static (string sortie, string erreur) Executer(string code, string[] entrees, string cheminFichier = null)
+        {
+            var analyse = Compilateur.Analyser(code, cheminFichier);
+            if (!analyse.Reussi) return ("", analyse.Erreurs.First().ToString());
+            var (r, _) = Lancer(code, cheminFichier, new TestExercice { Entrees = entrees ?? Array.Empty<string>() });
+            return (r.Obtenu ?? "", r.Erreur);
+        }
+
         private static (ResultatTest, bool recursif) Lancer(string code, string cheminFichier, TestExercice t)
         {
             // Chaque test part d'un programme neuf (aucun état partagé entre les tests)
