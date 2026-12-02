@@ -25,7 +25,7 @@ namespace AlgoCraft_version_2._0
             StartPosition = FormStartPosition.CenterParent;
             AutoScaleMode = AutoScaleMode.Dpi;
             Font = new Font("Segoe UI", 9.5f);
-            ClientSize = new Size(640, 470);
+            ClientSize = new Size(640, 450);
             KeyPreview = true;
             Adaptatif.Activer(this);
 
