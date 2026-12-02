@@ -6,7 +6,7 @@
 ;         → publie l'application dans  publication\AlgoCraft-5.0\
 ;         → puis lance ce script tout seul si Inno Setup est installé
 ;    2. ou à la main :  iscc algocraft.iss      (version : iscc /DMyAppVersion=5.0.1 algocraft.iss)
-;  Résultat : Setup\Setup_AlgoCraft_5.0.exe
+;  Résultat : Setup\Setup_AlgoCraft.exe (nom fixe : le site et la mise à jour automatique le cherchent sous ce nom)
 ;
 ;  Contenu :
 ;   • application autonome .NET 8 (aucun prérequis), PC 64 bits, Windows 10 ou 11 ;
@@ -68,7 +68,7 @@ UsePreviousTasks=yes
 UsePreviousLanguage=yes
 
 OutputDir={#Racine}\Setup
-OutputBaseFilename=Setup_AlgoCraft_{#MyAppVersion}
+OutputBaseFilename=Setup_AlgoCraft
 SetupIconFile={#Projet}\telechargement.ico
 UninstallDisplayIcon={app}\{#MyAppExe}
 UninstallDisplayName={#MyAppName} {#MyAppVersion}

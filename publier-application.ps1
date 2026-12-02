@@ -49,7 +49,7 @@ if ($iscc) {
     Write-Host "▶ Installateur (Inno Setup)…" -ForegroundColor Cyan
     & $iscc "/DMyAppVersion=$Version" (Join-Path $racine "algocraft.iss")
     if ($LASTEXITCODE -ne 0) { throw "La compilation de l'installateur a échoué (code $LASTEXITCODE)." }
-    Write-Host "✓ Installateur : Setup\Setup_AlgoCraft_$Version.exe" -ForegroundColor Green
+    Write-Host "✓ Installateur : Setup\Setup_AlgoCraft.exe (version $Version)" -ForegroundColor Green
 } else {
     Write-Warning "Inno Setup 6 introuvable : installez-le (https://jrsoftware.org/isinfo.php) puis lancez « iscc algocraft.iss »."
 }
