@@ -33,7 +33,7 @@ namespace AlgoCraft_version_2._0
         {
             ("TIPAM 2 · PROMOTION 2024 – 2026 & CDWFS . PROMOTION 2026 – 2027", new[]
             {
-                "BANGFOFACK BRYAND RAYOL",
+                "BANGFOFACK BRYAND RAYOL|TIPAM · ING1 (Efrei Paris)",
                 "EKO YANNICK LOUIS PHILIPPE",
                 "NGAMKAM KAMGANG LINDSAY",
                 "TAYOUO TALA YAN COLING",
@@ -78,7 +78,7 @@ namespace AlgoCraft_version_2._0
             var pile = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(28, 16) };
             int largeur = ClientSize.Width - 56 - SystemInformation.VerticalScrollBarWidth;
 
-            pile.Controls.Add(new Label { Text = Libelles.Tr(Description, DescriptionEn), Width = largeur, AutoSize = false, Height = 60, Font = new Font("Segoe UI", 10f), Margin = new Padding(0, 0, 0, 10) });
+            pile.Controls.Add(new Label { Text = Libelles.Tr(Description, DescriptionEn), AutoSize = true, MaximumSize = new Size(largeur, 0), Font = new Font("Segoe UI", 10f), Margin = new Padding(0, 0, 0, 10) });
 
             pile.Controls.Add(Titre(L("ENSEIGNANT RESPONSABLE", "SUPERVISING TEACHER")));
             pile.Controls.Add(new CarteNom(Enseignant, true) { Width = largeur, Margin = new Padding(0, 4, 0, 14) });
@@ -86,11 +86,12 @@ namespace AlgoCraft_version_2._0
             foreach (var (titre, noms) in Equipes)
             {
                 pile.Controls.Add(Titre(titre));
-                var grille = new TableLayoutPanel { ColumnCount = 2, Width = largeur, AutoSize = true, Margin = new Padding(0, 4, 0, 14) };
-                grille.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-                grille.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+                // Cartes de largeur fixe sur deux colonnes. (Avant : TableLayoutPanel en AutoSize avec des cartes
+                // Dock = Fill, dont la largeur retombait à zéro : les noms n'apparaissaient pas.)
+                var grille = new FlowLayoutPanel { Width = largeur, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, MaximumSize = new Size(largeur, 0), WrapContents = true, Margin = new Padding(0, 4, 0, 14), Padding = Padding.Empty };
+                int lc = (largeur - 10) / 2;
                 for (int i = 0; i < noms.Length; i++)
-                    grille.Controls.Add(new CarteNom(noms[i], false) { Dock = DockStyle.Fill, Margin = new Padding(i % 2 == 0 ? 0 : 5, 0, i % 2 == 0 ? 5 : 0, 8) }, i % 2, i / 2);
+                    grille.Controls.Add(new CarteNom(noms[i], false) { Width = lc, Margin = new Padding(0, 0, i % 2 == 0 ? 10 : 0, 8) });
                 pile.Controls.Add(grille);
             }
 
@@ -130,7 +131,7 @@ namespace AlgoCraft_version_2._0
 
         private static Label Titre(string texte) => new Label
         {
-            Text = texte, AutoSize = true, Font = new Font("Segoe UI Semibold", 8.5f), Tag = "secondaire", Margin = new Padding(0, 4, 0, 2)
+            Text = texte, AutoSize = true, UseMnemonic = false, Font = new Font("Segoe UI Semibold", 8.5f), Tag = "secondaire", Margin = new Padding(0, 4, 0, 2)
         };
 
         /// <summary>Bandeau supérieur : dégradé d'accent, logo, nom, slogan et version.</summary>
@@ -185,9 +186,13 @@ namespace AlgoCraft_version_2._0
         private sealed class CarteNom : Control
         {
             private readonly bool _principal;
+            private readonly string _detail;
+            /// <param name="nom">Nom, éventuellement suivi de « |filière » (affichée en petit sous le nom).</param>
             public CarteNom(string nom, bool principal)
             {
-                Text = nom; _principal = principal; Height = principal ? 52 : 44; Tag = "theme:ignorer";
+                var parties = nom.Split('|');
+                Text = parties[0]; _detail = parties.Length > 1 ? parties[1] : null;
+                _principal = principal; Height = principal ? 52 : _detail != null ? 52 : 44; Tag = "theme:ignorer";
                 SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint | ControlStyles.SupportsTransparentBackColor, true);
             }
 
@@ -209,9 +214,18 @@ namespace AlgoCraft_version_2._0
                 using (var b = new SolidBrush(c)) g.FillEllipse(b, rc);
                 using (var f = new Font("Segoe UI Semibold", _principal ? 11f : 9f))
                     TextRenderer.DrawText(g, Initiales(Text), f, rc, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                var zone = new Rectangle(rc.Right + 10, 0, Width - rc.Right - 14, Height);
+                if (_detail != null)
+                {
+                    int m = Height / 2;
+                    using (var f = new Font("Segoe UI Semibold", 9f))
+                        TextRenderer.DrawText(g, Text, f, new Rectangle(zone.X, 0, zone.Width, m + 2), t.Texte, TextFormatFlags.Bottom | TextFormatFlags.EndEllipsis);
+                    using (var f = new Font("Segoe UI", 8f))
+                        TextRenderer.DrawText(g, _detail, f, new Rectangle(zone.X, m + 1, zone.Width, Height - m - 1), t.TexteSecondaire, TextFormatFlags.Top | TextFormatFlags.EndEllipsis);
+                    return;
+                }
                 using (var f = new Font("Segoe UI Semibold", _principal ? 10.5f : 9f))
-                    TextRenderer.DrawText(g, Text, f, new Rectangle(rc.Right + 10, 0, Width - rc.Right - 14, Height), t.Texte,
-                        TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                    TextRenderer.DrawText(g, Text, f, zone, t.Texte, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
             }
 
             private static string Initiales(string nom)
