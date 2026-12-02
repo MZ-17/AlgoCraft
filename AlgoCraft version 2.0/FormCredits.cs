@@ -72,7 +72,7 @@ namespace AlgoCraft_version_2._0
             KeyPreview = true;
             try { IconManager.SetFormIcon(this); } catch { }
 
-            var bandeau = new Bandeau { Dock = DockStyle.Top, Height = 150 };
+            var bandeau = new Bandeau { Dock = DockStyle.Top, Height = 128 };
 
             var contenu = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(28, 18, 28, 10) };
             var pile = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(28, 16) };
@@ -143,41 +143,37 @@ namespace AlgoCraft_version_2._0
                 Tag = "theme:ignorer";
             }
 
+            private static readonly Image Logo = ChargerLogo();
+            private static Image ChargerLogo() { try { return Properties.Resources.AlgoCraft_rounded; } catch { return null; } }
+
+            // Version 5.1 : bandeau sobre, aux couleurs du thème (fond de barre, filet d'accent, vrai logo),
+            // au lieu du dégradé d'accent qui jurait avec les thèmes beige et noir.
             protected override void OnPaint(PaintEventArgs e)
             {
                 var t = ThemeManager.Courant;
                 var g = e.Graphics;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
-                g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-                var fonce = Color.FromArgb(Math.Max(0, t.Accent.R - 60), Math.Max(0, t.Accent.G - 60), Math.Max(0, t.Accent.B - 40));
-                using (var b = new LinearGradientBrush(ClientRectangle, t.Accent, fonce, 25f)) g.FillRectangle(b, ClientRectangle);
-                // motifs discrets
-                using (var p = new Pen(Color.FromArgb(28, 255, 255, 255), 1.4f))
-                    for (int i = 0; i < 6; i++) g.DrawEllipse(p, Width - 170 + i * 14, -60 + i * 10, 220 - i * 20, 220 - i * 20);
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.Clear(t.FondBarre);
+                using (var p = new Pen(t.Bordure)) g.DrawLine(p, 0, Height - 1, Width, Height - 1);
+                using (var b = new SolidBrush(t.Accent)) g.FillRectangle(b, 0, 0, Width, 3);
 
-                // logo : carré arrondi blanc avec « A » et chevrons de code
-                var r = new Rectangle(30, 34, 82, 82);
-                using (var chemin = Arrondi(r, 18))
-                {
-                    using (var ombre = new SolidBrush(Color.FromArgb(50, 0, 0, 0))) { g.TranslateTransform(0, 3); g.FillPath(ombre, chemin); g.ResetTransform(); }
-                    using var b = new SolidBrush(Color.White);
-                    g.FillPath(b, chemin);
-                }
-                using (var f = new Font("Segoe UI", 34f, FontStyle.Bold, GraphicsUnit.Pixel))
-                    TextRenderer.DrawText(g, "</>", f, r, t.Accent, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                int marge = 28, cote = 76, y = (Height - cote) / 2 + 1;
+                var r = new Rectangle(marge, y, cote, cote);
+                if (Logo != null) g.DrawImage(Logo, r);
 
-                using (var f = new Font("Segoe UI", 26f, FontStyle.Bold))
-                    TextRenderer.DrawText(g, "AlgoCraft", f, new Point(128, 36), Color.White);
-                using (var f = new Font("Segoe UI", 10.5f))
-                    TextRenderer.DrawText(g, L("Éditeur pédagogique de pseudocode algorithmique", "Educational pseudo-code editor"), f, new Point(132, 84), Color.FromArgb(235, 255, 255, 255));
-                // pastille de version
-                string v = "v" + VersionAffichee;
+                int x = r.Right + 20;
+                using (var f = new Font("Georgia", 24f, FontStyle.Bold))
+                    TextRenderer.DrawText(g, "AlgoCraft", f, new Point(x - 4, y - 4), t.Texte, TextFormatFlags.NoPadding);
+                using (var f = new Font("Segoe UI", 10f))
+                    TextRenderer.DrawText(g, L("Éditeur pédagogique de pseudocode algorithmique", "Educational pseudo-code editor"), f, new Point(x, y + 38), t.TexteSecondaire, TextFormatFlags.NoPadding);
+                string v = "Version " + VersionAffichee;
                 using (var f = new Font("Segoe UI Semibold", 8.5f))
                 {
                     var tv = TextRenderer.MeasureText(v, f);
-                    var rv = new Rectangle(134, 110, tv.Width + 14, 22);
-                    using (var chemin = Arrondi(rv, 11)) using (var b = new SolidBrush(Color.FromArgb(55, 255, 255, 255))) g.FillPath(b, chemin);
-                    TextRenderer.DrawText(g, v, f, rv, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                    var rv = new Rectangle(x, y + 64, tv.Width + 12, 20);
+                    using (var chemin = Arrondi(rv, 10)) using (var b = new SolidBrush(t.FondSelection)) g.FillPath(b, chemin);
+                    TextRenderer.DrawText(g, v, f, rv, t.Texte, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                 }
             }
         }
@@ -210,10 +206,9 @@ namespace AlgoCraft_version_2._0
                 }
                 int d = Height - 16;
                 var rc = new Rectangle(10, 8, d, d);
-                Color c = Couleur(Text, t);
-                using (var b = new SolidBrush(c)) g.FillEllipse(b, rc);
-                using (var f = new Font("Segoe UI Semibold", _principal ? 11f : 9f))
-                    TextRenderer.DrawText(g, Initiales(Text), f, rc, Color.White, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                using (var b = new SolidBrush(_principal ? t.Accent : t.FondSelection)) g.FillEllipse(b, rc);
+                using (var f = new Font("Segoe UI Semibold", _principal ? 10f : 8.5f))
+                    TextRenderer.DrawText(g, Initiales(Text), f, rc, _principal ? t.TexteSurAccent : t.Texte, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
                 var zone = new Rectangle(rc.Right + 10, 0, Width - rc.Right - 14, Height);
                 if (_detail != null)
                 {
@@ -230,7 +225,7 @@ namespace AlgoCraft_version_2._0
 
             private static string Initiales(string nom)
             {
-                var mots = nom.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                var mots = Array.FindAll(nom.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries), m => !m.EndsWith("."));   // « M. » ignoré
                 return mots.Length == 0 ? "?" : mots.Length == 1 ? mots[0].Substring(0, Math.Min(2, mots[0].Length)) : $"{mots[0][0]}{mots[mots.Length - 1][0]}";
             }
 
