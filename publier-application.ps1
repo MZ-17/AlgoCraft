@@ -42,6 +42,18 @@ if (Test-Path (Split-Path $site -Parent)) {
     Write-Host "✓ Archive copiée dans site-web\telechargements\" -ForegroundColor Green
 }
 
+# 4. Installateur : compilé automatiquement si Inno Setup 6 est installé
+$iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+          "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($iscc) {
+    Write-Host "▶ Installateur (Inno Setup)…" -ForegroundColor Cyan
+    & $iscc "/DMyAppVersion=$Version" (Join-Path $racine "algocraft.iss")
+    if ($LASTEXITCODE -ne 0) { throw "La compilation de l'installateur a échoué (code $LASTEXITCODE)." }
+    Write-Host "✓ Installateur : Setup\Setup_AlgoCraft_$Version.exe" -ForegroundColor Green
+} else {
+    Write-Warning "Inno Setup 6 introuvable : installez-le (https://jrsoftware.org/isinfo.php) puis lancez « iscc algocraft.iss »."
+}
+
 $taille = "{0:N1} Mo" -f ((Get-Item $archive).Length / 1MB)
 $hash = (Get-FileHash $archive -Algorithm SHA256).Hash
 Write-Host ""

@@ -249,4 +249,6 @@ ModelManifest.xml
 
 # Local generated publish output and machine-specific launch config
 /publish_out/
+/publication/
+/Setup/Setup_AlgoCraft_*.exe
 /.claude/launch.json
