@@ -253,6 +253,10 @@ namespace AlgoCraft.Core.Execution
             Signaler(instr);
             switch (instr)
             {
+                case Affectation a when a.Valeur is TableauExpr valeurs:
+                    RemplirTableau(a, valeurs);
+                    return Suite.Continuer;
+
                 case Affectation a:
                     Affecter(a.Cible, Evaluer(a.Valeur));
                     return Suite.Continuer;
@@ -524,6 +528,31 @@ namespace AlgoCraft.Core.Execution
         {
             if (e is VariableExpr v) return Tableau(v);
             throw new ErreurExecution(e.Position, "Tableau attendu.");
+        }
+
+        /// <summary>« t &lt;- {1, 2, 3} » : toutes les valeurs sont calculées, puis rangées dans le tableau (modifié sur place).</summary>
+        private void RemplirTableau(Affectation a, TableauExpr valeurs)
+        {
+            var type = a.Cible.Type;
+            var cases = valeurs.Cases().Select(c => (c.Indices, Valeur: Valeurs.Copier(Convertir(Evaluer(c.Valeur), type.Element, c.Valeur.Position)))).ToList();
+            var tab = TableauDe(a.Cible);
+            if (type.EstListe)
+            {
+                tab.Vider();
+                foreach (var c in cases) tab.Inserer(tab.Cases.Length, c.Valeur);
+                return;
+            }
+            // Taille connue seulement à l'exécution (tableau[n]) : vérifiée ici
+            var tailles = valeurs.Tailles(type.NbDimensions);
+            for (int d = 0; d < tailles.Length; d++)
+                if (tailles[d] != tab.Tailles[d])
+                    throw new ErreurExecution(valeurs.Position, $"« {tab.Nom} » a {tab.Tailles[d]} case(s){(tailles.Length == 1 ? "" : $" (dimension {d + 1})")}, mais {tailles[d]} valeur(s) sont données.");
+            foreach (var c in cases)
+            {
+                int rang = tab.Rang(c.Indices, a.Position);
+                tab.Cases[rang] = c.Valeur;
+                if (SurAccesTableau != null) SignalerCase(tab, rang, c.Indices, true, a.Position);
+            }
         }
 
         private int[] Indices(IndexExpr ix)

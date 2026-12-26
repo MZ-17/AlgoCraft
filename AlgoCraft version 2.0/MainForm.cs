@@ -198,6 +198,17 @@ namespace AlgoCraft_version_2._0
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            TerminerDemarrage();   // sans effet si la fenêtre a été construite derrière l'écran de démarrage
+        }
+
+        /// <summary>
+        /// Fin de la construction de l'interface, une fois les tailles réelles connues. Appelé par
+        /// <see cref="AfficherMasquee"/> avant que la fenêtre soit montrée (voir MainForm.Demarrage.cs).
+        /// </summary>
+        private void TerminerDemarrage()
+        {
+            if (_demarrageTermine) return;
+            _demarrageTermine = true;
             // Proportions des panneaux (les tailles réelles ne sont connues qu'après affichage)
             try
             {
@@ -212,6 +223,7 @@ namespace AlgoCraft_version_2._0
             MettreAJourCochesPanneaux();
             editeur.Focus();
             InitialiserAmeliorations();
+            ThemeManager.AccorderBarresDefilement(this, ThemeManager.Courant);   // y compris les contrôles ajoutés ci-dessus
             AnalyserEnDirect();
         }
 
@@ -336,6 +348,7 @@ namespace AlgoCraft_version_2._0
             var t = ThemeManager.Courant;
             SuspendLayout();
             ThemeManager.Appliquer(this, t);
+            ThemeManager.AccorderBarresDefilement(this, t);
 
             // Séparateurs des panneaux : fines lignes de la couleur des bordures
             foreach (var s in new[] { splitPrincipal, splitVertical, splitEditeur })
@@ -753,7 +766,7 @@ namespace AlgoCraft_version_2._0
             {
                 // Version 5 : mise en forme à l'enregistrement (Édition › Formater en enregistrant)
                 if (_prefs.FormaterEnEnregistrant) editeur.Formater(silencieux: true);
-                File.WriteAllText(chemin, editeur.Text, Encoding.UTF8);
+                AlgoCraft.Core.Outils.FichierSur.Ecrire(chemin, editeur.Text, Encoding.UTF8);   // jamais de fichier à moitié écrit
                 string nouveauNom = Path.GetFileName(chemin);
                 if (nouveauNom != _fichierActif) RenommerFichierActif(nouveauNom);
                 _cheminsFichiers[_fichierActif] = chemin;

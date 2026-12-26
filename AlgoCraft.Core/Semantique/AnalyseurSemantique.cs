@@ -332,14 +332,178 @@ namespace AlgoCraft.Core.Semantique
 
         private void AnalyserBloc(Bloc b)
         {
-            foreach (var i in b.Instructions) AnalyserInstruction(i);
+            for (int k = 0; k < b.Instructions.Count; k++)
+            {
+                var remplacement = DevelopperTableau(b.Instructions[k] as Affectation);
+                if (remplacement != null)
+                {
+                    b.Instructions.RemoveAt(k);
+                    b.Instructions.InsertRange(k, remplacement);
+                    if (remplacement.Count == 0) { k--; continue; }
+                }
+                AnalyserInstruction(b.Instructions[k]);
+            }
         }
+
+        // ── Donner toutes les valeurs d'un tableau d'un coup ─────────────────
+
+        /// <summary>
+        /// Ramène certaines affectations de tableau à des instructions ordinaires, que l'interpréteur et tous les traducteurs
+        /// connaissent déjà :
+        ///  • « t &lt;- 0 » (la même valeur partout) → boucles sur des compteurs cachés ;
+        ///  • « p &lt;- {1, 2} » où p est un paramètre → une affectation par case (le tableau de l'appelant est rempli sur place).
+        /// Renvoie null si l'affectation reste telle quelle.
+        /// </summary>
+        private List<Instruction> DevelopperTableau(Affectation a)
+        {
+            if (!(a?.Cible is VariableExpr v)) return null;
+            var s = Resoudre(v.Nom, v.Position, false);
+            if (s == null || !s.Type.EstTableau) return null;
+            var type = s.Type;
+
+            if (a.Valeur is TableauExpr te)
+            {
+                if (s.Genre != GenreSymbole.Parametre || te.Tailles(type.NbDimensions) == null || Mentionne(te, s)) return null;
+                var res = new List<Instruction>();
+                Expression Nombre(int n) => new Litteral { Valeur = n, Texte = n.ToString(), Position = a.Position };
+                Expression Variable() => new VariableExpr { Nom = v.Nom, Position = v.Position };
+                Instruction Appel(string nom, params Expression[] arguments)
+                {
+                    var appel = new AppelExpr { Nom = nom, Position = a.Position };
+                    appel.Arguments.AddRange(arguments);
+                    return new AppelInstruction { Appel = appel, Position = a.Position };
+                }
+                if (type.EstListe) res.Add(Appel("Vider", Variable()));
+                foreach (var (indices, valeur) in te.Cases())
+                {
+                    if (type.EstListe) { res.Add(Appel("Ajouter", Variable(), valeur)); continue; }
+                    var ix = new IndexExpr { Objet = Variable(), Position = a.Position };
+                    ix.Indices.AddRange(indices.Select(Nombre));
+                    res.Add(new Affectation { Cible = ix, Valeur = valeur, Position = a.Position });
+                }
+                return res;
+            }
+
+            // La même valeur dans toutes les cases
+            if (type.EstListe) return null;
+            var tv = TypeDe(a.Valeur);
+            if (!tv.EstScalaire && !(tv.EstStructure && tv.MemeType(type.Element))) return null;
+            bool compatible = tv.MemeType(type.Element) || (tv.EstNumerique && type.Element.EstNumerique) || type.Element.Genre == GenreType.Chaine;
+            if (!compatible) { VerifierCompatible(type.Element, tv, a.Valeur.Position, $"chaque case de « {v.Nom} »", valeurEnFinDeLigne: true); return new List<Instruction>(); }
+            if (ContientAppel(a.Valeur))
+            {
+                Erreur(a.Valeur.Position, $"Pour remplir tout le tableau « {v.Nom} », donnez une valeur simple, sans appel de fonction.",
+                    $"Rangez d'abord le résultat dans une variable x, puis écrivez {v.Nom} <- x");
+                return new List<Instruction>();
+            }
+            TypeDe(a.Cible);
+            if (type.Dimensions.Count == 0) { VerifierTailleConnue(a.Cible, "Le remplissage d'un tableau"); return new List<Instruction>(); }
+
+            var cible = new IndexExpr { Objet = new VariableExpr { Nom = v.Nom, Position = v.Position }, Position = a.Position };
+            var actifs = new List<Symbole>();
+            var boucles = new List<Pour>();
+            foreach (var dim in type.Dimensions)
+            {
+                var zero = new Litteral { Valeur = 0, Texte = "0", Position = a.Position };
+                Expression fin = dim is Litteral l && l.Valeur is int n
+                    ? new Litteral { Valeur = n - 1, Texte = (n - 1).ToString(), Position = a.Position }
+                    : new BinaireExpr { Operateur = "-", Gauche = dim, Droite = new Litteral { Valeur = 1, Texte = "1", Position = a.Position }, Position = a.Position };
+                var p = new Pour
+                {
+                    Compteur = new VariableExpr { Position = a.Position }, Debut = zero, Fin = fin, Forme = FormePour.Fois, NbFois = dim, Prepare = true,
+                    Position = a.Position, Corps = new Bloc { Position = a.Position, LigneDebut = a.Position.Ligne, LigneFin = a.Position.Ligne }
+                };
+                DeclarerCompteurCache(p, "rang");
+                var compteur = Resoudre(p.Compteur.Nom, a.Position, false);
+                if (_compteursActifs.Add(compteur)) actifs.Add(compteur);   // les compteurs imbriqués ont des noms différents
+                cible.Indices.Add(new VariableExpr { Nom = p.Compteur.Nom, Position = a.Position });
+                if (boucles.Count > 0) boucles[^1].Corps.Instructions.Add(p);
+                boucles.Add(p);
+            }
+            foreach (var c in actifs) _compteursActifs.Remove(c);
+            boucles[^1].Corps.Instructions.Add(new Affectation { Cible = cible, Valeur = a.Valeur, Position = a.Position });
+            return new List<Instruction> { boucles[0] };
+        }
+
+        private static IEnumerable<Expression> SousExpressions(Expression e)
+        {
+            yield return e;
+            var enfants = e switch
+            {
+                TableauExpr t => t.Elements,
+                IndexExpr ix => ix.Indices.Prepend(ix.Objet),
+                ChampExpr c => new[] { c.Objet },
+                AppelExpr ap => ap.Arguments,
+                UnaireExpr u => new[] { u.Operande },
+                BinaireExpr b => new[] { b.Gauche, b.Droite },
+                _ => Enumerable.Empty<Expression>()
+            };
+            foreach (var x in enfants) foreach (var y in SousExpressions(x)) yield return y;
+        }
+
+        private static bool ContientAppel(Expression e) => SousExpressions(e).Any(x => x is AppelExpr);
+
+        /// <summary>Les valeurs utilisent-elles le tableau qu'elles remplissent (« t &lt;- {t[1], t[0]} ») ?</summary>
+        private static bool Mentionne(TableauExpr te, Symbole s) => SousExpressions(te).Any(x => x is VariableExpr v && Cle(v.Nom) == Cle(s.Nom));
+
+        private void AnalyserValeursTableau(Affectation a, TableauExpr te)
+        {
+            if (a.Cible is VariableExpr nouveau && Resoudre(nouveau.Nom, nouveau.Position, false) == null)
+            {
+                // Tableau non déclaré : le correctif propose le bon type et la bonne taille
+                var premiere = te.Cases().Select(x => x.Valeur).FirstOrDefault();
+                var element = premiere == null ? TypeAlgo.Entier : TypeDe(premiere);
+                int nbd = 1;
+                for (var t = te; t.Elements.Count > 0 && t.Elements[0] is TableauExpr w; t = w) nbd++;
+                var taille = te.Tailles(nbd);
+                if (taille != null && element.EstScalaire) _texteTypeSuggere = $"tableau[{string.Join(", ", taille)}] de {element}";
+            }
+            var tc = TypeCible(a.Cible, "affecter une valeur à");
+            _texteTypeSuggere = null;
+            foreach (var (_, valeur) in te.Cases()) TypeDe(valeur);
+            te.Type = tc;
+            if (tc.EstErreur) return;
+            if (!tc.EstTableau)
+            {
+                Erreur(te.Position, $"« {Texte(a.Cible)} » est de type {tc} : une liste de valeurs {{…}} ne peut être donnée qu'à un tableau.",
+                    "Exemple : t : tableau[3] de entier, puis t <- {1, 2, 3}");
+                return;
+            }
+            string nom = Texte(a.Cible);
+            var tailles = te.Tailles(tc.NbDimensions);
+            if (tailles == null)
+            {
+                Erreur(te.Position, tc.NbDimensions == 1
+                        ? $"« {nom} » a une seule dimension : ses valeurs s'écrivent entre une seule paire d'accolades."
+                        : $"« {nom} » a {tc.NbDimensions} dimensions : donnez une paire d'accolades par ligne, avec autant de valeurs dans chaque ligne.",
+                    tc.NbDimensions == 1 ? "Exemple : t <- {1, 2, 3}" : "Exemple : m <- {{1, 2, 3}, {4, 5, 6}}");
+                return;
+            }
+            if (Mentionne(te, ((VariableExpr)a.Cible).Symbole))
+                Erreur(te.Position, $"Les valeurs données à « {nom} » ne peuvent pas utiliser « {nom} » lui-même.", "Passez par un autre tableau, ou modifiez les cases une par une.");
+            for (int d = 0; d < tc.Dimensions.Count; d++)
+            {
+                int? attendu = tc.Dimensions[d] is Litteral l ? l.Valeur as int?
+                             : tc.Dimensions[d] is VariableExpr c && Resoudre(c.Nom, c.Position, false) is Symbole sc && sc.Genre == GenreSymbole.Constante ? sc.ValeurConstante as int? : null;
+                if (attendu == null || attendu == tailles[d]) continue;
+                string ou = tc.NbDimensions == 1 ? "" : $" (dimension {d + 1})";
+                Erreur(te.Position, $"« {nom} » a {attendu} case(s){ou}, mais {tailles[d]} valeur(s) sont données.",
+                    $"Donnez exactement {attendu} valeur(s), ou changez la taille du tableau. Pour mettre la même valeur partout : {nom} <- 0");
+            }
+            foreach (var (_, valeur) in te.Cases()) VerifierCompatible(tc.Element, TypeDe(valeur), valeur.Position, $"chaque case de « {nom} »");
+        }
+
+        private string _texteTypeSuggere;
 
         private void AnalyserInstruction(Instruction i)
         {
             switch (i)
             {
                 case Bloc b: AnalyserBloc(b); break;
+
+                case Affectation a when a.Valeur is TableauExpr valeurs:
+                    AnalyserValeursTableau(a, valeurs);
+                    break;
 
                 case Affectation a:
                 {
@@ -663,7 +827,7 @@ namespace AlgoCraft.Core.Semantique
             var d = Erreur(p, $"Variable « {nom} » non déclarée.", conseil ?? $"Déclarez-la dans la section Variables, ex. {nom} : entier");
             if (proche != null) d.Avec(Correctif.Remplacer(p, nom, proche));
             // Si le nom est déjà déclaré entre-temps, le correctif se désactive de lui-même (voir Correctif.Calculer)
-            if (!_routines.ContainsKey(cle)) d.Avec(Correctif.Declarer(nom, _typeSuggere?.ToString() ?? "entier"));
+            if (!_routines.ContainsKey(cle)) d.Avec(Correctif.Declarer(nom, _texteTypeSuggere ?? _typeSuggere?.ToString() ?? "entier"));
             return null;
         }
 
@@ -1059,6 +1223,7 @@ namespace AlgoCraft.Core.Semantique
             ChampExpr c => $"{Texte(c.Objet)}.{c.Champ}",
             AppelExpr a => $"{a.Nom}({string.Join(", ", a.Arguments.Select(Texte))})",
             UnaireExpr u => u.Operateur == "-" ? "-" + Texte(u.Operande) : "NON " + Texte(u.Operande),
+            TableauExpr t => "{" + string.Join(", ", t.Elements.Select(Texte)) + "}",
             BinaireExpr b => $"{Texte(b.Gauche)} {(b.Operateur == "&" ? "+" : b.Operateur)} {Texte(b.Droite)}",
             _ => "?"
         };

@@ -47,12 +47,14 @@ namespace AlgoCraft_version_2._0
             InitialiserVersion5();
 
             // Après l'affichage : récupération d'un éventuel plantage, puis vérification des mises à jour
-            BeginInvoke((Action)(() =>
+            // Page d'accueil affichée dès maintenant s'il n'y a rien à récupérer : elle n'apparaît pas après coup
+            bool accueil = _demarrageVide && _prefs.AccueilAuDemarrage, aRecuperer = File.Exists(IndexRecuperation);
+            if (accueil && !aRecuperer) AfficherAccueil(true);
+            QuandDemarrageFini(() =>
             {
-                bool recupere = ProposerRecuperation();
-                if (_demarrageVide && !recupere && _prefs.AccueilAuDemarrage) AfficherAccueil(true);
+                if (aRecuperer && !ProposerRecuperation() && accueil) AfficherAccueil(true);
                 PlanifierVerificationMiseAJour();
-            }));
+            });
         }
 
         // ══════════════════════════════════════════════════════════════════
@@ -544,7 +546,7 @@ namespace AlgoCraft_version_2._0
 
                 string version = MiseAJour.Afficher(p.Version);
                 if (!manuelle && string.Equals(_prefs.VersionIgnoree, version, StringComparison.OrdinalIgnoreCase)) return;
-                _lblMiseAJour.Text = "⬆ " + string.Format(L("maj.disponible"), version);
+                _lblMiseAJour.Text = "⬆ " + Libelles.Tr($"Mettre à jour ({version})", $"Update ({version})");
                 _lblMiseAJour.Visible = true;
                 if (!manuelle) { Notifier(string.Format(L("maj.disponible"), version)); return; }   // discret : l'étiquette suffit
 
@@ -565,7 +567,7 @@ namespace AlgoCraft_version_2._0
         private void LancerInstallateurEnAttente()
         {
             if (string.IsNullOrEmpty(_installateurAuDemarrage) || !File.Exists(_installateurAuDemarrage)) return;
-            try { Process.Start(new ProcessStartInfo(_installateurAuDemarrage) { UseShellExecute = true }); }
+            try { MiseAJour.LancerInstallateur(_installateurAuDemarrage); }
             catch (Exception ex) { Journal.Avertir("Lancement de l'installateur", ex); }
         }
     }

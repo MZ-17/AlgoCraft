@@ -242,9 +242,9 @@ namespace AlgoCraft.Core.Outils
                 case GenreMorceau.Point:
                     return false;
                 case GenreMorceau.Ouvrante:
+                    if (a.Genre == GenreMorceau.Ouvrante) return false;
                     if (b.Texte == "[") return !(a.Genre == GenreMorceau.Mot || a.Genre == GenreMorceau.Fermante || a.Genre == GenreMorceau.Chaine) ||
                                                MotsAvantParenthese.Contains(Normaliser(a.Texte));
-                    if (a.Genre == GenreMorceau.Ouvrante) return false;
                     if (a.Genre == GenreMorceau.Mot) return MotsAvantParenthese.Contains(Normaliser(a.Texte));
                     return a.Genre != GenreMorceau.Point;
             }
@@ -325,8 +325,8 @@ namespace AlgoCraft.Core.Outils
                 }
                 var genre = c switch
                 {
-                    '(' or '[' => GenreMorceau.Ouvrante,
-                    ')' or ']' => GenreMorceau.Fermante,
+                    '(' or '[' or '{' => GenreMorceau.Ouvrante,
+                    ')' or ']' or '}' => GenreMorceau.Fermante,
                     ',' => GenreMorceau.Virgule,
                     ';' => GenreMorceau.PointVirgule,
                     ':' => GenreMorceau.DeuxPoints,

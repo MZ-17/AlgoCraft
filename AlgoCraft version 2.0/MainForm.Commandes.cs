@@ -74,7 +74,7 @@ namespace AlgoCraft_version_2._0
             try
             {
                 SauverTexteActif();
-                File.WriteAllText(chemin, editeur.Text, Encoding.UTF8);
+                AlgoCraft.Core.Outils.FichierSur.Ecrire(chemin, editeur.Text, Encoding.UTF8);
                 editeur.SetSavePoint();
                 MarquerModifie(false);
             }

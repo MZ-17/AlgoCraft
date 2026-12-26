@@ -76,7 +76,11 @@ namespace AlgoCraft_version_2._0
         /// Les contrôles qui implémentent <see cref="IControleTheme"/> se colorent eux-mêmes.
         /// Un contrôle dont Tag vaut "theme:ignorer" est laissé tel quel (dessins personnalisés).
         /// </summary>
-        public static void Appliquer(Control racine) => Appliquer(racine, Courant);
+        public static void Appliquer(Control racine)
+        {
+            Appliquer(racine, Courant);
+            AccorderBarresDefilement(racine, Courant);
+        }
 
         public static void Appliquer(Control c, Theme t)
         {
@@ -149,6 +153,36 @@ namespace AlgoCraft_version_2._0
 
             if (c.ContextMenuStrip != null) Appliquer(c.ContextMenuStrip, t);
             foreach (Control enfant in c.Controls) Appliquer(enfant, t);
+        }
+
+        // ── Barres de défilement ───────────────────────────────────────────
+
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+        private static extern int SetWindowTheme(IntPtr hwnd, string application, string classes);
+
+        /// <summary>
+        /// Barres de défilement sombres avec un thème sombre (Windows 10 1809 et suivants) : elles restaient blanches
+        /// dans l'éditeur, la traduction et l'explorateur. Parcourt tous les enfants, même ceux d'un <see cref="IControleTheme"/>.
+        /// </summary>
+        public static void AccorderBarresDefilement(Control c, Theme t)
+        {
+            if (c == null || t == null) return;
+            if (c is ScintillaNET.Scintilla or ListBox or ListView or TreeView or RichTextBox or TextBox { Multiline: true } or ScrollableControl { AutoScroll: true })
+            {
+                c.HandleCreated -= SurHandleDefilement;
+                c.HandleCreated += SurHandleDefilement;   // handle créé plus tard ou recréé
+                if (c.IsHandleCreated) AccorderHandle(c, t);
+            }
+            foreach (Control enfant in c.Controls) AccorderBarresDefilement(enfant, t);
+        }
+
+        private static void SurHandleDefilement(object sender, EventArgs e) => AccorderHandle((Control)sender, Courant);
+
+        private static void AccorderHandle(Control c, Theme t)
+        {
+            // null : thème normal de Windows
+            try { SetWindowTheme(c.Handle, t.EstSombre ? "DarkMode_Explorer" : null, null); }
+            catch (Exception ex) { Journal.Avertir("Barres de défilement", ex); }
         }
 
         private static void AppliquerItem(ToolStripItem item, Theme t)

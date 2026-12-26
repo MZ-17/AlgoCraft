@@ -55,6 +55,7 @@ namespace AlgoCraft_version_2._0
         protected override void WndProc(ref Message m)
         {
             const int WM_NCCALCSIZE = 0x83, WM_NCHITTEST = 0x84;
+            SurveillerDialogueDemarrage(ref m);
             if (CadrePersonnalise)
             {
                 if (m.Msg == WM_NCCALCSIZE && m.WParam != IntPtr.Zero)

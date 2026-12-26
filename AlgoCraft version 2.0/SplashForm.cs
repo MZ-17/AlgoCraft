@@ -12,7 +12,7 @@ namespace AlgoCraft_version_2._0
     ///
     /// L'ancien écran (particules, orbites, faux messages de chargement) imposait près de trois secondes d'animation
     /// avant même de commencer à préparer l'application. Celui-ci s'affiche pendant que la fenêtre principale est
-    /// réellement construite (<see cref="SplashForm(Action)"/>) : il ne rallonge le démarrage que de son fondu
+    /// réellement construite (<see cref="SplashForm(Action, Action)"/>) : il ne rallonge le démarrage que de son fondu
     /// d'apparition et de disparition (≈ 0,3 s), avec une durée d'affichage minimale pour ne pas « clignoter ».
     ///
     /// Le contrat avec <see cref="Program"/> est inchangé : <c>ShowDialog()</c> renvoie <see cref="DialogResult.OK"/>.
@@ -31,7 +31,7 @@ namespace AlgoCraft_version_2._0
         private const int DureeMinimale = 700;       // ms, du premier affichage au début du fondu de sortie
         private const int DureeFinBarre = 160;       // ms
 
-        private readonly Action _preparation;
+        private readonly Action _preparation, _revelation;
         private readonly Timer _minuterie;
         private DateTime _debut, _debutEtape;
         private int _etape;                          // 0 apparition, 1 préparation, 2 fin de la barre, 3 disparition
@@ -43,12 +43,14 @@ namespace AlgoCraft_version_2._0
         /// <summary>Erreur survenue pendant la préparation (rapportée ensuite par <see cref="Program"/>).</summary>
         public Exception Echec { get; private set; }
 
-        public SplashForm() : this(null) { }
+        public SplashForm() : this(null, null) { }
 
         /// <param name="preparation">Travail de démarrage exécuté pendant l'affichage (création de la fenêtre principale).</param>
-        public SplashForm(Action preparation)
+        /// <param name="revelation">Montre la fenêtre principale, juste avant que cet écran disparaisse en fondu.</param>
+        public SplashForm(Action preparation, Action revelation)
         {
             _preparation = preparation;
+            _revelation = revelation;
             components = new Container();
             _minuterie = new Timer(components) { Interval = 15 };
             _minuterie.Tick += SurTic;
@@ -99,6 +101,33 @@ namespace AlgoCraft_version_2._0
             _minuterie.Start();
         }
 
+        /// <summary>Avancement réel, signalé par le travail de préparation (affiché tout de suite).</summary>
+        public void Avancer(float progres, string statut)
+        {
+            _progres = progres;
+            _statut = statut;
+            Refresh();
+        }
+
+        /// <summary>Une boîte de dialogue s'ouvre pendant la préparation : ne pas la cacher.</summary>
+        public void Effacer()
+        {
+            _efface = true;
+            TopMost = false;
+            Opacity = 0;
+        }
+
+        private bool _efface;
+
+        /// <summary>La fenêtre principale est révélée derrière cet écran, qui disparaît ensuite en fondu.</summary>
+        private void CommencerDisparition()
+        {
+            if (_etape == 3) return;
+            _etape = 3;
+            if (Echec == null) _revelation?.Invoke();
+            _debutEtape = DateTime.Now;   // après la révélation : le fondu garde toute sa durée
+        }
+
         private double Ecoule(DateTime depuis) => (DateTime.Now - depuis).TotalMilliseconds;
 
         private void SurTic(object sender, EventArgs e)
@@ -132,11 +161,11 @@ namespace AlgoCraft_version_2._0
                     float t = (float)Math.Min(1.0, Ecoule(_debutEtape) / DureeFinBarre);
                     _progres = _progresDepart + (1f - _progresDepart) * (1f - (1f - t) * (1f - t));
                     Invalidate();
-                    if (t >= 1f && Ecoule(_debut) >= DureeMinimale) { _etape = 3; _debutEtape = DateTime.Now; }
+                    if (t >= 1f && (_efface || Ecoule(_debut) >= DureeMinimale)) CommencerDisparition();
                     break;
 
                 case 3: // disparition
-                    Opacity = Math.Max(0.0, 1.0 - Ecoule(_debutEtape) / DureeFondu);
+                    Opacity = _efface ? 0.0 : Math.Max(0.0, 1.0 - Ecoule(_debutEtape) / DureeFondu);
                     if (Opacity <= 0.0)
                     {
                         _minuterie.Stop();
@@ -203,14 +232,14 @@ namespace AlgoCraft_version_2._0
         // Échap ou clic : passer directement à la suite (une fois la préparation terminée)
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            if (keyData == Keys.Escape && _etape >= 2) { _etape = 3; _debutEtape = DateTime.Now; return true; }
+            if (keyData == Keys.Escape && _etape >= 2) { CommencerDisparition(); return true; }
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            if (_etape == 2) { _etape = 3; _debutEtape = DateTime.Now; }
+            if (_etape == 2) CommencerDisparition();
         }
     }
 }

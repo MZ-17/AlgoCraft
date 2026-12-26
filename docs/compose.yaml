@@ -1,0 +1,18 @@
+# AlgoCraft avec Docker (à lancer depuis ce dossier)
+#   docker compose up --build site          -> le site sur http://localhost:8080   (Ctrl+C pour arrêter)
+#   docker compose run --rm --build tests   -> tous les tests du langage et des traductions
+#
+# L'application Windows (WinForms) ne peut pas tourner dans un conteneur Linux : elle se lance normalement.
+services:
+  site:
+    build:
+      context: .
+      dockerfile: docker/site.Dockerfile
+    ports:
+      - "8080:80"
+
+  tests:
+    profiles: ["tests"]
+    build:
+      context: .
+      dockerfile: docker/tests.Dockerfile

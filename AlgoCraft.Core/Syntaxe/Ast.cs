@@ -50,6 +50,13 @@ namespace AlgoCraft.Core.Syntaxe
         public static TypeAlgo Liste(TypeAlgo element) =>
             new TypeAlgo(GenreType.Tableau) { Element = element, Dimensions = new List<Expression>(), NbDimensions = 1, EstListe = true };
 
+        /// <summary>Tableau déclaré sans taille : elle est déduite de ses valeurs initiales.</summary>
+        internal void FixerTailles(int[] tailles, Position p)
+        {
+            foreach (int n in tailles) Dimensions.Add(new Litteral { Valeur = n, Texte = n.ToString(), Position = p });
+            NbDimensions = tailles.Length;
+        }
+
         /// <summary>Liste (taille variable) plutôt que tableau de taille fixe.</summary>
         public bool EstListe { get; private set; }
 
@@ -219,7 +226,12 @@ namespace AlgoCraft.Core.Syntaxe
         public bool FinDeLigne;
     }
 
-    public sealed class Affectation : Instruction { public Expression Cible, Valeur; }
+    public sealed class Affectation : Instruction
+    {
+        public Expression Cible, Valeur;
+        /// <summary>Valeur donnée dans la déclaration (« x : entier &lt;- 5 ») : l'affectation est placée en tête du corps.</summary>
+        public bool DansDeclaration;
+    }
 
     public sealed class Ecriture : Instruction { public readonly List<Expression> Elements = new List<Expression>(); }
 
@@ -322,6 +334,44 @@ namespace AlgoCraft.Core.Syntaxe
     {
         public Expression Objet;
         public readonly List<Expression> Indices = new List<Expression>();
+    }
+
+    /// <summary>
+    /// Valeurs d'un tableau écrites d'un coup : « {1, 2, 3} » ou « {{1, 2}, {3, 4}} » (une paire d'accolades par ligne).
+    /// Ne s'utilise qu'à droite de « &lt;- », pour un tableau ou une liste ; le type est celui de la variable.
+    /// </summary>
+    public sealed class TableauExpr : Expression
+    {
+        public readonly List<Expression> Elements = new List<Expression>();
+
+        /// <summary>Nombre de valeurs dans chaque dimension ; null si les lignes n'ont pas toutes la même longueur
+        /// ou si le nombre de dimensions n'est pas celui demandé.</summary>
+        public int[] Tailles(int dimensions)
+        {
+            var r = new int[dimensions];
+            r[0] = Elements.Count;
+            if (dimensions == 1) return Elements.Any(e => e is TableauExpr) ? null : r;
+            int[] ligne = null;
+            foreach (var e in Elements)
+            {
+                var t = (e as TableauExpr)?.Tailles(dimensions - 1);
+                if (t == null || (ligne != null && !ligne.SequenceEqual(t))) return null;
+                ligne = t;
+            }
+            if (ligne == null) return null;
+            ligne.CopyTo(r, 1);
+            return r;
+        }
+
+        /// <summary>Toutes les valeurs avec leurs indices, dans l'ordre.</summary>
+        public IEnumerable<(int[] Indices, Expression Valeur)> Cases()
+        {
+            for (int k = 0; k < Elements.Count; k++)
+            {
+                if (Elements[k] is TableauExpr t) foreach (var (i, v) in t.Cases()) yield return (i.Prepend(k).ToArray(), v);
+                else yield return (new[] { k }, Elements[k]);
+            }
+        }
     }
 
     public sealed class ChampExpr : Expression

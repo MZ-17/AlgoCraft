@@ -111,7 +111,7 @@ namespace AlgoCraft.Core.Generation
                     foreach (var s in locales)
                     {
                         L(Declarer(s, false));
-                        if (s.Type.EstTableau && !TailleVariable(s)) foreach (var l in Remplir(s)) L(l);
+                        if (s.Type.EstTableau && !TailleVariable(s) && ValeurDeclaree(s) == null) foreach (var l in Remplir(s)) L(l);
                     }
                     Corps(r.Corps, locales);
                     if (r.EstFonction && !AnalyseurSemantique.TerminePartout(r.Corps))
@@ -126,7 +126,7 @@ namespace AlgoCraft.Core.Generation
             L("{");
             Indenter(() =>
             {
-                foreach (var s in Prog.Globales.Where(s => s.Type.EstTableau && !TailleVariable(s)))
+                foreach (var s in Prog.Globales.Where(s => s.Type.EstTableau && !TailleVariable(s) && ValeurDeclaree(s) == null))
                     foreach (var l in CreerTableau(s)) L(l);
                 Corps(Prog.Corps, Prog.Globales);
             });
@@ -136,6 +136,11 @@ namespace AlgoCraft.Core.Generation
         protected override string Declarer(Symbole s, bool global)
         {
             string prefixe = global ? "static " : "";
+            if (ValeurDeclaree(s) is Expression v)
+            {
+                if (s.Type.EstListe) Aides.Add("listes");
+                return $"{prefixe}{Type(s.Type)} {Nom(s)} = {(!(v is TableauExpr t) ? Converti(v, s.Type) : s.Type.EstListe ? NouveauTableau(t, s.Type) : Accolades(t, s.Type))};";
+            }
             if (s.Type.EstListe) { Aides.Add("listes"); return $"{prefixe}{Type(s.Type)} {Nom(s)} = new {Type(s.Type)}();"; }
             if (s.Type.EstTableau)
             {
@@ -144,6 +149,9 @@ namespace AlgoCraft.Core.Generation
             }
             return $"{prefixe}{Type(s.Type)} {Nom(s)} = {Defaut(s.Type)};";
         }
+
+        protected override string NouveauTableau(TableauExpr t, TypeAlgo type) =>
+            t.Elements.Count == 0 ? $"new {Type(type)}()" : $"new {Type(type)} {Accolades(t, type)}";
 
         private string Allocation(TypeAlgo t) => $"new {Type(t.Element)}[{string.Join(", ", t.Dimensions.Select(E))}]";
 
@@ -249,6 +257,15 @@ namespace AlgoCraft.Core.Generation
                 ? $"Array.ConvertAll({expr}, _c => _c.Copier())"
                 : $"({Type(t)}) {expr}.Clone()";
         protected override string EnEntier(Expression reel) => $"(int) {Par(Expr(reel), P_ATOME)}";
+        private bool _dansChecked;
+        /// <summary>« checked(a * b + c) » : un seul checked pour tout le calcul.</summary>
+        protected override string CalculVerifie(string op, Expression g, Expression d)
+        {
+            int p = op == "*" ? P_MUL : P_ADD;
+            if (_dansChecked) return null;
+            _dansChecked = true;
+            try { return $"checked({Par(Expr(g), p)} {op} {Par(Expr(d), p + 1)})"; } finally { _dansChecked = false; }
+        }
         protected override string Puissance(Expression g, Expression d) => $"Math.Pow({E(g)}, {E(d)})";
         protected override string CaractereDe(IndexExpr ix) => $"{Par(Expr(ix.Objet), P_ATOME)}[{E(ix.Indices[0])}].ToString()";
         protected override string ComparerChaines(Expression g, Expression d, string op) =>

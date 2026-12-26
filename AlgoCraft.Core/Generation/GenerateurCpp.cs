@@ -25,7 +25,8 @@ namespace AlgoCraft.Core.Generation
         };
         protected override ISet<string> MotsReserves => _reserves;
         protected override ISet<string> NomsAides => new HashSet<string> { "texte", "arrondi", "majuscule", "minuscule", "lireEntier", "lireReel", "lireChaine", "lireBooleen", "longueur", "caractere", "sous_chaine", "octet", "en_reel",
-            "position", "remplacer", "inverser", "sans_espaces", "code_car", "car", "depiler", "defiler", "indice_de", "lire_fichier", "lignes_fichier", "ecrire_fichier", "ifstream", "ofstream" };
+            "position", "remplacer", "inverser", "sans_espaces", "code_car", "car", "depiler", "defiler", "indice_de", "lire_fichier", "lignes_fichier", "ecrire_fichier", "ifstream", "ofstream",
+            "entier_sur", "somme_sure", "difference_sure", "produit_sur" };
 
         private string Type(TypeAlgo t) => t.Genre switch
         {
@@ -68,6 +69,7 @@ namespace AlgoCraft.Core.Generation
             if (Aides.Contains("hasard")) { L("#include <cstdlib>"); L("#include <ctime>"); }
             else if (Aides.Contains("cstdlib")) L("#include <cstdlib>");
             if (Aides.Contains("fichiers")) { L("#include <fstream>"); if (!Aides.Contains("texte")) L("#include <sstream>"); }
+            if (Aides.Contains("stdexcept")) L("#include <stdexcept>");
             L("using namespace std;");
             L();
             GenererAides();
@@ -134,12 +136,18 @@ namespace AlgoCraft.Core.Generation
 
         protected override string Declarer(Symbole s, bool global)
         {
+            if (ValeurDeclaree(s) is Expression v) return $"{Type(s.Type)} {Nom(s)} = {(v is TableauExpr t ? Accolades(t, s.Type) : Converti(v, s.Type))};";
             if (s.Type.EstListe) return $"{Type(s.Type)} {Nom(s)};";   // liste : vector vide au départ
             if (s.Type.EstTableau)
                 return TailleVariable(s) ? $"{Type(s.Type)} {Nom(s)};" : $"{Type(s.Type)} {Nom(s)}{Construction(s.Type)};";
             if (s.Type.EstStructure) return $"{Type(s.Type)} {Nom(s)};";
             return $"{Type(s.Type)} {Nom(s)} = {Defaut(s.Type)};";
         }
+
+        // En C++, un entier ne devient pas tout seul un double entre accolades : conversion écrite
+        protected override string NouveauTableau(TableauExpr t, TypeAlgo type) =>
+            Type(type) + EntreCrochets(t, "{", "}", e => type.Element.Genre == GenreType.Reel && EstEntier(e) && !(e is Litteral)
+                ? $"(double) {Par(Expr(e), P_UNAIRE)}" : Converti(e, type.Element));
 
         /// <summary>« (5) » ou « (3, vector&lt;int&gt;(4)) ».</summary>
         private string Construction(TypeAlgo t)
@@ -212,6 +220,15 @@ namespace AlgoCraft.Core.Generation
                 L("}");
                 L();
                 L("string texte(bool b) { return b ? \"Vrai\" : \"Faux\"; }");
+                L();
+            }
+            if (Aides.Contains("entier_sur"))
+            {
+                L("// Calculs vérifiés : un résultat trop grand pour un int arrête le programme (sinon il serait faux)");
+                L("int entier_sur(long long r) { if (r > 2147483647LL || r < -2147483647LL - 1) throw overflow_error(\"Dépassement de capacité : \" + to_string(r) + \" ne tient pas dans un entier\"); return (int) r; }");
+                if (Aides.Contains("somme_sure")) L("int somme_sure(int a, int b) { return entier_sur((long long) a + b); }");
+                if (Aides.Contains("difference_sure")) L("int difference_sure(int a, int b) { return entier_sur((long long) a - b); }");
+                if (Aides.Contains("produit_sur")) L("int produit_sur(int a, int b) { return entier_sur((long long) a * b); }");
                 L();
             }
             if (Aides.Contains("arrondi"))
@@ -297,6 +314,7 @@ namespace AlgoCraft.Core.Generation
         {
             Aides.Add(nom);
             if (nom is "arrondi") Aides.Add("cmath");
+            if (nom is "somme_sure" or "difference_sure" or "produit_sur") { Aides.Add("entier_sur"); Aides.Add("stdexcept"); }
             return nom;
         }
 
@@ -336,6 +354,8 @@ namespace AlgoCraft.Core.Generation
 
         protected override string CopieStructure(string expr) => expr;   // les structures C++ se copient d'elles-mêmes
         protected override string EnEntier(Expression reel) => $"(int) {Par(Expr(reel), P_ATOME)}";
+        protected override string CalculVerifie(string op, Expression g, Expression d) =>
+            $"{Aide(op == "*" ? "produit_sur" : op == "+" ? "somme_sure" : "difference_sure")}({E(g)}, {E(d)})";
         protected override string Puissance(Expression g, Expression d) => Cmath($"pow({E(g)}, {E(d)})");
         protected override string Reste(Expression g, Expression d) =>
             EstEntier(g) && EstEntier(d) ? base.Reste(g, d) : Cmath($"fmod({E(g)}, {E(d)})");

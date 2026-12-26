@@ -21,7 +21,7 @@ namespace AlgoCraft.Core.Generation
             "parseInt", "parseFloat", "lignes", "ligneCourante", "process", "module", "name", "length"
         };
         protected override ISet<string> MotsReserves => _reserves;
-        protected override ISet<string> NomsAides => new HashSet<string> { "texte", "arrondi", "lireLigne", "lireEntier", "lireReel", "lireChaine", "lireBooleen", "fs" };
+        protected override ISet<string> NomsAides => new HashSet<string> { "texte", "arrondi", "lireLigne", "lireEntier", "lireReel", "lireChaine", "lireBooleen", "fs", "div", "mod" };
 
         private string Defaut(TypeAlgo t) => t.Genre switch
         {
@@ -86,11 +86,14 @@ namespace AlgoCraft.Core.Generation
 
         protected override string Declarer(Symbole s, bool global)
         {
+            if (ValeurDeclaree(s) is Expression v) return $"let {Nom(s)} = {(v is TableauExpr t ? NouveauTableau(t, s.Type) : Converti(v, s.Type))};";
             if (s.Type.EstListe) return $"let {Nom(s)} = [];";
             if (s.Type.EstTableau)
                 return TailleVariable(s) ? $"let {Nom(s)};" : $"let {Nom(s)} = {Allocation(s.Type)};";
             return $"let {Nom(s)} = {Defaut(s.Type)};";
         }
+
+        protected override string NouveauTableau(TableauExpr t, TypeAlgo type) => EntreCrochets(t, "[", "]", e => Converti(e, type.Element));
 
         /// <summary>new Array(n).fill(0), ou Array.from pour plusieurs dimensions et pour des structures.</summary>
         private string Allocation(TypeAlgo t)
@@ -127,6 +130,22 @@ namespace AlgoCraft.Core.Generation
                 L("// Arrondi au plus proche, 0.5 étant arrondi en s'éloignant de zéro");
                 L("function arrondi(x, decimales = 0) {");
                 Indenter(() => { L("const f = 10 ** decimales;"); L("return Math.sign(x) * Math.floor(Math.abs(x) * f + 0.5) / f;"); });
+                L("}");
+                L();
+            }
+            if (Aides.Contains("div"))
+            {
+                L("// Division entière (tronquée vers zéro) ; diviser par 0 est une erreur, comme dans AlgoCraft");
+                L("function div(a, b) {");
+                Indenter(() => { L("if (b === 0) throw new Error(\"Division entière par zéro\");"); L("return Math.trunc(a / b);"); });
+                L("}");
+                L();
+            }
+            if (Aides.Contains("mod"))
+            {
+                L("// Reste de la division ; diviser par 0 est une erreur, comme dans AlgoCraft");
+                L("function mod(a, b) {");
+                Indenter(() => { L("if (b === 0) throw new Error(\"Reste d'une division par zéro\");"); L("return a % b;"); });
                 L("}");
                 L();
             }
@@ -175,7 +194,13 @@ namespace AlgoCraft.Core.Generation
         protected override string EnEntier(Expression reel) => $"Math.trunc({E(reel)})";
         protected override string Puissance(Expression g, Expression d) => $"Math.pow({E(g)}, {E(d)})";
         protected override string DivisionReelle(Expression g, Expression d) => $"{Par(Expr(g), P_MUL)} / {Par(Expr(d), P_MUL + 1)}";
-        protected override string DivisionEntiere(Expression g, Expression d) => $"Math.trunc({Par(Expr(g), P_MUL)} / {Par(Expr(d), P_MUL + 1)})";
+        protected override string DivisionEntiere(Expression g, Expression d) =>
+            DiviseurSur(d) ? $"Math.trunc({Par(Expr(g), P_MUL)} / {Par(Expr(d), P_MUL + 1)})" : $"{Aide("div")}({E(g)}, {E(d)})";
+        protected override string Reste(Expression g, Expression d) =>
+            DiviseurSur(d) ? base.Reste(g, d) : $"{Aide("mod")}({E(g)}, {E(d)})";
+        /// <summary>Diviseur écrit en dur et différent de 0 : pas de vérification. Sinon JavaScript donnerait Infinity ou NaN sans erreur.</summary>
+        private static bool DiviseurSur(Expression d) => d is Litteral l && System.Convert.ToDouble(l.Valeur, System.Globalization.CultureInfo.InvariantCulture) != 0;
+        protected override string DeclarerValeur(string nom, bool reel, string valeur) => $"const {nom} = {valeur};";
         protected override string CaractereDe(IndexExpr ix) => $"{Par(Expr(ix.Objet), P_ATOME)}[{E(ix.Indices[0])}]";
         protected override string Egal(Expression g, Expression d) => $"{Par(Expr(g), P_ADD)} === {Par(Expr(d), P_ADD)}";
         protected override string ComparerChaines(Expression g, Expression d, string op) =>
@@ -197,7 +222,6 @@ namespace AlgoCraft.Core.Generation
             yield return cibles.Count == 1 ? $"{cibles[0]} = {E(appel)};" : $"[{string.Join(", ", cibles)}] = {E(appel)};";
         }
 
-        protected override string Affecter(Expression cible, Expression valeur) => $"{E(cible)} = {Converti(valeur, cible.Type)};";
 
         protected override IEnumerable<string> Pause()
         {
@@ -252,7 +276,7 @@ namespace AlgoCraft.Core.Generation
                 "Logarithme" => $"Math.log({x[0]})",
                 "Log10" => $"Math.log10({x[0]})",
                 "Exponentielle" => $"Math.exp({x[0]})",
-                "Modulo" => $"{P(0)} % {P(1)}",
+                "Modulo" => Reste(a.Arguments[0], a.Arguments[1]),
                 "Alea" => x.Count == 0 ? "Math.random()" : $"Math.floor(Math.random() * {Par(Expr(a.Arguments[0]), P_MUL + 1)})",
                 "AleaEntre" => $"{Par(Expr(a.Arguments[0]), P_ADD)} + Math.floor(Math.random() * ({x[1]} - {Par(Expr(a.Arguments[0]), P_ADD + 1)} + 1))",
                 "Longueur" => $"{P(0)}.length",

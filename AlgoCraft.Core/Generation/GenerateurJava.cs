@@ -137,7 +137,7 @@ namespace AlgoCraft.Core.Generation
                     foreach (var s in locales)
                     {
                         L(Declarer(s, false));
-                        if (s.Type.EstTableau && !TailleVariable(s)) foreach (var l in Remplir(s)) L(l);
+                        if (s.Type.EstTableau && !TailleVariable(s) && ValeurDeclaree(s) == null) foreach (var l in Remplir(s)) L(l);
                     }
                     Corps(r.Corps, locales);
                     if (r.EstFonction && !AnalyseurSemantique.TerminePartout(r.Corps))
@@ -152,7 +152,7 @@ namespace AlgoCraft.Core.Generation
             L("public static void main(String[] args) {");
             Indenter(() =>
             {
-                foreach (var s in Prog.Globales.Where(s => s.Type.EstTableau && !TailleVariable(s)))
+                foreach (var s in Prog.Globales.Where(s => s.Type.EstTableau && !TailleVariable(s) && ValeurDeclaree(s) == null))
                     foreach (var l in CreerTableau(s)) L(l);
                 Corps(Prog.Corps, Prog.Globales);
             });
@@ -162,6 +162,8 @@ namespace AlgoCraft.Core.Generation
         protected override string Declarer(Symbole s, bool global)
         {
             string prefixe = global ? "static " : "";
+            if (ValeurDeclaree(s) is Expression v)
+                return $"{prefixe}{Type(s.Type)} {Nom(s)} = {(!(v is TableauExpr t) ? Converti(v, s.Type) : s.Type.EstListe ? NouveauTableau(t, s.Type) : Accolades(t, s.Type))};";
             if (s.Type.EstListe) return $"{prefixe}{Type(s.Type)} {Nom(s)} = new java.util.ArrayList<>();";
             if (s.Type.EstTableau)
             {
@@ -170,6 +172,14 @@ namespace AlgoCraft.Core.Generation
                 return $"{Type(s.Type)} {Nom(s)} = {Allocation(s.Type)};";
             }
             return $"{prefixe}{Type(s.Type)} {Nom(s)} = {Defaut(s.Type)};";
+        }
+
+        protected override string NouveauTableau(TableauExpr t, TypeAlgo type)
+        {
+            if (!type.EstListe) return $"new {Type(type)} {Accolades(t, type)}";
+            string valeurs = EntreCrochets(t, "", "", e => type.Element.Genre == GenreType.Reel && EstEntier(e) && !(e is Litteral)
+                ? $"(double) {Par(Expr(e), P_UNAIRE)}" : Converti(e, type.Element));
+            return t.Elements.Count == 0 ? "new java.util.ArrayList<>()" : $"new java.util.ArrayList<>(java.util.List.of({valeurs}))";
         }
 
         private string Allocation(TypeAlgo t) =>
@@ -346,6 +356,8 @@ namespace AlgoCraft.Core.Generation
             return $"java.util.Arrays.stream({expr}).map({v} -> {interieur}).toArray({type}::new)";
         }
         protected override string EnEntier(Expression reel) => $"(int) {Par(Expr(reel), P_ATOME)}";
+        protected override string CalculVerifie(string op, Expression g, Expression d) =>
+            $"Math.{(op == "*" ? "multiplyExact" : op == "+" ? "addExact" : "subtractExact")}({E(g)}, {E(d)})";
         protected override string Puissance(Expression g, Expression d) => $"Math.pow({E(g)}, {E(d)})";
         protected override string CaractereDe(IndexExpr ix) => $"String.valueOf({Par(Expr(ix.Objet), P_ATOME)}.charAt({E(ix.Indices[0])}))";
         protected override string Egal(Expression g, Expression d) =>

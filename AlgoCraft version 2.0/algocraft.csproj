@@ -57,6 +57,9 @@
 
   <!-- Fenêtre principale découpée en fichiers partiels (étape 5) : affichés sous MainForm.cs dans l'Explorateur de solutions. -->
   <ItemGroup>
+    <Compile Update="MainForm.Demarrage.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
     <Compile Update="MainForm.Execution.cs">
       <DependentUpon>MainForm.cs</DependentUpon>
     </Compile>

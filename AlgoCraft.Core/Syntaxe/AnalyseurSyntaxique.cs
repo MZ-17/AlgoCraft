@@ -192,6 +192,78 @@ namespace AlgoCraft.Core.Syntaxe
 
         public Programme LireProgramme()
         {
+            LireToutLeProgramme();
+            PlacerInitialisations(_prog.Variables, _prog.Corps);
+            return _prog;
+        }
+
+        // ── Valeurs initiales : « x : entier <- 5 », « t : tableau[3] de entier <- {1, 2, 3} » ──
+
+        private readonly Dictionary<List<Declaration>, List<Instruction>> _initialisations = new Dictionary<List<Declaration>, List<Instruction>>();
+
+        /// <summary>Les valeurs données dans les déclarations deviennent des affectations en tête du corps.</summary>
+        private void PlacerInitialisations(List<Declaration> declarations, Bloc corps)
+        {
+            if (_initialisations.TryGetValue(declarations, out var liste)) corps.Instructions.InsertRange(0, liste);
+        }
+
+        /// <summary>« &lt;- valeur » après une déclaration (ou rien). Le tableau déclaré sans taille prend celle de ses valeurs.</summary>
+        private List<Instruction> LireValeurInitiale(List<Jeton> noms, TypeAlgo type)
+        {
+            bool sansTaille = type.EstTableau && !type.EstListe && type.Dimensions.Count == 0;
+            if (!EstSymbole("<-") && !EstSymbole("="))
+            {
+                if (sansTaille) throw Erreur(Courant, "Taille du tableau manquante.", "Exemple : t : tableau[10] de entier");
+                return null;
+            }
+            var signe = Avancer();
+            if (EstFinLigne) throw Erreur(signe, "Valeur manquante après « <- ».", "Exemple : x <- 5");
+            var valeur = LireValeur();
+            if (sansTaille)
+            {
+                int nb = 1;
+                for (var v = valeur as TableauExpr; v != null && v.Elements.Count > 0 && v.Elements[0] is TableauExpr w; v = w) nb++;
+                var tailles = (valeur as TableauExpr)?.Tailles(nb);
+                if (tailles == null || tailles.Any(n => n == 0))
+                    throw Erreur(signe, "La taille du tableau ne peut pas être déduite de ces valeurs.", "Exemple : t : tableau de entier <- {1, 2, 3}");
+                type.FixerTailles(tailles, signe.Position);
+            }
+            return noms.Select(n => (Instruction)new Affectation
+            {
+                Cible = new VariableExpr { Nom = n.Texte, Position = n.Position }, Valeur = valeur, Position = n.Position, DansDeclaration = true
+            }).ToList();
+        }
+
+        private void RangerInitialisations(List<Declaration> cible, List<Instruction> valeurs)
+        {
+            if (valeurs == null) return;
+            if (!_initialisations.TryGetValue(cible, out var liste)) _initialisations[cible] = liste = new List<Instruction>();
+            liste.AddRange(valeurs);
+        }
+
+        /// <summary>Valeur à droite de « &lt;- » : une expression, ou les valeurs d'un tableau « {1, 2, 3} » (« [1, 2, 3] » est accepté).</summary>
+        private Expression LireValeur() => EstSymbole("{") || EstSymbole("[") ? LireValeursTableau() : LireExpression();
+
+        private TableauExpr LireValeursTableau()
+        {
+            var ouvrante = Avancer();
+            string fermante = ouvrante.EstSymbole("{") ? "}" : "]";
+            var t = new TableauExpr { Position = ouvrante.Position };
+            SauterFinsLigne();   // les valeurs peuvent s'écrire sur plusieurs lignes
+            while (!EstSymbole(fermante))
+            {
+                t.Elements.Add(LireValeur());
+                SauterFinsLigne();
+                if (EstSymbole(fermante)) break;
+                AttendreSymbole(",", "entre deux valeurs du tableau", "Exemple : t <- {1, 2, 3}");
+                SauterFinsLigne();
+            }
+            Avancer();
+            return t;
+        }
+
+        private Programme LireToutLeProgramme()
+        {
             _prog = new Programme { Position = Courant.Position };
             _declarationsCourantes = _prog.Variables;
             SauterFinsLigne();
@@ -294,7 +366,7 @@ namespace AlgoCraft.Core.Syntaxe
             {
                 SauterFinsLigne();
                 if (!RessembleADeclaration()) return;
-                LireLigneDeclaration(cible);
+                RangerInitialisations(cible, LireLigneDeclaration(cible));
             }
         }
 
@@ -351,7 +423,8 @@ namespace AlgoCraft.Core.Syntaxe
             return false;
         }
 
-        private void LireLigneDeclaration(List<Declaration> cible)
+        /// <summary>Lit une ligne de déclaration ; renvoie les affectations des valeurs initiales (null s'il n'y en a pas).</summary>
+        private List<Instruction> LireLigneDeclaration(List<Declaration> cible)
         {
             // Forme « Tableau t[5] : entier » ou « t[5] : entier »
             bool formeTableau = EstMot("tableau", "array") && Voir(1).Type == TypeJeton.Mot && Voir(2).EstSymbole("[");
@@ -364,21 +437,22 @@ namespace AlgoCraft.Core.Syntaxe
                 else if (EstMot("de", "of")) Avancer();
                 else throw Erreur(Courant, $"« : » attendu après « {nom.Texte}[…] ».", "Exemple : t : tableau[10] de entier");
                 var elem = LireTypeElement();
-                cible.Add(new Declaration { Nom = nom.Texte, Type = TypeAlgo.Tableau(elem, dims, nb), Position = nom.Position });
+                var typeTableau = TypeAlgo.Tableau(elem, dims, nb);
+                cible.Add(new Declaration { Nom = nom.Texte, Type = typeTableau, Position = nom.Position });
+                var initiales = LireValeurInitiale(new List<Jeton> { nom }, typeTableau);
                 FinInstruction($"la déclaration de « {nom.Texte} »");
-                return;
+                return initiales;
             }
 
             var noms = new List<Jeton> { AttendreNom("dans la déclaration") };
             while (EstSymbole(",")) { Avancer(); noms.Add(AttendreNom("après la virgule")); }
             AttendreSymbole(":", $"après « {string.Join(", ", noms.Select(n => n.Texte))} »", "Exemple : age : entier");
             var type = LireType(false);
-            if (EstSymbole("<-") || EstSymbole("="))
-                throw Erreur(Courant, "Une valeur initiale ne peut pas être donnée dans la déclaration.",
-                    $"Déclarez « {noms[0].Texte} », puis affectez-le après « Début » : {noms[0].Texte} <- …");
+            var valeurs = LireValeurInitiale(noms, type);
             foreach (var n in noms)
                 cible.Add(new Declaration { Nom = n.Texte, Type = type, Position = n.Position });
             FinInstruction($"la déclaration de « {noms[0].Texte} »");
+            return valeurs;
         }
 
         /// <summary>Type d'une variable ou d'un paramètre.</summary>
@@ -395,9 +469,9 @@ namespace AlgoCraft.Core.Syntaxe
             {
                 var mot = Avancer();
                 List<Expression> dims; int nb;
-                if (EstSymbole("[")) (dims, nb) = LireDimensions(pourParametre);
-                else if (pourParametre) { dims = new List<Expression>(); nb = 1; }
-                else throw Erreur(Courant, "Taille du tableau manquante.", "Exemple : t : tableau[10] de entier");
+                // Sans taille : permis pour un paramètre, ou si les valeurs suivent (« t : tableau de entier <- {1, 2, 3} »)
+                if (EstSymbole("[") && !(Voir(1).EstSymbole("]") && !pourParametre)) (dims, nb) = LireDimensions(pourParametre);
+                else { if (EstSymbole("[")) { Avancer(); Avancer(); } dims = new List<Expression>(); nb = 1; }
                 if (EstMot("de", "of", "d")) Avancer();
                 else throw Erreur(Courant, $"« de » attendu après « {mot.Texte}[…] ».", "Exemple : tableau[10] de entier");
                 var elem = LireTypeElement();
@@ -479,7 +553,10 @@ namespace AlgoCraft.Core.Syntaxe
                     throw Erreur(debut, $"« FinStructure » manquant pour la structure « {nom.Texte} ».");
                 if (!RessembleADeclaration())
                     throw Erreur(Courant, $"Champ attendu dans la structure « {nom.Texte} », mais on trouve {Decrire(Courant)}.", "Exemple : x : reel");
-                LireLigneDeclaration(def.Champs);
+                var signeValeur = Courant;
+                if (LireLigneDeclaration(def.Champs) != null)
+                    throw Erreur(signeValeur, "Une valeur initiale ne peut pas être donnée à un champ de structure.",
+                        "Donnez la valeur après « Début » : p.x <- …");
             }
             if (EstMot(nom.Norme)) Avancer();
             FinInstruction("« FinStructure »");
@@ -560,6 +637,7 @@ namespace AlgoCraft.Core.Syntaxe
                 _routineCourante = null;
                 _declarationsCourantes = sauvegarde;
             }
+            PlacerInitialisations(r.Locales, r.Corps);
             _prog.Routines.Add(r);
         }
 
@@ -639,6 +717,7 @@ namespace AlgoCraft.Core.Syntaxe
                 }
                 var instr = LireInstruction();
                 if (instr != null) bloc.Instructions.Add(instr);
+                if (_enAttente.Count > 0) { bloc.Instructions.AddRange(_enAttente); _enAttente.Clear(); }
             }
         }
 
@@ -650,6 +729,9 @@ namespace AlgoCraft.Core.Syntaxe
                     .Avec(genre == "jusqua" ? null : Correctif.InsererLigneAvant(j.Type == TypeJeton.FinFichier ? 0 : j.Position.Ligne, NomFermeture(genre), ouverture.Ligne));
             for (int i = 0; i < n; i++) Avancer();
         }
+
+        /// <summary>« a, b : entier &lt;- 5 » dans un bloc donne deux affectations : la suite attend ici.</summary>
+        private readonly List<Instruction> _enAttente = new List<Instruction>();
 
         private Instruction LireInstruction()
         {
@@ -665,7 +747,15 @@ namespace AlgoCraft.Core.Syntaxe
 
             // Définitions et déclarations rencontrées dans un bloc
             if (LireDefinitionOuSection()) return null;
-            if (RessembleADeclaration()) { LireLigneDeclaration(_declarationsCourantes); return null; }
+            if (RessembleADeclaration())
+            {
+                // Déclaration au milieu des instructions : sa valeur est donnée à cet endroit
+                var valeurs = LireLigneDeclaration(_declarationsCourantes);
+                if (valeurs == null) return null;
+                foreach (Affectation v in valeurs) v.DansDeclaration = false;
+                _enAttente.AddRange(valeurs.Skip(1));
+                return valeurs[0];
+            }
 
             // Une variable qui porte le nom d'un mot-clé (« debut <- 0 », « fin[i] <- 1 ») ou une routine de l'utilisateur
             if (EstDebutAffectation(_p) && !EstMot("retour", "retourne", "retourner", "return", "renvoyer", "renvoie"))
@@ -729,7 +819,7 @@ namespace AlgoCraft.Core.Syntaxe
                 if (!(cible is VariableExpr || cible is IndexExpr || cible is ChampExpr))
                     throw Erreur(debut, "On ne peut affecter une valeur qu'à une variable, une case de tableau ou un champ.");
                 if (EstFinLigne) throw Erreur(fleche, $"Valeur manquante après « <- ».", "Exemple : x <- 5");
-                var valeur = LireExpression();
+                var valeur = LireValeur();
                 FinInstruction("l'affectation");
                 return new Affectation { Cible = cible, Valeur = valeur, Position = debut.Position };
             }

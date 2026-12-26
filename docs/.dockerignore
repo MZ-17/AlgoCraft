@@ -1,0 +1,10 @@
+**/bin
+**/obj
+**/.vs
+**/.git
+**/node_modules
+**/*.mp4
+publication
+publish_out
+Setup
+_migration_net8

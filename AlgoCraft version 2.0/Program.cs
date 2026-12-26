@@ -72,27 +72,35 @@ namespace AlgoCraft_version_2._0
                 fileToOpen = args[0];
             }
 
-            // Écran de démarrage : la fenêtre principale est construite pendant qu'il est affiché,
-            // il ne rallonge donc pas le démarrage (voir SplashForm).
+            // Écran de démarrage : la fenêtre principale est construite ET affichée, mais occultée, pendant qu'il est à
+            // l'écran ; elle n'est révélée qu'une fois terminée (voir SplashForm et MainForm.Demarrage.cs).
             MainForm mainForm = null;
             DialogResult splashResult;
             Exception echec;
-            using (var splash = new SplashForm(() =>
+            SplashForm splash = null;
+            using (splash = new SplashForm(() =>
             {
                 Log("Création de MainForm...");
-                mainForm = new MainForm(fileToOpen);
+                mainForm = new MainForm(fileToOpen) { DialoguePendantDemarrage = () => splash.Effacer() };
                 Log("MainForm créée");
-            }))
+                splash.Avancer(0.65f, Libelles.Tr("Ouverture de l'espace de travail…", "Opening the workspace…"));
+                mainForm.AfficherMasquee();
+                Log("MainForm prête");
+            }, () => mainForm?.Reveler()))
             {
                 splashResult = splash.ShowDialog();
                 echec = splash.Echec;
             }
             Log("Splash terminé : " + splashResult);
 
-            if (echec != null) { ReportError(echec); return; }
-            if (splashResult != DialogResult.OK || mainForm == null)
+            if (echec != null) { mainForm?.Dispose(); ReportError(echec); return; }
+            if (splashResult != DialogResult.OK || mainForm == null || mainForm.IsDisposed)
+            {
+                mainForm?.Dispose();
                 return;
+            }
 
+            mainForm.ApresDemarrage();
             Application.Run(mainForm);
             Log("Fermeture normale");
         }

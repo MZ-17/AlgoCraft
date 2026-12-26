@@ -80,7 +80,7 @@ namespace AlgoCraft_version_2._0
             return projet;
         }
 
-        public void Enregistrer() => File.WriteAllText(CheminFichierProjet, JsonSerializer.Serialize(this, Options), new UTF8Encoding(false));
+        public void Enregistrer() => FichierSur.Ecrire(CheminFichierProjet, JsonSerializer.Serialize(this, Options), new UTF8Encoding(false));
 
         /// <summary>Lit un fichier .agcproj ; les fichiers absents du disque sont ignorés.</summary>
         public static Projet Ouvrir(string chemin)

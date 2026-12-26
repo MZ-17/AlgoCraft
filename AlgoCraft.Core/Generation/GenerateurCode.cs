@@ -23,7 +23,7 @@ namespace AlgoCraft.Core.Generation
     /// priorités des opérateurs, analyse des boucles et des tableaux de taille variable.
     /// Chaque générateur ne décrit que ce qui est propre à son langage.
     /// </summary>
-    public abstract class GenerateurCode : IGenerateurCode
+    public abstract partial class GenerateurCode : IGenerateurCode
     {
         public abstract string Langage { get; }
         public abstract string Extension { get; }
@@ -43,6 +43,8 @@ namespace AlgoCraft.Core.Generation
             Aides.Clear();
             Biblio.Clear();
             _noms.Clear();
+            OublierVerifications();
+            RecenserValeursDeclarees();
             _sb = new StringBuilder();
             Niveau = 0;
             CalculerUsages();
@@ -372,6 +374,7 @@ namespace AlgoCraft.Core.Generation
                 case TantQue t: yield return t.Condition; yield return t.Corps; break;
                 case Repeter r: yield return r.Corps; yield return r.Condition; break;
                 case IndexExpr ix: yield return ix.Objet; foreach (var i in ix.Indices) yield return i; break;
+                case TableauExpr te: foreach (var x in te.Elements) yield return x; break;
                 case ChampExpr c: yield return c.Objet; break;
                 case AppelExpr ap: foreach (var a in ap.Arguments) yield return a; break;
                 case UnaireExpr u: yield return u.Operande; break;
@@ -428,6 +431,7 @@ namespace AlgoCraft.Core.Generation
                 case Repeter r: Collecter(r.Corps, symboles, appels); Collecter(r.Condition, symboles, appels); return;
                 case VariableExpr v: if (v.Symbole != null) symboles?.Add(v.Symbole); return;
                 case IndexExpr ix: Collecter(ix.Objet, symboles, appels); foreach (var i in ix.Indices) Collecter(i, symboles, appels); return;
+                case TableauExpr te: foreach (var x in te.Elements) Collecter(x, symboles, appels); return;
                 case ChampExpr c: Collecter(c.Objet, symboles, appels); return;
                 case AppelExpr ap:
                     if (ap.Routine != null) appels?.Add(ap.Routine);

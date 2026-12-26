@@ -50,7 +50,12 @@ namespace AlgoCraft.Core.Generation
                 : Par(Expr(ix.Objet), P_ATOME) + string.Concat(ix.Indices.Select(i => $"[{E(i)}]"));
         protected abstract string CaractereDe(IndexExpr ix);
         protected abstract string EnEntier(Expression reel);          // troncature réel → entier
-        protected virtual string Affecter(Expression cible, Expression valeur) => $"{E(cible)} = {Converti(valeur, cible.Type)};";
+        protected virtual string Affecter(Expression cible, Expression valeur) =>
+            $"{E(cible)} = {(valeur is TableauExpr t ? NouveauTableau(t, cible.Type) : Converti(valeur, cible.Type))};";
+        /// <summary>Tableau ou liste créé avec ses valeurs, à droite d'un « = » (« new int[] {1, 2, 3} »).</summary>
+        protected abstract string NouveauTableau(TableauExpr t, TypeAlgo type);
+        /// <summary>Valeurs entre accolades, converties vers le type des cases.</summary>
+        protected string Accolades(TableauExpr t, TypeAlgo type) => EntreCrochets(t, "{", "}", e => Converti(e, type.Element));
         protected virtual string LitteralChaine(string s) => ChaineC(s);
 
         // ── Conversions ──────────────────────────────────────────────────────
@@ -85,6 +90,21 @@ namespace AlgoCraft.Core.Generation
             yield return E(appel) + ";";
         }
 
+        /// <summary>Calcul entier vérifié : arrête le programme si le résultat ne tient pas dans un entier.
+        /// null : le langage n'en a pas besoin (JavaScript ne déborde pas à 2 milliards).</summary>
+        protected virtual string CalculVerifie(string operateur, Expression g, Expression d) => null;
+
+        // Indices et conditions : un débordement y est presque impossible, on garde l'écriture simple
+        private bool _sansVerification;
+
+        private T SansVerification<T>(System.Func<T> f)
+        {
+            bool avant = _sansVerification; _sansVerification = true;
+            try { return f(); } finally { _sansVerification = avant; }
+        }
+
+        private string Condition(Expression e) => SansVerification(() => E(e));
+
         // ── Instructions ─────────────────────────────────────────────────────
 
         protected void Corps(Bloc corps, IEnumerable<Symbole> declares)
@@ -94,6 +114,7 @@ namespace AlgoCraft.Core.Generation
             {
                 if (creations.TryGetValue(k, out var liste))
                     foreach (var s in liste) foreach (var l in CreerTableau(s)) L(l);
+                if (DejaDeclaree(corps.Instructions[k])) continue;   // valeur déjà donnée dans la déclaration
                 CommentairesAvant(corps, corps.Instructions[k].Position.Ligne);
                 Instruction(corps.Instructions[k]);
             }
@@ -132,26 +153,26 @@ namespace AlgoCraft.Core.Generation
                 case Si s:
                     for (int k = 0; k < s.Branches.Count; k++)
                     {
-                        L($"{(k == 0 ? "if" : "} else if")} ({E(s.Branches[k].Condition)}) {{");
+                        L($"{(k == 0 ? "if" : "} else if")} ({Condition(s.Branches[k].Condition)}) {{");
                         Indenter(() => Bloc(s.Branches[k].Bloc));
                     }
                     if (s.Sinon != null) { L("} else {"); Indenter(() => Bloc(s.Sinon)); }
                     L("}");
                     break;
                 case Pour p:
-                    L($"for ({EnTetePour(p)}) {{");
+                    L($"for ({SansVerification(() => EnTetePour(p))}) {{");
                     Indenter(() => Bloc(p.Corps));
                     L("}");
                     break;
                 case TantQue t:
-                    L($"while ({E(t.Condition)}) {{");
+                    L($"while ({Condition(t.Condition)}) {{");
                     Indenter(() => Bloc(t.Corps));
                     L("}");
                     break;
                 case Repeter r:
                     L("do {");
                     Indenter(() => Bloc(r.Corps));
-                    L($"}} while ({Negation(r.Condition)});");
+                    L($"}} while ({SansVerification(() => Negation(r.Condition))});");
                     break;
                 case Interruption it:
                     L(it.Continuer ? "continue;" : "break;");
@@ -165,19 +186,32 @@ namespace AlgoCraft.Core.Generation
         /// <summary>« return; » dans une procédure (Java et JavaScript y renvoient les paramètres modifiés).</summary>
         protected virtual string RetourProcedure() => "return;";
 
+        /// <summary>Déclaration d'une valeur calculée une fois avant une boucle (« int fin_i = n; »).</summary>
+        protected virtual string DeclarerValeur(string nom, bool reel, string valeur) => $"{(reel ? "double" : "int")} {nom} = {valeur};";
+
+        /// <summary>Borne ou pas de la boucle ; s'il peut changer pendant la boucle, il est d'abord rangé dans une variable.</summary>
+        private R ValeurFixe(Pour p, Expression e, string role)
+        {
+            if (!ChangePendantBoucle(p, e)) return Expr(e);
+            string nom = NomLibre($"{role}_{Nom(p.Compteur.Symbole)}");
+            L(DeclarerValeur(nom, EstReel(e), E(e)));
+            return new R(nom, P_ATOME);
+        }
+
         private string EnTetePour(Pour p)
         {
             string i = E(p.Compteur);
             string debut = Converti(p.Debut, p.Compteur.Type);
-            string fin = Par(Expr(p.Fin), P_ADD);
+            string fin = Par(ValeurFixe(p, p.Fin, "fin"), P_ADD);
             int sens = Sens(p);
             string pas = PasAbsolu(p);
             if (sens > 0)
                 return $"{i} = {debut}; {i} <= {fin}; " + (pas == "1" ? $"{i}++" : $"{i} += {pas}");
             if (sens < 0)
                 return $"{i} = {debut}; {i} >= {fin}; " + (pas == "1" ? $"{i}--" : $"{i} -= {pas}");
-            string pe = Par(Expr(p.Pas), P_CMP + 1);
-            return $"{i} = {debut}; {pe} > 0 ? {i} <= {fin} : {i} >= {fin}; {i} += {Par(Expr(p.Pas), P_ADD)}";
+            var vp = ValeurFixe(p, p.Pas, "pas");
+            string pe = Par(vp, P_CMP + 1);
+            return $"{i} = {debut}; {pe} > 0 ? {i} <= {fin} : {i} >= {fin}; {i} += {Par(vp, P_ADD)}";
         }
 
         /// <summary>Condition contraire, écrite lisiblement : « x >= 10 » plutôt que « !(x < 10) ».</summary>
@@ -210,7 +244,7 @@ namespace AlgoCraft.Core.Generation
                 case VariableExpr v:
                     return new R(Nom(v.Symbole), P_ATOME);
                 case IndexExpr ix:
-                    return new R(Index(ix), P_ATOME);
+                    return new R(SansVerification(() => Index(ix)), P_ATOME);
                 case ChampExpr c:
                     return new R($"{Par(Expr(c.Objet), P_ATOME)}.{NomChamp(c.Objet.Type.Structure, c.IndexChamp)}", P_ATOME);
                 case AppelExpr a:
@@ -231,6 +265,8 @@ namespace AlgoCraft.Core.Generation
         {
             string G(int p) => Par(Expr(b.Gauche), p);
             string D(int p) => Par(Expr(b.Droite), p);
+            if (b.Operateur is "+" or "-" or "*" && !_sansVerification && PeutDeborder(b)
+                && CalculVerifie(b.Operateur, b.Gauche, b.Droite) is string verifie) return new R(verifie, P_ATOME);
             switch (b.Operateur)
             {
                 // ET à l'intérieur d'un OU est mis entre parenthèses, pour la lisibilité

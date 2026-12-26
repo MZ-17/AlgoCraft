@@ -272,9 +272,9 @@ namespace AlgoCraft_version_2._0
             }
             try
             {
-                File.WriteAllText(_chemin, ex.EnTexte().Replace("\n", "\r\n"));
+                AlgoCraft.Core.Outils.FichierSur.Ecrire(_chemin, ex.EnTexte().Replace("\n", "\r\n"));
                 string sol = _solution.Text.Trim();
-                if (sol.Length > 0) File.WriteAllText(CheminSolution(_chemin), _solution.Text);
+                if (sol.Length > 0) AlgoCraft.Core.Outils.FichierSur.Ecrire(CheminSolution(_chemin), _solution.Text);
                 _modifie = false;
                 MajTitre();
                 _prefs.Enregistrer();

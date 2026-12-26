@@ -17,7 +17,7 @@ namespace AlgoCraft.Core.Generation
             "False", "None", "True", "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del",
             "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal",
             "not", "or", "pass", "raise", "return", "try", "while", "with", "yield", "match", "case",
-            "print", "input", "int", "float", "str", "bool", "len", "max", "min", "abs", "range", "list", "math", "random", "copy",
+            "print", "input", "int", "float", "str", "bool", "len", "max", "min", "abs", "range", "list", "math", "random", "copy", "sys",
             "round", "type", "sum", "id", "object", "self"
         };
         protected override ISet<string> MotsReserves => _reserves;
@@ -33,8 +33,15 @@ namespace AlgoCraft.Core.Generation
             if (Aides.Contains("random")) imports.Add("import random");
             if (Aides.Contains("copy")) imports.Add("import copy");
             if (Aides.Contains("os")) imports.Add("import os");
+            bool recursif = EstRecursif(Prog);
+            if (recursif) imports.Add("import sys");
             foreach (var i in imports) L(i);
             if (imports.Count > 0) L();
+            if (recursif)
+            {
+                L("sys.setrecursionlimit(5000)  # Python s'arrête à 1000 appels imbriqués par défaut, AlgoCraft en permet 2000");
+                L();
+            }
 
             if (Aides.Contains("texte"))
             {
@@ -145,11 +152,12 @@ namespace AlgoCraft.Core.Generation
         private void GenererCorpsPrincipal(Bloc corps, IEnumerable<Symbole> declares)
         {
             var creations = PointsDeCreation(corps, declares);
-            if (corps.Instructions.Count == 0) { CommentairesFin(corps); L("pass"); return; }
+            if (corps.Instructions.All(DejaDeclaree)) { CommentairesFin(corps); L("pass"); return; }
             for (int k = 0; k < corps.Instructions.Count; k++)
             {
                 if (creations.TryGetValue(k, out var liste))
                     foreach (var s in liste) L($"{Nom(s)} = {ValeurInitiale(s)}");
+                if (DejaDeclaree(corps.Instructions[k])) continue;   // valeur déjà donnée dans la déclaration
                 CommentairesAvant(corps, corps.Instructions[k].Position.Ligne);
                 Instruction(corps.Instructions[k]);
             }
@@ -199,8 +207,11 @@ namespace AlgoCraft.Core.Generation
             _ => "None"
         };
 
+        private string ValeursTableau(TableauExpr t, TypeAlgo type) => EntreCrochets(t, "[", "]", e => Converti(e, type.Element));
+
         private string ValeurInitiale(Symbole s)
         {
+            if (ValeurDeclaree(s) is Expression v) return v is TableauExpr t ? ValeursTableau(t, s.Type) : Converti(v, s.Type);
             if (!s.Type.EstTableau) return ValeurDefaut(s.Type);
             if (s.Type.EstListe) return "[]";   // liste : vide au départ
             var dims = s.Type.Dimensions.Select(d => Par(Expr(d), P_MUL + 1)).ToList();
@@ -224,6 +235,10 @@ namespace AlgoCraft.Core.Generation
         {
             switch (i)
             {
+                case Affectation a when a.Valeur is TableauExpr valeurs:
+                    L($"{E(a.Cible)} = {ValeursTableau(valeurs, a.Cible.Type)}");
+                    break;
+
                 case Affectation a:
                     L($"{E(a.Cible)} = {Converti(a.Valeur, a.Cible.Type)}");
                     break;
@@ -338,14 +353,23 @@ namespace AlgoCraft.Core.Generation
             }
 
             // Forme générale : compteur réel, pas calculé, ou compteur modifié dans la boucle
+            // Une borne ou un pas qui peut changer pendant la boucle est calculé une seule fois, avant
+            string Fixe(Expression e, string role)
+            {
+                if (!ChangePendantBoucle(p, e)) return Par(Expr(e), P_ADD);
+                string nom = NomLibre($"{role}_{Nom(p.Compteur.Symbole)}");
+                L($"{nom} = {E(e)}");
+                return nom;
+            }
+            string finFixe = Fixe(p.Fin, "fin"), pasFixe = sens == 0 ? Fixe(p.Pas, "pas") : null;
             L($"{i} = {E(p.Debut)}");
-            string test = sens > 0 ? $"{i} <= {Par(Expr(p.Fin), P_ADD)}"
-                        : sens < 0 ? $"{i} >= {Par(Expr(p.Fin), P_ADD)}"
-                        : $"({i} <= {Par(Expr(p.Fin), P_ADD)}) if {Par(Expr(p.Pas), P_ADD)} > 0 else ({i} >= {Par(Expr(p.Fin), P_ADD)})";
+            string test = sens > 0 ? $"{i} <= {finFixe}"
+                        : sens < 0 ? $"{i} >= {finFixe}"
+                        : $"({i} <= {finFixe}) if {pasFixe} > 0 else ({i} >= {finFixe})";
             L($"while {test}:");
             string increment = p.Pas == null ? (sens > 0 ? $"{i} += 1" : $"{i} -= 1")
                              : p.Pas is Litteral ? (sens > 0 ? $"{i} += {pas}" : $"{i} -= {pas}")
-                             : $"{i} += {E(p.Pas)}";
+                             : $"{i} += {pasFixe}";
             // « Continuer » dans cette forme de boucle doit d'abord faire avancer le compteur
             _avantContinuer[p] = () => L(increment);
             Indenter(() =>

@@ -59,7 +59,7 @@ namespace AlgoCraft_version_2._0
             var etiquetteNotes = new Label { Dock = DockStyle.Top, Height = 24, Text = L("Nouveautés", "What's new"), Font = new Font("Segoe UI Semibold", 9.5f) };
 
             var boutons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(0, 10, 0, 0), WrapContents = false };
-            _installer = FenetreOutils.Bouton(p.UrlInstallateur != null ? L("Installer maintenant", "Install now") : L("Ouvrir la page", "Open page"),
+            _installer = FenetreOutils.Bouton(p.UrlInstallateur != null ? L("Mettre à jour", "Update") : L("Ouvrir la page", "Open page"),
                 Icones.MiseAJour, (s, e) => Installer(), accent: true);
             _plusTard = FenetreOutils.Bouton(L("Plus tard", "Later"), null, (s, e) => { _annulation?.Cancel(); Close(); });
             _ignorer = FenetreOutils.Bouton(L("Ignorer cette version", "Skip this version"), null, (s, e) => { Ignorer = true; Close(); });
@@ -99,7 +99,7 @@ namespace AlgoCraft_version_2._0
             try
             {
                 CheminInstallateur = await MiseAJour.TelechargerAsync(_publication, progression, _annulation.Token);
-                _etat.Text = L("Téléchargé. AlgoCraft va se fermer pour lancer l'installation.", "Downloaded. AlgoCraft will close to start the installation.");
+                _etat.Text = L("Téléchargé. AlgoCraft se ferme, se met à jour puis se rouvre.", "Downloaded. AlgoCraft closes, updates, then reopens.");
                 DialogResult = DialogResult.OK;
                 Close();
             }

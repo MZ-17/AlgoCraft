@@ -102,7 +102,7 @@ namespace AlgoCraft_version_2._0
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Chemin));
-                File.WriteAllText(Chemin, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+                AlgoCraft.Core.Outils.FichierSur.Ecrire(Chemin, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
             }
             catch (Exception ex)
             {

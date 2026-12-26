@@ -33,7 +33,8 @@ namespace AlgoCraft.Core.Generation
             "copier", "concat", "tampon", "garder", "texte_entier", "texte_reel", "texte_booleen", "caractere", "majuscule",
             "minuscule", "sous_chaine", "max_entier", "min_entier", "arrondi", "lire_ligne", "lire_entier", "lire_reel",
             "lire_chaine", "lire_booleen", "en_reel", "longueur", "octet",
-            "position", "remplacer", "inverser", "sans_espaces", "code_car", "car"
+            "position", "remplacer", "inverser", "sans_espaces", "code_car", "car",
+            "entier_sur", "somme_sure", "difference_sure", "produit_sur"
         };
 
         private readonly HashSet<Symbole> _parametresChaineModifies = new HashSet<Symbole>();
@@ -246,6 +247,7 @@ namespace AlgoCraft.Core.Generation
         {
             var t = s.Type;
             string nom = Nom(s);
+            if (ValeurDeclaree(s) is Expression v) return $"{Decl(t, nom)} = {(v is TableauExpr tv ? Accolades(tv, t) : Converti(v, t))};";
             if (t.EstTableau)
             {
                 if (TailleVariable(s))
@@ -312,6 +314,7 @@ namespace AlgoCraft.Core.Generation
             if (nom is "caractere" or "sous_chaine") Aides.Add("octet");
             if (nom is "lire_entier" or "lire_reel" or "en_reel") Aides.Add("stdlib");
             if (nom is "arrondi") Aides.Add("math");
+            if (nom is "somme_sure" or "difference_sure" or "produit_sur") { Aides.Add("entier_sur"); Aides.Add("stdlib"); }
             return nom;
         }
 
@@ -379,6 +382,11 @@ namespace AlgoCraft.Core.Generation
                 "static int code_car(const char *s) { unsigned char c = (unsigned char) s[0]; if (c < 0x80) return c; int n = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : 1; int v = c & (0x3F >> n); for (int k = 1; k <= n && s[k]; k++) v = (v << 6) | ((unsigned char) s[k] & 0x3F); return v; }");
             F("car", "/* Caractère de code c (encodage UTF-8) */",
                 "static const char *car(int c) { char *t = tampon(); int k = 0; if (c < 0x80) t[k++] = (char) c; else if (c < 0x800) { t[k++] = (char) (0xC0 | (c >> 6)); t[k++] = (char) (0x80 | (c & 0x3F)); } else { t[k++] = (char) (0xE0 | (c >> 12)); t[k++] = (char) (0x80 | ((c >> 6) & 0x3F)); t[k++] = (char) (0x80 | (c & 0x3F)); } t[k] = '\\0'; return t; }");
+            F("entier_sur", "/* Calculs vérifiés : un résultat trop grand pour un int arrête le programme (sinon il serait faux) */",
+                "static int entier_sur(long long r) { if (r > 2147483647LL || r < -2147483647LL - 1) { fflush(stdout); fprintf(stderr, \"Dépassement de capacité : %lld ne tient pas dans un entier\\n\", r); exit(1); } return (int) r; }");
+            F("somme_sure", "static int somme_sure(int a, int b) { return entier_sur((long long) a + b); }");
+            F("difference_sure", "static int difference_sure(int a, int b) { return entier_sur((long long) a - b); }");
+            F("produit_sur", "static int produit_sur(int a, int b) { return entier_sur((long long) a * b); }");
             F("max_entier", "static int max_entier(int a, int b) { return a > b ? a : b; }");
             F("min_entier", "static int min_entier(int a, int b) { return a < b ? a : b; }");
             F("arrondi", "static double arrondi(double x, int decimales) { double f = pow(10, decimales); return round(x * f) / f; }");
@@ -406,8 +414,21 @@ namespace AlgoCraft.Core.Generation
             return base.Affecter(cible, valeur);
         }
 
+        protected override string NouveauTableau(TableauExpr t, TypeAlgo type) => Accolades(t, type);
+
         protected override void Instruction(Instruction i)
         {
+            if (i is Affectation a && a.Valeur is TableauExpr valeurs)
+            {
+                // En C, les accolades ne servent que dans la déclaration : on remplit les cases une par une
+                foreach (var (indices, valeur) in valeurs.Cases())
+                {
+                    var ix = new IndexExpr { Objet = a.Cible, Type = a.Cible.Type.Element, Position = a.Position };
+                    ix.Indices.AddRange(indices.Select(n => new Litteral { Valeur = n, Texte = n.ToString(), Type = TypeAlgo.Entier }));
+                    L(Affecter(ix, valeur));
+                }
+                return;
+            }
             if (i is Retour r && r.Valeur != null && RoutineCourante?.TypeRetour?.Genre == GenreType.Chaine)
             {
                 L($"return {Aide("garder")}({Converti(r.Valeur, RoutineCourante.TypeRetour)});");
@@ -496,6 +517,8 @@ namespace AlgoCraft.Core.Generation
 
         protected override string CopieStructure(string expr) => expr;   // l'affectation copie la structure
         protected override string EnEntier(Expression reel) => $"(int) {Par(Expr(reel), P_ATOME)}";
+        protected override string CalculVerifie(string op, Expression g, Expression d) =>
+            $"{Aide(op == "*" ? "produit_sur" : op == "+" ? "somme_sure" : "difference_sure")}({E(g)}, {E(d)})";
         protected override string Puissance(Expression g, Expression d) { Aides.Add("math"); return $"pow({E(g)}, {E(d)})"; }
         protected override string Reste(Expression g, Expression d)
         {
