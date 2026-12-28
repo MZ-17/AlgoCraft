@@ -47,6 +47,10 @@ dlldata.c
 project.lock.json
 artifacts/
 
+[Ss]etup/
+publish_out/
+site-web/
+
 *_i.c
 *_p.c
 *_i.h
