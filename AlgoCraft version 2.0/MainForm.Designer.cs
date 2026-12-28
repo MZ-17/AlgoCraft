@@ -859,7 +859,7 @@
             // menuPrincipal
             // 
             menuPrincipal.ImageScalingSize = new System.Drawing.Size(20, 20);
-            menuPrincipal.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fichierToolStripMenuItem, editionToolStripMenuItem, executionToolStripMenuItem, traductionToolStripMenuItem, affichageToolStripMenuItem, langueToolStripMenuItem, aideToolStripMenuItem, optionToolStripMenuItem });
+            menuPrincipal.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { fichierToolStripMenuItem, editionToolStripMenuItem, executionToolStripMenuItem, traductionToolStripMenuItem, affichageToolStripMenuItem, optionToolStripMenuItem, langueToolStripMenuItem, aideToolStripMenuItem });
             menuPrincipal.Location = new System.Drawing.Point(0, 0);
             menuPrincipal.Name = "menuPrincipal";
             menuPrincipal.Padding = new System.Windows.Forms.Padding(8, 4, 0, 4);
@@ -1145,7 +1145,7 @@
             flowInstructions.Controls.Add(btnCommentaire);
             flowInstructions.Dock = System.Windows.Forms.DockStyle.Top;
             flowInstructions.Location = new System.Drawing.Point(0, 78);
-            flowInstructions.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            flowInstructions.Margin = new System.Windows.Forms.Padding(4);
             flowInstructions.Name = "flowInstructions";
             flowInstructions.Padding = new System.Windows.Forms.Padding(15, 2, 10, 5);
             flowInstructions.Size = new System.Drawing.Size(312, 136);
@@ -1264,7 +1264,7 @@
             flowBoucles.Controls.Add(btnRepeter);
             flowBoucles.Dock = System.Windows.Forms.DockStyle.Top;
             flowBoucles.Location = new System.Drawing.Point(0, 252);
-            flowBoucles.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            flowBoucles.Margin = new System.Windows.Forms.Padding(4);
             flowBoucles.Name = "flowBoucles";
             flowBoucles.Padding = new System.Windows.Forms.Padding(15, 2, 10, 5);
             flowBoucles.Size = new System.Drawing.Size(312, 93);
@@ -1337,7 +1337,7 @@
             flowRoutines.Controls.Add(btnFonction);
             flowRoutines.Dock = System.Windows.Forms.DockStyle.Top;
             flowRoutines.Location = new System.Drawing.Point(0, 383);
-            flowRoutines.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            flowRoutines.Margin = new System.Windows.Forms.Padding(4);
             flowRoutines.Name = "flowRoutines";
             flowRoutines.Padding = new System.Windows.Forms.Padding(15, 2, 10, 5);
             flowRoutines.Size = new System.Drawing.Size(312, 50);
@@ -1401,7 +1401,7 @@
             flowMaths.Controls.Add(btnTan);
             flowMaths.Dock = System.Windows.Forms.DockStyle.Top;
             flowMaths.Location = new System.Drawing.Point(0, 471);
-            flowMaths.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            flowMaths.Margin = new System.Windows.Forms.Padding(4);
             flowMaths.Name = "flowMaths";
             flowMaths.Padding = new System.Windows.Forms.Padding(15, 2, 10, 5);
             flowMaths.Size = new System.Drawing.Size(312, 179);
@@ -1542,7 +1542,7 @@
             pnlPalette.Controls.Add(enTeteInsertion);
             pnlPalette.Dock = System.Windows.Forms.DockStyle.Fill;
             pnlPalette.Location = new System.Drawing.Point(0, 191);
-            pnlPalette.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            pnlPalette.Margin = new System.Windows.Forms.Padding(4);
             pnlPalette.Name = "pnlPalette";
             pnlPalette.Size = new System.Drawing.Size(312, 765);
             pnlPalette.TabIndex = 0;
@@ -1552,7 +1552,7 @@
             // 
             enTeteInsertion.Dock = System.Windows.Forms.DockStyle.Top;
             enTeteInsertion.Location = new System.Drawing.Point(0, 0);
-            enTeteInsertion.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            enTeteInsertion.Margin = new System.Windows.Forms.Padding(4);
             enTeteInsertion.Name = "enTeteInsertion";
             enTeteInsertion.Size = new System.Drawing.Size(312, 40);
             enTeteInsertion.TabIndex = 8;
@@ -1562,7 +1562,7 @@
             // 
             enTeteExplorateur.Dock = System.Windows.Forms.DockStyle.Top;
             enTeteExplorateur.Location = new System.Drawing.Point(0, 0);
-            enTeteExplorateur.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            enTeteExplorateur.Margin = new System.Windows.Forms.Padding(4);
             enTeteExplorateur.Name = "enTeteExplorateur";
             enTeteExplorateur.Size = new System.Drawing.Size(312, 40);
             enTeteExplorateur.TabIndex = 2;
@@ -1576,7 +1576,7 @@
             lstFichiers.IntegralHeight = false;
             lstFichiers.ItemHeight = 28;
             lstFichiers.Location = new System.Drawing.Point(0, 40);
-            lstFichiers.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            lstFichiers.Margin = new System.Windows.Forms.Padding(4);
             lstFichiers.Name = "lstFichiers";
             lstFichiers.Size = new System.Drawing.Size(312, 150);
             lstFichiers.TabIndex = 1;
@@ -1592,7 +1592,7 @@
             pnlLateral.Controls.Add(enTeteExplorateur);
             pnlLateral.Dock = System.Windows.Forms.DockStyle.Fill;
             pnlLateral.Location = new System.Drawing.Point(0, 0);
-            pnlLateral.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            pnlLateral.Margin = new System.Windows.Forms.Padding(4);
             pnlLateral.Name = "pnlLateral";
             pnlLateral.Size = new System.Drawing.Size(312, 956);
             pnlLateral.TabIndex = 0;
@@ -1602,7 +1602,7 @@
             // 
             separateurLateral.Dock = System.Windows.Forms.DockStyle.Top;
             separateurLateral.Location = new System.Drawing.Point(0, 190);
-            separateurLateral.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            separateurLateral.Margin = new System.Windows.Forms.Padding(4);
             separateurLateral.Name = "separateurLateral";
             separateurLateral.Size = new System.Drawing.Size(312, 1);
             separateurLateral.TabIndex = 1;
@@ -1630,14 +1630,14 @@
             editeur.IndentWidth = 4;
             editeur.LexerName = null;
             editeur.Location = new System.Drawing.Point(0, 42);
-            editeur.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            editeur.Margin = new System.Windows.Forms.Padding(4);
             editeur.MouseDwellTime = 500;
             editeur.MultipleSelection = true;
             editeur.Name = "editeur";
             editeur.RechercheRegex = false;
             editeur.SelectionAdditionalBackColor = System.Drawing.Color.FromArgb(200, 221, 251);
             editeur.SelectionBackColor = System.Drawing.Color.FromArgb(200, 221, 251);
-            editeur.Size = new System.Drawing.Size(558, 601);
+            editeur.Size = new System.Drawing.Size(557, 600);
             editeur.TabIndex = 0;
             // 
             // barreRecherche
@@ -1645,8 +1645,8 @@
             barreRecherche.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             barreRecherche.BackColor = System.Drawing.Color.FromArgb(243, 244, 246);
             barreRecherche.Editeur = null;
-            barreRecherche.Location = new System.Drawing.Point(-491, 0);
-            barreRecherche.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            barreRecherche.Location = new System.Drawing.Point(0, 0);
+            barreRecherche.Margin = new System.Windows.Forms.Padding(4);
             barreRecherche.Name = "barreRecherche";
             barreRecherche.Size = new System.Drawing.Size(1000, 45);
             barreRecherche.TabIndex = 1;
@@ -1657,9 +1657,9 @@
             ongletsFichiers.BackColor = System.Drawing.Color.FromArgb(243, 244, 246);
             ongletsFichiers.Dock = System.Windows.Forms.DockStyle.Top;
             ongletsFichiers.Location = new System.Drawing.Point(0, 0);
-            ongletsFichiers.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            ongletsFichiers.Margin = new System.Windows.Forms.Padding(4);
             ongletsFichiers.Name = "ongletsFichiers";
-            ongletsFichiers.Size = new System.Drawing.Size(558, 42);
+            ongletsFichiers.Size = new System.Drawing.Size(557, 42);
             ongletsFichiers.TabIndex = 2;
             ongletsFichiers.OngletChange += ongletsFichiers_OngletChange;
             // 
@@ -1670,9 +1670,9 @@
             pnlEditeur.Controls.Add(ongletsFichiers);
             pnlEditeur.Dock = System.Windows.Forms.DockStyle.Fill;
             pnlEditeur.Location = new System.Drawing.Point(0, 0);
-            pnlEditeur.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            pnlEditeur.Margin = new System.Windows.Forms.Padding(4);
             pnlEditeur.Name = "pnlEditeur";
-            pnlEditeur.Size = new System.Drawing.Size(558, 643);
+            pnlEditeur.Size = new System.Drawing.Size(557, 642);
             pnlEditeur.TabIndex = 0;
             // 
             // panneauTraduction
@@ -1680,9 +1680,9 @@
             panneauTraduction.BackColor = System.Drawing.Color.FromArgb(255, 255, 255);
             panneauTraduction.Dock = System.Windows.Forms.DockStyle.Fill;
             panneauTraduction.Location = new System.Drawing.Point(0, 0);
-            panneauTraduction.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            panneauTraduction.Margin = new System.Windows.Forms.Padding(4);
             panneauTraduction.Name = "panneauTraduction";
-            panneauTraduction.Size = new System.Drawing.Size(870, 643);
+            panneauTraduction.Size = new System.Drawing.Size(871, 642);
             panneauTraduction.TabIndex = 0;
             // 
             // consoleExecution
@@ -1690,10 +1690,10 @@
             consoleExecution.BackColor = System.Drawing.Color.FromArgb(255, 255, 255);
             consoleExecution.Dock = System.Windows.Forms.DockStyle.Fill;
             consoleExecution.Location = new System.Drawing.Point(0, 42);
-            consoleExecution.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            consoleExecution.Margin = new System.Windows.Forms.Padding(4);
             consoleExecution.Name = "consoleExecution";
             consoleExecution.Padding = new System.Windows.Forms.Padding(15, 8, 0, 0);
-            consoleExecution.Size = new System.Drawing.Size(1433, 266);
+            consoleExecution.Size = new System.Drawing.Size(1433, 267);
             consoleExecution.TabIndex = 0;
             // 
             // panneauProblemes
@@ -1701,9 +1701,9 @@
             panneauProblemes.BackColor = System.Drawing.Color.FromArgb(255, 255, 255);
             panneauProblemes.Dock = System.Windows.Forms.DockStyle.Fill;
             panneauProblemes.Location = new System.Drawing.Point(0, 42);
-            panneauProblemes.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            panneauProblemes.Margin = new System.Windows.Forms.Padding(4);
             panneauProblemes.Name = "panneauProblemes";
-            panneauProblemes.Size = new System.Drawing.Size(1433, 266);
+            panneauProblemes.Size = new System.Drawing.Size(1433, 267);
             panneauProblemes.TabIndex = 1;
             // 
             // ongletsBas
@@ -1711,7 +1711,7 @@
             ongletsBas.BackColor = System.Drawing.Color.FromArgb(243, 244, 246);
             ongletsBas.Dock = System.Windows.Forms.DockStyle.Top;
             ongletsBas.Location = new System.Drawing.Point(0, 0);
-            ongletsBas.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            ongletsBas.Margin = new System.Windows.Forms.Padding(4);
             ongletsBas.Name = "ongletsBas";
             ongletsBas.Size = new System.Drawing.Size(1433, 42);
             ongletsBas.TabIndex = 2;
@@ -1723,9 +1723,9 @@
             pnlBas.Controls.Add(ongletsBas);
             pnlBas.Dock = System.Windows.Forms.DockStyle.Fill;
             pnlBas.Location = new System.Drawing.Point(0, 0);
-            pnlBas.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            pnlBas.Margin = new System.Windows.Forms.Padding(4);
             pnlBas.Name = "pnlBas";
-            pnlBas.Size = new System.Drawing.Size(1433, 308);
+            pnlBas.Size = new System.Drawing.Size(1433, 309);
             pnlBas.TabIndex = 0;
             // 
             // splitEditeur
@@ -1733,7 +1733,7 @@
             splitEditeur.Dock = System.Windows.Forms.DockStyle.Fill;
             splitEditeur.FixedPanel = System.Windows.Forms.FixedPanel.Panel2;
             splitEditeur.Location = new System.Drawing.Point(0, 0);
-            splitEditeur.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            splitEditeur.Margin = new System.Windows.Forms.Padding(4);
             splitEditeur.Name = "splitEditeur";
             // 
             // splitEditeur.Panel1
@@ -1745,8 +1745,8 @@
             // 
             splitEditeur.Panel2.Controls.Add(panneauTraduction);
             splitEditeur.Panel2MinSize = 220;
-            splitEditeur.Size = new System.Drawing.Size(1433, 643);
-            splitEditeur.SplitterDistance = 558;
+            splitEditeur.Size = new System.Drawing.Size(1433, 642);
+            splitEditeur.SplitterDistance = 557;
             splitEditeur.SplitterWidth = 5;
             splitEditeur.TabIndex = 0;
             splitEditeur.TabStop = false;
@@ -1756,7 +1756,7 @@
             splitVertical.Dock = System.Windows.Forms.DockStyle.Fill;
             splitVertical.FixedPanel = System.Windows.Forms.FixedPanel.Panel2;
             splitVertical.Location = new System.Drawing.Point(0, 0);
-            splitVertical.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            splitVertical.Margin = new System.Windows.Forms.Padding(4);
             splitVertical.Name = "splitVertical";
             splitVertical.Orientation = System.Windows.Forms.Orientation.Horizontal;
             // 
@@ -1770,7 +1770,7 @@
             splitVertical.Panel2.Controls.Add(pnlBas);
             splitVertical.Panel2MinSize = 90;
             splitVertical.Size = new System.Drawing.Size(1433, 956);
-            splitVertical.SplitterDistance = 643;
+            splitVertical.SplitterDistance = 642;
             splitVertical.SplitterWidth = 5;
             splitVertical.TabIndex = 0;
             splitVertical.TabStop = false;
@@ -1780,7 +1780,7 @@
             splitPrincipal.Dock = System.Windows.Forms.DockStyle.Fill;
             splitPrincipal.FixedPanel = System.Windows.Forms.FixedPanel.Panel1;
             splitPrincipal.Location = new System.Drawing.Point(0, 73);
-            splitPrincipal.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            splitPrincipal.Margin = new System.Windows.Forms.Padding(4);
             splitPrincipal.Name = "splitPrincipal";
             // 
             // splitPrincipal.Panel1
@@ -1811,7 +1811,7 @@
             Font = new System.Drawing.Font("Segoe UI", 9F);
             KeyPreview = true;
             MainMenuStrip = menuPrincipal;
-            Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            Margin = new System.Windows.Forms.Padding(4);
             MinimumSize = new System.Drawing.Size(1246, 788);
             Name = "MainForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
